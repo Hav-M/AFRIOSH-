@@ -1,0 +1,49 @@
+@import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  html {
+    @apply bg-[#f4f8fd] text-slate-900;
+  }
+
+  body {
+    @apply min-h-screen bg-[#f4f8fd] font-sans text-slate-900 antialiased;
+    margin: 0;
+    zoom: 0.9;
+  }
+
+  a {
+    @apply transition duration-200 ease-out;
+  }
+
+  ::selection {
+    background: rgba(250, 115, 4, 0.25);
+    color: #060e67;
+  }
+
+  #root {
+    @apply min-h-screen;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: 'Unbounded', sans-serif;
+  }
+}
