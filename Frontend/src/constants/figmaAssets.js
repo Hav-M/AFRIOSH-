@@ -1,0 +1,43 @@
+/** Figma MCP asset URLs (expire ~7 days — replace with /public assets for production) */
+export const assets = {
+  heroBg: 'https://www.figma.com/api/mcp/asset/49f9df38-84ee-491b-ad8e-a2daef87179c',
+  logo: 'https://www.figma.com/api/mcp/asset/82368afc-200e-431b-acf5-001d7a71e0ae',
+  aboutBanner: 'https://www.figma.com/api/mcp/asset/d40849d3-2bea-4467-bb58-82c4c112df31',
+  aboutHero: 'https://www.figma.com/api/mcp/asset/d40849d3-2bea-4467-bb58-82c4c112df31',
+  aboutImage: 'https://www.figma.com/api/mcp/asset/484c45d6-8d9b-47b0-aad2-d9700e86255d',
+  contactHero: 'https://www.figma.com/api/mcp/asset/808bcada-7cf4-45d9-a066-38b8bec556b9',
+  partnersGlow: 'https://www.figma.com/api/mcp/asset/28fa9148-81f8-420b-be3d-819b9d34578e',
+  topgear: 'https://www.figma.com/api/mcp/asset/a6132674-f5f5-4680-bed7-a6e244b69609',
+  nokia: 'https://www.figma.com/api/mcp/asset/a9896946-2611-4ed5-b4ec-ebb73ecb3aaf',
+  safaricom: 'https://www.figma.com/api/mcp/asset/e5c667ed-91e7-4ddb-b70d-57c432f3c832',
+  teamPhoto: 'https://www.figma.com/api/mcp/asset/391d2aed-4890-4432-b2c9-df728b18f66b',
+  ctaBg: 'https://www.figma.com/api/mcp/asset/808bcada-7cf4-45d9-a066-38b8bec556b9',
+  trainingHero: 'https://www.figma.com/api/mcp/asset/2849c794-ef98-4172-9a65-56a7c375596d',
+  consultingHero: 'https://www.figma.com/api/mcp/asset/afea9217-6bde-4725-9b78-230a502d0179',
+  networkingHero: 'https://www.figma.com/api/mcp/asset/7fb7f22a-dc8e-42fa-9427-50493e0dc71f',
+  networkingIllustration:
+    'https://www.figma.com/api/mcp/asset/9ff30ec1-e5d8-4c6f-9d62-bf8a874a185b',
+  networkingFormBg: 'https://www.figma.com/api/mcp/asset/3791d8a1-a397-4b6b-b9bd-2ce03b6bff99',
+  consultingPage: {
+    hazop: 'https://www.figma.com/api/mcp/asset/2af9472c-b47a-4621-bb96-6366eaf87714',
+    health: 'https://www.figma.com/api/mcp/asset/ebf2e22f-ceaa-4a6d-a473-cdd9230654a0',
+    fireRisk: 'https://www.figma.com/api/mcp/asset/06de7d11-6a6f-4944-8c5e-52f0aa4ddfe1',
+    fireEquip: 'https://www.figma.com/api/mcp/asset/afbd4bdc-6d51-44c2-a8db-e3760b1cbe6e',
+  },
+  training: {
+    hazard: 'https://www.figma.com/api/mcp/asset/808bcada-7cf4-45d9-a066-38b8bec556b9',
+    fire: 'https://www.figma.com/api/mcp/asset/10f79c68-1954-4dc1-add4-0728a2a9c237',
+    heights: 'https://www.figma.com/api/mcp/asset/7f1de8cc-1758-4801-8e15-2d288fbe1726',
+    confined: 'https://www.figma.com/api/mcp/asset/f2dec6f6-f38b-437b-8678-cdc8107d0c9f',
+    evacuation: 'https://www.figma.com/api/mcp/asset/5e4c1505-c60f-4af5-be70-e39d2db56870',
+    incident: 'https://www.figma.com/api/mcp/asset/948ac8d9-dbaa-409f-8900-1fc2e918477e',
+    ohs: 'https://www.figma.com/api/mcp/asset/2d274fe8-445e-44a5-9fed-3626ce5977d3',
+    confined2: 'https://www.figma.com/api/mcp/asset/771de3f5-72b8-4728-bbd6-d15d5f6f41e5',
+  },
+  consulting: {
+    hazop: 'https://www.figma.com/api/mcp/asset/ddaf3012-0948-4c5f-835f-33016046a352',
+    health: 'https://www.figma.com/api/mcp/asset/d456f1cf-da33-49f0-8e44-d6d307d644de',
+    fireEquip: 'https://www.figma.com/api/mcp/asset/dae2e7c9-1a4f-4c13-b9d9-53b2969cd4c3',
+    fireRisk: 'https://www.figma.com/api/mcp/asset/10f79c68-1954-4dc1-add4-0728a2a9c237',
+  },
+}

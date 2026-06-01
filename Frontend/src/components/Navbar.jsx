@@ -1,99 +1,170 @@
+import { Link, useLocation } from 'react-router-dom'
 import { Mail, Phone, Search, Menu, ChevronDown } from 'lucide-react'
+import { assets } from '../constants/figmaAssets.js'
 
-const topLinks = ['My account', 'Trainings', 'Wishlist', 'Contact']
+const topLinks = [
+  { label: 'My account', href: '#' },
+  { label: 'Trainings', to: '/training-services' },
+  { label: 'Wishlist', href: '#' },
+  { label: 'Contact', to: '/contact' },
+]
 
-const mainLinks = ['Home', 'Training Services', 'Consulting Services', 'Networking', 'About', 'Contact']
+const mainLinks = [
+  { label: 'Home', path: '/' },
+  { label: 'Training Services', path: '/training-services' },
+  { label: 'Consulting Services', path: '/consulting-services' },
+  { label: 'Networking', path: '/networking' },
+  { label: 'About', path: '/about' },
+  { label: 'Contact', path: '/contact' },
+]
 
-export function Navbar() {
+function isLinkActive(pathname, link) {
+  if (link.path === '/') return pathname === '/'
+  if (link.path === '/training-services') return pathname === '/training-services'
+  if (link.path === '/consulting-services') return pathname === '/consulting-services'
+  if (link.path === '/networking') return pathname === '/networking'
+  if (link.path === '/about') return pathname === '/about'
+  if (link.path === '/contact') return pathname === '/contact'
+  return false
+}
+
+function navLinkClass(active, inactiveClass) {
+  return [
+    'relative font-medium transition hover:text-[#fa7304]',
+    active ? 'font-semibold text-[#fa7304]' : inactiveClass,
+    active
+      ? "after:absolute after:-bottom-1 after:left-0 after:h-0.5 after:w-full after:bg-[#fa7304] after:content-['']"
+      : '',
+  ].join(' ')
+}
+
+function NavbarContent({ pathname, isOverlay }) {
+  const shellClass = isOverlay
+    ? 'overflow-hidden rounded-none bg-[#e8f2ff]/25 shadow-sm backdrop-blur-md'
+    : 'overflow-hidden bg-[#e8f2ff] shadow-sm'
+
+  const navInactiveClass = 'text-[#060e67]'
+
   return (
-    <header className="mx-auto w-full max-w-[1420px] px-0 lg:px-6 pt-0 lg:pt-3 pb-3">
-      <div className="overflow-hidden bg-[#c7dbf4] shadow-sm lg:rounded-none lg:border lg:border-[#d7e4f4]">
-        <div className="flex flex-col gap-3 border-b border-[#b8cce8] px-4 py-2 text-[11px] text-[#060e67] sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p className="font-medium italic text-[#556a99]">www.afriosh.com</p>
-          <nav aria-label="Utility links" className="flex flex-wrap items-center gap-4">
-            {topLinks.map((link) => (
-              <a key={link} href="#" className="font-medium hover:text-[#fa7304]">
-                {link}
+    <div className={shellClass}>
+      <div className="flex flex-col gap-3 border-b border-[#b8cce8]/80 px-4 py-2 text-sm text-[#122a55] sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <p className="font-medium italic">www.afriosh.com</p>
+        <nav aria-label="Utility links" className="flex flex-wrap items-center gap-5">
+          {topLinks.map((link) => {
+            const className = `font-medium hover:text-[#fa7304] ${navInactiveClass}`
+            if (link.to) {
+              return (
+                <Link key={link.label} to={link.to} className={className}>
+                  {link.label}
+                </Link>
+              )
+            }
+            return (
+              <a key={link.label} href={link.href} className={className}>
+                {link.label}
               </a>
-            ))}
-          </nav>
+            )
+          })}
+        </nav>
+      </div>
+
+      <div className="grid gap-6 border-b border-[#b8cce8]/80 px-4 py-5 lg:grid-cols-[auto_1fr_auto] lg:items-center lg:px-10">
+        <Link to="/" className="inline-block shrink-0">
+          <img src={assets.logo} alt="Afriosh" className="h-8 w-auto object-contain" />
+        </Link>
+
+        <div className="hidden w-full max-w-[564px] items-center overflow-hidden rounded-full bg-[#060e67] md:flex lg:mx-auto">
+          <button
+            type="button"
+            className="flex items-center gap-2 border-r border-white/20 px-4 py-3 text-[13px] text-white"
+          >
+            <span>All trainings</span>
+            <ChevronDown size={12} className="opacity-70" />
+          </button>
+          <input
+            type="search"
+            placeholder="Enter keyword or anything"
+            className="min-w-0 flex-1 bg-transparent px-4 text-[13px] italic text-white placeholder:text-white/60 outline-none"
+          />
+          <button type="button" aria-label="Search" className="grid h-full place-items-center px-4 text-white">
+            <Search size={18} />
+          </button>
         </div>
 
-        <div className="grid gap-6 px-4 py-6 lg:grid-cols-[auto_1fr_auto] lg:items-center lg:px-10">
+        <div className="flex flex-wrap items-center gap-6 lg:justify-self-end">
           <div className="flex items-center gap-3">
-            <a href="#" className="text-[34px] font-extrabold tracking-[-0.06em] text-[#060e67]">
-              afri<span className="text-[#fa7304]">osh</span>
+            <div className="grid size-[52px] place-items-center rounded-full border-2 border-[#060e67]/20 text-[#060e67]">
+              <Phone size={22} />
+            </div>
+            <div className="text-sm leading-tight text-[#060e67]">
+              <p className="font-semibold uppercase tracking-wide">Call us now:</p>
+              <p className="font-medium">+251 93 571 7171</p>
+              <p className="font-medium">+251 97 667 6767</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
+            <div className="grid size-[52px] place-items-center rounded-full border-2 border-[#060e67]/20 text-[#060e67]">
+              <Mail size={22} />
+            </div>
+            <a href="mailto:info@afriosh.com" className="text-sm font-medium text-[#060e67] hover:text-[#fa7304]">
+              info@afriosh.com
             </a>
           </div>
-
-          <div className="hidden w-full max-w-[580px] items-center overflow-hidden rounded-full bg-[#060e67] px-4 py-1.5 shadow-sm md:flex mx-auto">
-            <button type="button" className="flex items-center gap-2 border-r border-white/20 pr-4 text-xs font-semibold text-white/90">
-              <span>All trainings</span>
-              <ChevronDown size={14} className="opacity-70" />
-            </button>
-            <input
-              type="text"
-              placeholder="Enter keyword or anything"
-              className="min-w-0 flex-1 bg-transparent px-4 text-sm text-white placeholder:text-white/40 outline-none"
-            />
-            <button
-              type="button"
-              aria-label="Search"
-              className="grid h-8 w-8 place-items-center rounded-full bg-blue-600/20 text-white transition hover:bg-white/10"
-            >
-              <Search size={18} />
-            </button>
-          </div>
-
-          <div className="flex items-center gap-8 justify-self-start lg:justify-self-end">
-            <div className="flex items-center gap-4 text-[#060e67]">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-[#060e67]/20 p-2 text-[#060e67]">
-                <Phone size={24} />
-              </div>
-              <div className="text-[13px] leading-tight">
-                <p className="font-black uppercase tracking-[0.05em] text-[#060e67]/70">Call us now:</p>
-                <p className="font-bold text-[#060e67] text-base">+251 93 571 7171</p>
-                <p className="font-bold text-[#060e67] text-base">+251 97 667 6787</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-4 text-[#060e67]">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-[#060e67]/20 p-2 text-[#060e67]">
-                <Mail size={24} />
-              </div>
-              <a href="mailto:info@afriosh.com" className="text-base font-bold text-[#060e67] hover:text-[#fa7304]">
-                info@afriosh.com
-              </a>
-            </div>
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-4 border-t border-[#b8cce8] px-4 py-4 lg:flex-row lg:items-center lg:px-10">
-          <div className="flex flex-1 flex-wrap items-center gap-8 text-[15px] font-bold text-[#060e67]">
-            <button type="button" className="inline-flex items-center gap-3 font-bold uppercase tracking-wide">
-              <Menu size={20} />
-              All Trainings
-            </button>
-            <nav aria-label="Main navigation" className="flex flex-1 flex-wrap items-center justify-center gap-8">
-              {mainLinks.map((link) => (
-                <a
-                  key={link}
-                  href="#"
-                  className={`relative font-bold transition hover:text-[#fa7304] ${link === 'Home' ? 'text-[#fa7304] after:absolute after:-bottom-[17px] after:left-0 after:h-1 after:w-full after:bg-[#fa7304]' : ''}`}
-                >
-                  {link}
-                </a>
-              ))}
-            </nav>
-          </div>
-
-          <a
-            href="#"
-            className="inline-flex items-center justify-center rounded-lg bg-[#fa7304] px-8 py-3 text-sm font-black uppercase tracking-widest text-white transition hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-[#fa7304]/20"
-          >
-            GET CERTIFIED
-          </a>
         </div>
       </div>
+
+      <div className="flex flex-col gap-4 px-4 py-4 lg:flex-row lg:items-center lg:px-10">
+        <div className="flex flex-1 flex-wrap items-center gap-6">
+          <button
+            type="button"
+            className="inline-flex items-center gap-2 text-sm font-medium text-[#060e67]"
+          >
+            <Menu size={20} />
+            All Trainings
+          </button>
+          <nav
+            aria-label="Main navigation"
+            className="flex flex-1 flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm"
+          >
+            {mainLinks.map((link) => {
+              const active = isLinkActive(pathname, link)
+              const className = navLinkClass(active, navInactiveClass)
+              return (
+                <Link key={link.label} to={link.path} className={className}>
+                  {link.label}
+                </Link>
+              )
+            })}
+          </nav>
+        </div>
+        <a
+          href="#"
+          className="inline-flex h-[38px] shrink-0 items-center justify-center rounded-[7px] bg-[#fa7304] px-8 text-sm font-semibold text-white transition hover:bg-[#e86600]"
+        >
+          GET CERTIFIED
+        </a>
+      </div>
+    </div>
+  )
+}
+
+export function Navbar({ variant = 'default' }) {
+  const { pathname } = useLocation()
+  const isOverlay = variant === 'overlay'
+
+  if (isOverlay) {
+    return (
+      <header className="absolute inset-x-0 top-0 z-40 w-full">
+        <div className="mx-auto w-full max-w-[1420px] px-4 lg:px-6">
+          <NavbarContent pathname={pathname} isOverlay />
+        </div>
+      </header>
+    )
+  }
+
+  return (
+    <header className="relative z-30 mx-auto w-full max-w-[1420px] px-4 pt-3 lg:px-6">
+      <NavbarContent pathname={pathname} isOverlay={false} />
     </header>
   )
 }
