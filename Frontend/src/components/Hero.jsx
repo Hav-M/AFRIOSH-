@@ -1,6 +1,6 @@
 import { assets } from '../constants/figmaAssets.js'
 
-export function Hero() {
+export function Hero({ onGetCertified }) {
   return (
     <section className="relative w-full overflow-hidden bg-[#060e67]">
       <div className="relative min-h-[617px] w-full">
@@ -30,12 +30,13 @@ export function Hero() {
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-5 pt-2">
-            <a
-              href="#"
+            <button
+              type="button"
+              onClick={onGetCertified}
               className="inline-flex h-[53px] min-w-[204px] items-center justify-center rounded-[11px] bg-[#fa7304] px-8 text-base font-semibold uppercase text-white transition hover:bg-[#e86600]"
             >
               Get certified
-            </a>
+            </button>
             <a
               href="#services"
               className="inline-flex h-[53px] min-w-[236px] items-center justify-center rounded-[11px] border border-[#fa7304] px-8 text-base font-semibold uppercase text-white transition hover:bg-white/10"

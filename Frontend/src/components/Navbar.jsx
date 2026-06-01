@@ -1,9 +1,9 @@
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Mail, Phone, Search, Menu, ChevronDown } from 'lucide-react'
 import { assets } from '../constants/figmaAssets.js'
 
 const topLinks = [
-  { label: 'My account', href: '#' },
+  { label: 'My account', to: '/login' },
   { label: 'Trainings', to: '/training-services' },
   { label: 'Wishlist', href: '#' },
   { label: 'Contact', to: '/contact' },
@@ -38,7 +38,7 @@ function navLinkClass(active, inactiveClass) {
   ].join(' ')
 }
 
-function NavbarContent({ pathname, isOverlay }) {
+function NavbarContent({ pathname, isOverlay, onGetCertified }) {
   const shellClass = isOverlay
     ? 'overflow-hidden rounded-none bg-[#e8f2ff]/25 shadow-sm backdrop-blur-md'
     : 'overflow-hidden bg-[#e8f2ff] shadow-sm'
@@ -137,26 +137,29 @@ function NavbarContent({ pathname, isOverlay }) {
             })}
           </nav>
         </div>
-        <a
-          href="#"
+        <button
+          type="button"
+          onClick={onGetCertified}
           className="inline-flex h-[38px] shrink-0 items-center justify-center rounded-[7px] bg-[#fa7304] px-8 text-sm font-semibold text-white transition hover:bg-[#e86600]"
         >
           GET CERTIFIED
-        </a>
+        </button>
       </div>
     </div>
   )
 }
 
-export function Navbar({ variant = 'default' }) {
+export function Navbar({ variant = 'default', onGetCertified }) {
   const { pathname } = useLocation()
+  const navigate = useNavigate()
   const isOverlay = variant === 'overlay'
+  const handleGetCertified = onGetCertified ?? (() => navigate('/', { state: { openTrainingDrawer: true } }))
 
   if (isOverlay) {
     return (
       <header className="absolute inset-x-0 top-0 z-40 w-full">
         <div className="mx-auto w-full max-w-[1420px] px-4 lg:px-6">
-          <NavbarContent pathname={pathname} isOverlay />
+          <NavbarContent pathname={pathname} isOverlay onGetCertified={handleGetCertified} />
         </div>
       </header>
     )
@@ -164,7 +167,7 @@ export function Navbar({ variant = 'default' }) {
 
   return (
     <header className="relative z-30 mx-auto w-full max-w-[1420px] px-4 pt-3 lg:px-6">
-      <NavbarContent pathname={pathname} isOverlay={false} />
+      <NavbarContent pathname={pathname} isOverlay={false} onGetCertified={handleGetCertified} />
     </header>
   )
 }
