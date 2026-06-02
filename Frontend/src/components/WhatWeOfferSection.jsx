@@ -88,7 +88,7 @@ export function WhatWeOfferSection() {
 
         <div className="mt-16">
           <SectionTitle>TRAINING SERVICES</SectionTitle>
-          <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {trainingServices.map((service, i) => (
               <ServiceCard key={`${service.title}-${i}`} {...service} />
             ))}
@@ -104,7 +104,7 @@ export function WhatWeOfferSection() {
 
         <div id="consulting-services" className="mt-20 scroll-mt-24">
           <SectionTitle>CONSULTING SERVICES</SectionTitle>
-          <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {consultingServices.map((service) => (
               <ServiceCard key={service.title} {...service} />
             ))}
