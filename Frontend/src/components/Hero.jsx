@@ -1,15 +1,14 @@
-import { assets } from '../constants/figmaAssets.js'
 
 export function Hero({ onGetCertified }) {
   return (
     <section className="relative w-full overflow-hidden bg-[#060e67]">
       <div className="relative min-h-[617px] w-full">
         <img
-          src={assets.heroBg}
+          src="/hero2.png"
           alt=""
           className="absolute inset-0 h-full w-full object-cover"
         />
-        <div className="absolute inset-0 bg-[#060e67]/62" />
+        <div className="absolute inset-0 bg-[#060e67]/65" />
 
         <div className="relative z-10 mx-auto flex min-h-[617px] max-w-[866px] flex-col items-center justify-center gap-9 px-6 py-20 text-center">
           <div className="flex items-center gap-4 text-lg text-[#f5f5f5]">
@@ -17,9 +16,9 @@ export function Hero({ onGetCertified }) {
             <span>Trusted by industries, institutions, and safety professionals across Africa</span>
           </div>
 
-          <h1 className="font-['Unbounded'] text-[40px] font-extrabold leading-tight tracking-tight sm:text-[52px] lg:text-[64px]">
+          <h1 className="font-['Unbounded'] text-[28px] font-extrabold leading-tight tracking-tight sm:text-[38px] lg:text-[63px]">
             <span className="block text-[#f5f5f5]">Where Quality Meets</span>
-            <span className="mt-2 block text-[#fa7304]">Workspace safety in</span>
+            <span className="mt-2 block text-[#fa7304]">Workspace Safety In</span>
             <span className="block text-[#fa7304]">Africa</span>
           </h1>
 
