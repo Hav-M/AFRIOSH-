@@ -1,3 +1,6 @@
+const fs = require('fs');
+const path = require('path');
+
 const { pool } = require('./db');
 
 async function ensureUsersLastLoginColumn() {
@@ -16,8 +19,89 @@ async function ensureUsersLastLoginColumn() {
   }
 }
 
+async function tableExists(tableName) {
+  const [rows] = await pool.query(
+    `SELECT COUNT(*) AS tableCount
+     FROM information_schema.TABLES
+     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?`,
+    [tableName]
+  );
+  return rows[0]?.tableCount > 0;
+}
+
+async function ensureTrainingTables() {
+  if (await tableExists('training_courses')) {
+    return;
+  }
+
+  const sqlPath = path.join(__dirname, '../../database/training_schema.sql');
+  const sql = fs.readFileSync(sqlPath, 'utf8');
+  const statements = sql
+    .split(';')
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0 && !s.startsWith('--'));
+
+  for (const statement of statements) {
+    await pool.query(statement);
+  }
+}
+
+const SEED_COURSES = [
+  { slug: 'hazard', title: 'HAZARD IDENTIFICATION AND RISK MANAGEMENT', category: 'Safety', duration: '3 days', price: 8500, days: 3 },
+  { slug: 'fire-safety', title: 'FIRE SAFETY', category: 'Safety', duration: '2 days', price: 6500, days: 2 },
+  { slug: 'work-heights', title: 'WORK AT HEIGHTS', category: 'Safety', duration: '2 days', price: 7200, days: 2 },
+  { slug: 'confined-space', title: 'CONFINED SPACE ENTRY', category: 'Safety', duration: '3 days', price: 9000, days: 3 },
+  { slug: 'ohs-system', title: 'OH&S MANAGEMENT SYSTEM', category: 'Management', duration: '4 days', price: 12000, days: 4 },
+  { slug: 'evacuation', title: 'EMERGENCY EVACUATION PROCEDURES', category: 'Emergency', duration: '1 day', price: 4500, days: 1 },
+  { slug: 'incident', title: 'INCIDENT INVESTIGATION', category: 'Safety', duration: '2 days', price: 6800, days: 2 },
+];
+
+async function seedTrainingCourses() {
+  for (let i = 0; i < SEED_COURSES.length; i += 1) {
+    const c = SEED_COURSES[i];
+    const [existing] = await pool.query('SELECT id FROM training_courses WHERE slug = ? LIMIT 1', [c.slug]);
+
+    let courseId = existing[0]?.id;
+    if (!courseId) {
+      const [result] = await pool.query(
+        `INSERT INTO training_courses
+          (slug, title, category, duration_label, price_amount, sort_order)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+        [c.slug, c.title, c.category, c.duration, c.price, i + 1]
+      );
+      courseId = result.insertId;
+    }
+
+    const [sessionRows] = await pool.query(
+      `SELECT id FROM training_sessions
+       WHERE course_id = ? AND starts_at > NOW() AND status = 'open'
+       LIMIT 1`,
+      [courseId]
+    );
+
+    if (sessionRows.length > 0) {
+      continue;
+    }
+
+    const startsAt = new Date();
+    startsAt.setDate(startsAt.getDate() + 14 + i * 7);
+    startsAt.setHours(9, 0, 0, 0);
+
+    const endsAt = new Date(startsAt);
+    endsAt.setDate(endsAt.getDate() + c.days);
+
+    await pool.query(
+      `INSERT INTO training_sessions (course_id, starts_at, ends_at, location, max_seats, status)
+       VALUES (?, ?, ?, ?, ?, 'open')`,
+      [courseId, startsAt, endsAt, 'Addis Ababa — Training Center', 25]
+    );
+  }
+}
+
 async function runMigrations() {
   await ensureUsersLastLoginColumn();
+  await ensureTrainingTables();
+  await seedTrainingCourses();
 }
 
 module.exports = {
