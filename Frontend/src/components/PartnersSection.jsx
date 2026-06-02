@@ -19,8 +19,16 @@ const logos = [
 
 export function PartnersSection() {
   return (
-    <section className="w-full bg-[#060e67]">
-      <div className="bg-[#ecf2ff] py-6">
+    <section className="relative w-full overflow-hidden">
+      <img
+        src="/partners.jpg"
+        alt=""
+        className="absolute inset-0 h-full w-full object-cover"
+        aria-hidden
+      />
+      <div className="absolute inset-0 bg-[#060e67]/80" />
+
+      <div className="relative z-10 bg-[#ecf2ff] py-6">
         <div className="mx-auto flex max-w-[1420px] flex-wrap items-center justify-center gap-8 px-6 sm:justify-between sm:px-10">
           {logos.map((logo, i) => (
             <img
@@ -33,18 +41,11 @@ export function PartnersSection() {
         </div>
       </div>
 
-      <div className="relative overflow-hidden px-6 py-20 sm:px-10 sm:py-28">
-        <img
-          src={assets.partnersGlow}
-          alt=""
-          className="pointer-events-none absolute right-0 top-1/4 w-[min(100%,600px)] opacity-40"
-          aria-hidden
-        />
-
-        <div className="relative z-10 mx-auto max-w-[962px] text-center">
+      <div className="relative z-10 overflow-hidden px-6 py-20 sm:px-10 sm:py-28">
+<div className="relative z-10 mx-auto max-w-[962px] text-center">
           <h2 className="font-['Unbounded'] text-[28px] leading-snug sm:text-[40px]">
             <span className="text-[#ecf2ff]">Trusted by the best companies </span>
-            <span className="text-[#8c90c1]">of the world in the safety area and more</span>
+            <span className="text-[#ecf2ff]">of the world in the safety area and more</span>
           </h2>
           <p className="mx-auto mt-9 max-w-xl text-xl text-[#e8f2ff]">
             Learn why professionals trust our solutions to complete their safety journey.
@@ -66,7 +67,7 @@ export function PartnersSection() {
                 }`}
               >
                 <span className="font-['Unbounded'] text-[40px] font-bold text-[#fa7304]">{stat.value}</span>
-                <span className="mt-3 text-2xl text-[#f5f5f5]">{stat.label}</span>
+                <span className="mt-3 whitespace-nowrap text-2xl text-[#f5f5f5]">{stat.label}</span>
               </div>
             ))}
           </div>
