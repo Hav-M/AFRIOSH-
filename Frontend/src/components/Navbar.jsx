@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Mail, Phone, Search, Menu, ChevronDown } from 'lucide-react'
 import { assets } from '../constants/figmaAssets.js'
@@ -152,22 +153,89 @@ function NavbarContent({ pathname, isOverlay, onGetCertified }) {
 export function Navbar({ variant = 'default', onGetCertified }) {
   const { pathname } = useLocation()
   const navigate = useNavigate()
+  const [scrolled, setScrolled] = useState(false)
   const isOverlay = variant === 'overlay'
   const handleGetCertified = onGetCertified ?? (() => navigate('/', { state: { openTrainingDrawer: true } }))
 
-  if (isOverlay) {
-    return (
-      <header className="absolute inset-x-0 top-0 z-40 w-full">
-        <div className="mx-auto w-full max-w-[1420px] px-4 lg:px-6">
-          <NavbarContent pathname={pathname} isOverlay onGetCertified={handleGetCertified} />
-        </div>
-      </header>
-    )
-  }
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 80)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   return (
-    <header className="relative z-30 mx-auto w-full max-w-[1420px] px-4 pt-3 lg:px-6">
-      <NavbarContent pathname={pathname} isOverlay={false} onGetCertified={handleGetCertified} />
-    </header>
+    <>
+      {isOverlay ? (
+        <header className="absolute inset-x-0 top-0 z-40 w-full">
+          <div className="mx-auto w-full max-w-[1420px] px-4 lg:px-6">
+            <NavbarContent pathname={pathname} isOverlay onGetCertified={handleGetCertified} />
+          </div>
+        </header>
+      ) : (
+        <header className="relative z-30 mx-auto w-full max-w-[1420px] px-4 pt-3 lg:px-6">
+          <NavbarContent pathname={pathname} isOverlay={false} onGetCertified={handleGetCertified} />
+        </header>
+      )}
+
+      {/* Sticky glassmorphic bar — appears on scroll */}
+      <div
+        className={`fixed inset-x-0 top-0 z-50 flex justify-center px-4 py-3 transition-all duration-500 ${
+          scrolled
+            ? 'translate-y-0 opacity-100'
+            : '-translate-y-full opacity-0 pointer-events-none'
+        }`}
+      >
+        <div
+          className="flex w-full max-w-[1100px] items-center gap-6 rounded-full px-4 py-2.5"
+          style={{
+            background: 'linear-gradient(135deg, rgba(6,14,103,0.55) 0%, rgba(10,22,140,0.45) 100%)',
+            backdropFilter: 'blur(24px)',
+            WebkitBackdropFilter: 'blur(24px)',
+            border: '1px solid rgba(255,255,255,0.15)',
+            boxShadow: '0 8px 32px rgba(0,0,0,0.35), 0 1px 0 rgba(255,255,255,0.08) inset',
+          }}
+        >
+          {/* Logo */}
+          <Link to="/" className="shrink-0">
+            <img src={assets.logo} alt="Afriosh" className="h-7 w-auto object-contain" />
+          </Link>
+
+          {/* Divider */}
+          <div className="h-6 w-px shrink-0 bg-white/20" />
+
+          {/* Nav links */}
+          <nav className="hidden flex-1 items-center justify-center gap-6 text-sm font-medium md:flex">
+            {mainLinks.map((link) => {
+              const active = isLinkActive(pathname, link)
+              return (
+                <Link
+                  key={link.label}
+                  to={link.path}
+                  className={`relative transition-colors duration-200 ${
+                    active
+                      ? "text-[#fa7304] after:absolute after:-bottom-1 after:left-0 after:h-0.5 after:w-full after:rounded-full after:bg-[#fa7304] after:content-['']"
+                      : 'text-white/85 hover:text-white'
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              )
+            })}
+          </nav>
+
+          {/* Divider */}
+          <div className="hidden h-6 w-px shrink-0 bg-white/20 md:block" />
+
+          {/* GET CERTIFIED button */}
+          <button
+            type="button"
+            onClick={handleGetCertified}
+            className="shrink-0 rounded-full bg-[#fa7304] px-6 py-2 text-sm font-semibold text-white transition-all duration-200 hover:bg-[#e86600] hover:shadow-[0_0_20px_rgba(250,115,4,0.45)]"
+          >
+            GET CERTIFIED
+          </button>
+        </div>
+      </div>
+    </>
   )
 }

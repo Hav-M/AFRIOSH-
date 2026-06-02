@@ -42,7 +42,7 @@ function ValueCard({ number, title, children, className = '' }) {
 
 export function AboutSection({ showBanner = true }) {
   return (
-    <section id="about" className="w-full scroll-mt-24 bg-[#060e67]">
+    <section id="about" className="relative w-full overflow-hidden scroll-mt-24">
       {showBanner && (
       <div className="relative h-[203px] w-full overflow-hidden">
         <img src={assets.aboutBanner} alt="" className="absolute inset-0 h-full w-full object-cover" />
@@ -50,22 +50,35 @@ export function AboutSection({ showBanner = true }) {
           className="absolute inset-0"
           style={{
             background:
-              'linear-gradient(-0.3deg, rgb(6, 14, 103) 15.8%, rgba(6, 14, 103, 0.77) 69.8%, rgba(6, 14, 103, 0.05) 100%)',
+              'linear-gradient(-0.3deg, rgb(6, 14, 103) 5.8%, rgba(6, 14, 103, 0.77) 69.8%, rgba(6, 14, 103, 0.05) 100%)',
           }}
         />
         <div className="relative z-10 flex h-full flex-col items-center justify-center px-6 text-center">
           <SectionHeader
             title="KNOW MORE ABOUT US"
             subtitle="Get to know about who we are and what we do"
+            className="[&_p]:text-xs [&_p]:sm:text-sm"
           />
         </div>
       </div>
       )}
 
-      <div className={`mx-auto max-w-[1420px] px-6 sm:px-10 sm:py-24 ${showBanner ? 'py-16' : 'pb-16 pt-4'}`}>
+      <div className={`relative z-10 mx-auto max-w-[1420px] px-6 sm:px-10 sm:py-24 ${showBanner ? 'py-16' : 'pb-16 pt-4'}`}>
+        {/* Halftone dot overlay — left side fading right */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 left-0 w-[120px]"
+          style={{
+            backgroundImage: 'radial-gradient(circle, rgba(199,219,244,0.4) 1.5px, transparent 1.5px)',
+            backgroundSize: '20px 20px',
+            maskImage: 'linear-gradient(to right, black 0%, transparent 100%)',
+            WebkitMaskImage: 'linear-gradient(to right, black 0%, transparent 100%)',
+          }}
+        />
+
         <div className="grid items-center gap-16 lg:grid-cols-2 lg:gap-20">
           <div>
-            <h3 className="font-['Unbounded'] text-[26px] font-semibold text-white sm:text-[30px]">
+            <h3 className="font-['Unbounded'] text-[26px] font-semibold text-[#ecf2ff] sm:text-[30px]">
               Your Safety Partner
             </h3>
             <div className="mt-8 space-y-6 text-lg leading-loose text-[#c7dbf4]">
@@ -97,13 +110,45 @@ export function AboutSection({ showBanner = true }) {
           </div>
 
           <div className="relative mx-auto w-full max-w-[478px]">
-            <div className="overflow-hidden rounded-[19px] shadow-2xl">
-              <img
-                src={assets.aboutImage}
-                alt="Afriosh professionals in discussion"
-                className="aspect-[478/442] w-full object-cover"
-              />
+            {/* Top-right corner dots */}
+            <div
+              aria-hidden
+              className="pointer-events-none absolute -right-8 -top-6 z-10 h-28 w-32"
+              style={{
+                backgroundImage: 'radial-gradient(circle, rgba(199,219,244,0.6) 2px, transparent 2px)',
+                backgroundSize: '14px 14px',
+              }}
+            />
+
+            <div className="flex flex-col gap-4">
+              {/* Top panel — full width, upper crop */}
+              <div className="h-[230px] w-full overflow-hidden rounded-[15px] shadow-xl">
+                <img
+                  src={assets.aboutImage}
+                  alt="Afriosh professionals in discussion"
+                  className="h-full w-full object-cover object-top"
+                />
+              </div>
+              {/* Bottom panel — shifted right, lower crop */}
+              <div className="ml-14 h-[185px] overflow-hidden rounded-[15px] shadow-xl">
+                <img
+                  src={assets.aboutImage}
+                  alt=""
+                  aria-hidden
+                  className="h-full w-full object-cover object-bottom"
+                />
+              </div>
             </div>
+
+            {/* Bottom-left corner dots */}
+            <div
+              aria-hidden
+              className="pointer-events-none absolute -bottom-6 -left-6 z-10 h-28 w-28"
+              style={{
+                backgroundImage: 'radial-gradient(circle, rgba(199,219,244,0.6) 2px, transparent 2px)',
+                backgroundSize: '14px 14px',
+              }}
+            />
           </div>
         </div>
 
