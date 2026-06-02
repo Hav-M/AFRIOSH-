@@ -1,0 +1,360 @@
+import { useCallback, useEffect, useState } from 'react'
+import { Calendar, Pencil, Plus, Trash2, RefreshCw } from 'lucide-react'
+import { useAuth } from '../../../context/AuthContext.jsx'
+import {
+  createAdminCourse,
+  createAdminSession,
+  deleteAdminCourse,
+  deleteAdminSession,
+  fetchAdminCourse,
+  fetchAdminCourses,
+  updateAdminCourse,
+  updateAdminSession,
+} from '../../../lib/trainingApi.js'
+import { CourseFormModal } from '../../../components/admin/training/CourseFormModal.jsx'
+import { SessionFormModal } from '../../../components/admin/training/SessionFormModal.jsx'
+import { StatusBadge } from '../../../components/admin/training/StatusBadge.jsx'
+
+export function DashboardCoursesPage() {
+  const { token } = useAuth()
+  const [courses, setCourses] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [courseModal, setCourseModal] = useState(null)
+  const [sessionModal, setSessionModal] = useState(null)
+  const [expandedId, setExpandedId] = useState(null)
+  const [expandedCourse, setExpandedCourse] = useState(null)
+  const [saving, setSaving] = useState(false)
+
+  const load = useCallback(async () => {
+    if (!token) return
+    setLoading(true)
+    setError('')
+    try {
+      setCourses(await fetchAdminCourses(token))
+    } catch (err) {
+      setError(err.message || 'Failed to load courses')
+    } finally {
+      setLoading(false)
+    }
+  }, [token])
+
+  useEffect(() => { load() }, [load])
+
+  const loadCourseDetail = async (id) => {
+    if (!token) return
+    try {
+      const course = await fetchAdminCourse(token, id)
+      setExpandedCourse(course)
+      setExpandedId(id)
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
+  const toggleExpand = (id) => {
+    if (expandedId === id) {
+      setExpandedId(null)
+      setExpandedCourse(null)
+    } else {
+      loadCourseDetail(id)
+    }
+  }
+
+  const handleSaveCourse = async (body) => {
+    setSaving(true)
+    try {
+      if (courseModal?.id) {
+        await updateAdminCourse(token, courseModal.id, body)
+      } else {
+        await createAdminCourse(token, body)
+      }
+      setCourseModal(null)
+      await load()
+      if (expandedId) await loadCourseDetail(expandedId)
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const handleDeleteCourse = async (course) => {
+    if (!confirm(`Delete or deactivate "${course.title}"?`)) return
+    try {
+      await deleteAdminCourse(token, course.id)
+      if (expandedId === course.id) {
+        setExpandedId(null)
+        setExpandedCourse(null)
+      }
+      await load()
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
+  const handleSaveSession = async (body) => {
+    setSaving(true)
+    try {
+      if (sessionModal?.session?.id) {
+        await updateAdminSession(token, sessionModal.session.id, body)
+      } else {
+        await createAdminSession(token, sessionModal.courseId, body)
+      }
+      setSessionModal(null)
+      await load()
+      if (expandedId) await loadCourseDetail(expandedId)
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const handleDeleteSession = async (session) => {
+    if (!confirm('Remove or cancel this session?')) return
+    try {
+      await deleteAdminSession(token, session.id)
+      if (expandedId) await loadCourseDetail(expandedId)
+      await load()
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="Training Courses"
+        subtitle="Architect and manage your educational catalog. Expand courses to schedule specific teaching sessions."
+        onRefresh={load}
+        action={
+          <button type="button" onClick={() => setCourseModal({})}
+            className="inline-flex items-center gap-2.5 rounded-2xl bg-[#fa7304] px-6 py-3 text-[13px] font-black uppercase tracking-widest text-white shadow-[0_8px_20px_-6px_rgba(250,115,4,0.4)] transition-all hover:bg-[#e56800] hover:shadow-[0_12px_24px_-4px_rgba(250,115,4,0.5)] active:scale-95">
+            <Plus size={18} strokeWidth={3} /> Add course
+          </button>
+        }
+      />
+
+      {error && <ErrorBanner message={error} onDismiss={() => setError('')} />}
+
+      <div className="overflow-hidden rounded-[32px] border-2 border-[#dde5f0]/50 bg-white shadow-xl shadow-[#060e67]/5">
+        {loading ? (
+          <div className="flex flex-col items-center justify-center p-20 text-center">
+            <div className="mb-4 size-10 animate-spin rounded-full border-4 border-[#fa7304]/20 border-t-[#fa7304]" />
+            <p className="text-sm font-bold text-[#060e67]/40 uppercase tracking-widest">Gathering course data...</p>
+          </div>
+        ) : courses.length === 0 ? (
+          <div className="p-20 text-center">
+            <div className="mx-auto mb-6 flex size-20 items-center justify-center rounded-3xl bg-[#f4f7fc] text-[#060e67]/20">
+              <Plus size={40} />
+            </div>
+            <h4 className="font-['Unbounded'] text-lg font-bold text-[#060e67]">Catalogue is empty</h4>
+            <p className="mt-2 text-sm text-[#060e67]/50">Start by creating your first training program.</p>
+          </div>
+        ) : (
+          <ul className="divide-y divide-[#dde5f0]/40">
+            {courses.map((course) => (
+              <li key={course.id} className="group transition-colors hover:bg-[#f8faff]/40">
+                <div className="flex flex-wrap items-center gap-6 p-6 sm:flex-nowrap">
+                  {/* index/id pill */}
+                  <div className="flex size-14 shrink-0 flex-col items-center justify-center rounded-2xl bg-[#060e67]/5 font-['Unbounded'] text-[14px] font-bold text-[#060e67]/30 transition-colors group-hover:bg-[#060e67] group-hover:text-white">
+                    <span className="text-[10px] opacity-50">#</span>
+                    {course.id}
+                  </div>
+
+                  <button type="button" onClick={() => toggleExpand(course.id)}
+                    className="min-w-0 flex-1 text-left">
+                    <div className="flex items-center gap-3">
+                      <p className="font-['Unbounded'] text-[15px] font-bold text-[#060e67]">{course.title}</p>
+                      {!course.isActive && (
+                        <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-slate-500">Draft</span>
+                      )}
+                    </div>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1">
+                      <p className="text-[12px] font-semibold text-[#060e67]/40">
+                        {course.category || 'Standard'} Training
+                      </p>
+                      <span className="size-1 rounded-full bg-[#dde5f0]" />
+                      <p className="text-[12px] font-semibold text-[#060e67]/40">{course.durationLabel || 'Self-paced'}</p>
+                      <span className="size-1 rounded-full bg-[#dde5f0]" />
+                      <p className="font-['Unbounded'] text-[11px] font-bold text-[#fa7304]">
+                        {course.priceAmount != null ? `${course.priceCurrency} ${course.priceAmount.toLocaleString()}` : 'Free'}
+                      </p>
+                    </div>
+                  </button>
+
+                  <div className="flex items-center gap-4">
+                    <div className="hidden text-right sm:block">
+                      <p className="text-[14px] font-bold text-[#060e67]">{course.sessionCount} Sessions</p>
+                      <p className="text-[11px] font-semibold text-[#060e67]/30">{course.enrollmentCount} Enrollments</p>
+                    </div>
+                    <div className="flex gap-2">
+                       <button 
+                        type="button" 
+                        onClick={() => setCourseModal(course)} 
+                        className="flex size-10 items-center justify-center rounded-xl bg-[#060e67]/5 text-[#060e67]/40 transition-all hover:bg-[#060e67] hover:text-white"
+                        title="Edit course"
+                      >
+                        <Pencil size={16} />
+                      </button>
+                      <button 
+                        type="button" 
+                        onClick={() => handleDeleteCourse(course)} 
+                        className="flex size-10 items-center justify-center rounded-xl bg-rose-50 text-rose-400 transition-all hover:bg-rose-500 hover:text-white"
+                        title="Archive/Delete"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {expandedId === course.id && expandedCourse && (
+                  <div className="relative border-t border-[#dde5f0]/40 bg-[#f8faff]/60 px-8 py-8">
+                    {/* decorative connector line */}
+                    <div className="absolute left-12 top-0 h-8 w-px bg-gradient-to-b from-[#060e67]/10 to-transparent" />
+                    
+                    <div className="mb-6 flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="flex size-9 items-center justify-center rounded-xl bg-white text-[#060e67] shadow-sm">
+                          <Calendar size={18} />
+                        </div>
+                        <h4 className="font-['Unbounded'] text-[14px] font-black uppercase tracking-wider text-[#060e67]">Scheduled Sessions</h4>
+                      </div>
+                      <button 
+                        type="button"
+                        onClick={() => setSessionModal({ courseId: course.id, courseTitle: course.title })}
+                        className="group inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-[11px] font-black uppercase tracking-widest text-[#fa7304] shadow-sm border border-[#fa7304]/10 transition-all hover:bg-[#fa7304] hover:text-white">
+                        <Plus size={14} strokeWidth={3} className="transition-transform group-hover:rotate-90" />
+                        Add new session
+                      </button>
+                    </div>
+
+                    {expandedCourse.sessions?.length === 0 ? (
+                      <div className="rounded-2xl border-2 border-dashed border-[#dde5f0] p-8 text-center bg-white/50">
+                        <p className="text-[12px] font-bold text-[#060e67]/30 uppercase tracking-[0.2em]">No dates scheduled</p>
+                      </div>
+                    ) : (
+                      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                        {expandedCourse.sessions.map((s) => (
+                           <div key={s.id} className="group/s relative flex flex-col justify-between overflow-hidden rounded-[24px] bg-white p-5 shadow-sm border border-[#dde5f0]/50 transition-all hover:shadow-xl hover:shadow-[#060e67]/5 hover:-translate-y-1">
+                            <div>
+                              <div className="mb-4 flex items-center justify-between">
+                                <StatusBadge status={s.status} />
+                                <div className="flex gap-1 opacity-0 transition-opacity group-hover/s:opacity-100">
+                                  <button onClick={() => setSessionModal({ courseId: course.id, courseTitle: course.title, session: s })}
+                                    className="p-1.5 hover:bg-[#f4f7fc] text-[#060e67]/40 hover:text-[#060e67] rounded-lg transition-colors"><Pencil size={14} /></button>
+                                  <button onClick={() => handleDeleteSession(s)}
+                                    className="p-1.5 hover:bg-rose-50 text-rose-300 hover:text-rose-500 rounded-lg transition-colors"><Trash2 size={14} /></button>
+                                </div>
+                              </div>
+                              <p className="font-['Unbounded'] text-[13px] font-bold text-[#060e67]">
+                                {new Date(s.startsAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
+                              </p>
+                              <p className="mt-1 text-[11px] font-bold text-[#060e67]/40 uppercase tracking-widest">
+                                {new Date(s.startsAt).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}
+                              </p>
+                              <div className="mt-4 flex items-center gap-2 text-[12px] font-semibold text-[#060e67]/60">
+                                <div className="size-2 rounded-full bg-[#fa7304]" />
+                                {s.location || 'Online / Remote'}
+                              </div>
+                            </div>
+
+                            <div className="mt-6 flex items-end justify-between border-t border-[#f4f7fc] pt-4">
+                              <div>
+                                <p className="text-[10px] font-black uppercase tracking-widest text-[#060e67]/30">Reserved</p>
+                                <div className="mt-1 flex items-end gap-1.5">
+                                  <span className="font-['Unbounded'] text-[16px] font-bold text-[#060e67]">{s.seatsReserved}</span>
+                                  <span className="pb-0.5 text-[11px] font-bold text-[#060e67]/30">/ {s.maxSeats} seats</span>
+                                </div>
+                              </div>
+                              <div className="text-right">
+                                <p className="text-[10px] font-black uppercase tracking-widest text-[#060e67]/30">Enrollments</p>
+                                <p className="mt-1 font-['Unbounded'] text-[14px] font-bold text-[#fa7304]">{s.enrollmentCount}</p>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <CourseFormModal
+        open={Boolean(courseModal)}
+        course={courseModal?.id ? courseModal : null}
+        onClose={() => setCourseModal(null)}
+        onSave={handleSaveCourse}
+        saving={saving}
+      />
+
+      <SessionFormModal
+        open={Boolean(sessionModal)}
+        session={sessionModal?.session}
+        courseTitle={sessionModal?.courseTitle}
+        onClose={() => setSessionModal(null)}
+        onSave={handleSaveSession}
+        saving={saving}
+      />
+    </div>
+  )
+}
+
+export function PageHeader({ title, subtitle, onRefresh, action }) {
+  return (
+    <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+      <div className="space-y-1">
+        <div className="flex items-center gap-3">
+          <div className="h-8 w-1.5 rounded-full bg-[#fa7304]" />
+          <h2 className="font-['Unbounded'] text-2xl font-bold tracking-tight text-[#060e67] sm:text-3xl">{title}</h2>
+        </div>
+        {subtitle && <p className="text-[13px] font-medium leading-relaxed text-[#060e67]/50 max-w-lg">{subtitle}</p>}
+      </div>
+      <div className="flex items-center gap-3">
+        {onRefresh && (
+          <button 
+            type="button" 
+            onClick={onRefresh}
+            className="group flex size-11 items-center justify-center rounded-2xl border-2 border-[#dde5f0] bg-white text-[#060e67] transition-all hover:border-[#060e67] hover:shadow-lg active:scale-95"
+            title="Refresh data"
+          >
+            <RefreshCw size={18} className="transition-transform group-hover:rotate-180 duration-500" />
+          </button>
+        )}
+        <div className="h-8 w-px bg-[#dde5f0]" />
+        {action}
+      </div>
+    </div>
+  )
+}
+
+export function ErrorBanner({ message, onDismiss }) {
+  return (
+    <div className="relative overflow-hidden rounded-2xl border-2 border-rose-100 bg-rose-50/50 p-4 backdrop-blur-sm">
+      <div className="absolute left-0 top-0 h-full w-1 bg-rose-500" />
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="flex size-8 items-center justify-center rounded-lg bg-rose-500 text-white shadow-lg shadow-rose-200">
+            <X size={16} strokeWidth={3} />
+          </div>
+          <p className="text-sm font-bold text-rose-900">{message}</p>
+        </div>
+        {onDismiss && (
+          <button 
+            type="button" 
+            onClick={onDismiss} 
+            className="rounded-lg bg-rose-100 px-3 py-1.5 text-xs font-black uppercase tracking-widest text-rose-600 transition hover:bg-rose-200"
+          >
+            Dismiss
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}

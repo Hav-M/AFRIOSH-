@@ -5,12 +5,12 @@ import {
   Settings,
   X,
   ChevronRight,
-  ShieldCheck,
-  Briefcase,
-  Users,
   LogOut,
   ChevronLeft,
-  Menu
+  Menu,
+  Calendar,
+  ClipboardList,
+  Wallet,
 } from 'lucide-react'
 import { assets } from '../../constants/figmaAssets.js'
 import { useAuth } from '../../context/AuthContext.jsx'
@@ -18,16 +18,16 @@ import { useAuth } from '../../context/AuthContext.jsx'
 const navItems = [
   { group: 'Main', items: [
     { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true },
-    { to: '/dashboard/trainings', label: 'Trainings', icon: BookOpen },
-    { to: '/dashboard/consulting', label: 'Consulting', icon: Briefcase },
   ]},
-  { group: 'Management', items: [
-    { to: '/dashboard/users', label: 'Team', icon: Users },
-    { to: '/dashboard/security', label: 'Security', icon: ShieldCheck },
+  { group: 'Training', items: [
+    { to: '/dashboard/training/courses', label: 'Courses', icon: BookOpen },
+    { to: '/dashboard/training/sessions', label: 'Sessions', icon: Calendar },
+    { to: '/dashboard/training/enrollments', label: 'Enrollments', icon: ClipboardList },
+    { to: '/dashboard/training/payments', label: 'Payments', icon: Wallet },
   ]},
   { group: 'System', items: [
     { to: '/dashboard/settings', label: 'Settings', icon: Settings },
-  ]}
+  ]},
 ]
 
 export function DashboardSidebar({ open, onClose, isCollapsed, onToggleCollapse }) {
