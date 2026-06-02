@@ -30,3 +30,5 @@ SELECT 'Admin', 'User', 'admin@afriosh.com', '$2b$10$xBoNpMdGYjUGzd7YliKvxOx98An
 WHERE NOT EXISTS (
   SELECT 1 FROM users WHERE email = 'admin@afriosh.com'
 );
+
+-- Training tables: see training_schema.sql (applied automatically on server start via migrate.js)
