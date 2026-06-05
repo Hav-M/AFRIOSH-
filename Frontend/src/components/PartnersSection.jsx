@@ -17,9 +17,28 @@ const logos = [
   { src: assets.safaricom, alt: 'Safaricom' },
 ]
 
-export function PartnersSection() {
+/*
+ * Duplicate logos so the track is 2× wide.
+ * Animating translateX from 0 → -50% moves exactly one full copy's worth,
+ * landing back on an identical visual position — seamless, no gap.
+ */
+const MARQUEE_CSS = `
+@keyframes afriosh-scroll {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.afriosh-marquee-track {
+  animation: afriosh-scroll 32s linear infinite;
+  will-change: transform;
+}
+`
+
+export function PartnersSection({ onGetCertified }) {
   return (
     <section className="relative w-full overflow-hidden">
+      <style>{MARQUEE_CSS}</style>
+
+      {/* Background image */}
       <img
         src="/partners.jpg"
         alt=""
@@ -28,21 +47,27 @@ export function PartnersSection() {
       />
       <div className="absolute inset-0 bg-[#060e67]/80" />
 
-      <div className="relative z-10 bg-[#ecf2ff] py-6">
-        <div className="mx-auto flex max-w-[1420px] flex-wrap items-center justify-center gap-8 px-6 sm:justify-between sm:px-10">
-          {logos.map((logo, i) => (
-            <img
-              key={`${logo.alt}-${i}`}
-              src={logo.src}
-              alt={logo.alt}
-              className="h-14 w-auto max-w-[180px] object-contain sm:h-16"
-            />
+      {/* ── Infinite-scroll logo strip ── */}
+      <div className="relative z-10 overflow-hidden border-b border-[#b8cce8]/40 bg-[#ecf2ff] py-5">
+        <div className="afriosh-marquee-track flex min-w-max items-center">
+          {[...logos, ...logos].map((logo, i) => (
+            <div
+              key={i}
+              className="flex shrink-0 items-center justify-center px-14"
+            >
+              <img
+                src={logo.src}
+                alt={logo.alt}
+                className="h-12 w-auto max-w-[160px] object-contain opacity-85 sm:h-[58px]"
+              />
+            </div>
           ))}
         </div>
       </div>
 
+      {/* ── Main partners content ── */}
       <div className="relative z-10 overflow-hidden px-6 py-20 sm:px-10 sm:py-28">
-<div className="relative z-10 mx-auto max-w-[962px] text-center">
+        <div className="relative z-10 mx-auto max-w-[962px] text-center">
           <h2 className="font-['Unbounded'] text-[28px] leading-snug sm:text-[40px]">
             <span className="text-[#ecf2ff]">Trusted by the best companies </span>
             <span className="text-[#ecf2ff]">of the world in the safety area and more</span>
@@ -50,13 +75,14 @@ export function PartnersSection() {
           <p className="mx-auto mt-9 max-w-xl text-xl text-[#e8f2ff]">
             Learn why professionals trust our solutions to complete their safety journey.
           </p>
-          <a
-            href="#"
+          <button
+            type="button"
+            onClick={onGetCertified}
             className="group mt-10 inline-flex h-[61px] items-center gap-3 rounded-[28px] bg-[#fa7304] pl-7 pr-4 text-lg font-semibold text-white transition hover:bg-[#e86600]"
           >
-            READ TESTIMONIALS
+            GET STARTED NOW
             <ArrowRight size={22} className="transition group-hover:translate-x-0.5" />
-          </a>
+          </button>
 
           <div className="mx-auto mt-24 grid max-w-[1200px] grid-cols-1 gap-12 sm:grid-cols-2 lg:grid-cols-4">
             {stats.map((stat, index) => (
@@ -66,8 +92,12 @@ export function PartnersSection() {
                   index > 0 ? 'lg:border-l lg:border-white/20 lg:pl-12' : ''
                 }`}
               >
-                <span className="font-['Unbounded'] text-[40px] font-bold text-[#fa7304]">{stat.value}</span>
-                <span className="mt-3 whitespace-nowrap text-2xl text-[#f5f5f5]">{stat.label}</span>
+                <span className="font-['Unbounded'] text-[40px] font-bold text-[#fa7304]">
+                  {stat.value}
+                </span>
+                <span className="mt-3 whitespace-nowrap text-2xl text-[#f5f5f5]">
+                  {stat.label}
+                </span>
               </div>
             ))}
           </div>

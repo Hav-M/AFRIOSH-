@@ -1,126 +1,242 @@
-import { Check } from 'lucide-react'
-import { SectionHeader } from './ui/SectionHeader.jsx'
+import { SectionBanner } from './ui/SectionBanner.jsx'
 import { assets } from '../constants/figmaAssets.js'
 
 const teamMembers = [
   {
     name: 'Moges M. Temma',
-    credentials: 'TSP®, CertIOSH, IDipNEBOSH, FIIRSM, PCQI',
-    roles: ['General Manager', 'Lead consultant', 'Trainer'],
+    credentials: ['TSP®', 'CertIOSH', 'IDipNEBOSH', 'FIIRSM', 'PCQI'],
+    roles: ['General Manager', 'Lead Consultant', 'Trainer'],
     imageSide: 'left',
     bio: 'Our trainers are multilingual, which allows for effective communication and training delivery in various local languages, ensuring comprehension and engagement from all participants.',
     experienceTitle: "Moges M. Temma's Experience",
+    experienceText:
+      'Our trainers are multilingual, which allows for effective communication and training delivery in various local languages, ensuring comprehension and engagement from all participants.',
   },
   {
     name: 'Bekalu M. Tasew',
-    credentials: 'CertIOSH, IDipNEBOSH, TSP, TOPGEAR certified defensive driving trainer',
+    credentials: ['CertIOSH', 'IDipNEBOSH', 'TSP', 'TOPGEAR Certified'],
     roles: ['Deputy General Manager', 'Chief Consultant', 'Trainer'],
     imageSide: 'right',
     bio: 'Our trainers are multilingual, which allows for effective communication and training delivery in various local languages, ensuring comprehension and engagement from all participants.',
     experienceTitle: "Bekalu M. Tasew's Experience",
+    experienceText:
+      'Our trainers are multilingual, which allows for effective communication and training delivery in various local languages, ensuring comprehension and engagement from all participants.',
   },
 ]
 
-function SocialLinks() {
-  return (
-    <div className="flex gap-4">
-      {['Facebook', 'LinkedIn', 'Twitter'].map((label) => (
-        <a
-          key={label}
-          href="#"
-          aria-label={label}
-          className="grid size-8 place-items-center rounded bg-[#fa7304]/20 text-[#fa7304] transition hover:bg-[#fa7304] hover:text-white"
-        >
-          <span className="text-xs font-bold">{label[0]}</span>
-        </a>
-      ))}
-    </div>
-  )
-}
+const SOCIALS = [
+  {
+    label: 'LinkedIn',
+    svg: (
+      <>
+        <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+        <rect x="2" y="9" width="4" height="12" />
+        <circle cx="4" cy="4" r="2" />
+      </>
+    ),
+  },
+  {
+    label: 'Twitter',
+    svg: (
+      <path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z" />
+    ),
+  },
+  {
+    label: 'Facebook',
+    svg: (
+      <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+    ),
+  },
+]
 
 function TeamMember({ member }) {
-  const imageFirst = member.imageSide === 'left'
+  const imageLeft = member.imageSide === 'left'
 
-  const imageBlock = (
-    <div className="relative w-full max-w-[408px] shrink-0">
-      <div className="relative overflow-hidden rounded-t-[30px]">
-        <img src={assets.teamPhoto} alt={member.name} className="aspect-[408/491] w-full object-cover" />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-[#060e67]/20 to-[#060e67]" />
+  const photo = (
+    <div className="relative w-full shrink-0 lg:w-[400px]">
+      {/* Offset decorative border */}
+      <div
+        className={`absolute h-full w-full rounded-[28px] border border-[#fa7304]/20 transition-transform ${
+          imageLeft ? 'translate-x-5 translate-y-5' : '-translate-x-5 translate-y-5'
+        }`}
+      />
+
+      {/* Photo card */}
+      <div className="relative overflow-hidden rounded-[28px] shadow-[0_40px_80px_rgba(0,0,0,0.65)]">
+        <img
+          src={assets.teamPhoto}
+          alt={member.name}
+          className="aspect-[4/5] w-full object-cover"
+        />
+
+        {/* Gradient overlay */}
+        <div className="absolute inset-0 bg-gradient-to-t from-[#060e67] via-[#060e67]/20 to-transparent" />
+
+        {/* Name plate */}
+        <div className="absolute bottom-0 left-0 right-0 p-8">
+          <div className="mb-3 flex items-center gap-3">
+            <div className="h-[1.5px] w-7 bg-[#fa7304]" />
+            <span className="text-[9px] font-black uppercase tracking-[0.28em] text-[#fa7304]">
+              {member.roles[0]}
+            </span>
+          </div>
+          <h3 className="font-['Unbounded'] text-[22px] font-bold leading-tight text-white">
+            {member.name}
+          </h3>
+        </div>
+
+        {/* Top-right decorative ring */}
+        <div className="absolute right-6 top-6 flex size-12 items-center justify-center rounded-full border border-white/10 bg-white/5 backdrop-blur-sm">
+          <div className="size-2 rounded-full bg-[#fa7304]" />
+        </div>
       </div>
-      <ul className="absolute bottom-6 left-6 space-y-2">
-        {member.roles.map((role) => (
-          <li key={role} className="flex items-center gap-3 font-['Unbounded'] text-lg font-semibold text-[#f5f5f5]">
-            <Check className="size-6 shrink-0 text-[#fa7304]" strokeWidth={3} />
-            {role}
-          </li>
-        ))}
-      </ul>
     </div>
   )
 
-  const contentBlock = (
-    <div className={`flex-1 ${imageFirst ? '' : 'lg:text-right'}`}>
-      <h3 className="font-['Unbounded'] text-[30px] font-medium text-[#fa7304]">{member.name}</h3>
-      <p className={`mt-3 text-xl text-[#e8f2ff] ${imageFirst ? '' : 'lg:ml-auto lg:max-w-xl'}`}>
-        {member.credentials}
-      </p>
-      <p className={`mt-6 max-w-3xl text-base leading-relaxed text-[#c7dbf4] ${imageFirst ? '' : 'lg:ml-auto'}`}>
-        {member.bio}
-      </p>
-      <div className={`mt-6 ${imageFirst ? '' : 'lg:flex lg:justify-end'}`}>
-        <SocialLinks />
+  const content = (
+    <div className={`flex flex-1 flex-col gap-7 ${!imageLeft ? 'lg:items-end' : ''}`}>
+
+      {/* Role pills */}
+      <div className={`flex flex-wrap gap-2 ${!imageLeft ? 'lg:justify-end' : ''}`}>
+        {member.roles.map((role) => (
+          <span
+            key={role}
+            className="rounded-full border border-[#fa7304]/30 bg-[#fa7304]/10 px-4 py-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-[#fa7304]"
+          >
+            {role}
+          </span>
+        ))}
       </div>
-      <h4 className={`mt-10 font-['Unbounded'] text-2xl font-medium text-[#fa7304] ${imageFirst ? '' : 'lg:text-right'}`}>
-        {member.experienceTitle}
-      </h4>
-      <p className={`mt-4 max-w-3xl text-base text-[#ecf2ff] ${imageFirst ? '' : 'lg:ml-auto'}`}>
+
+      {/* Bio */}
+      <p className={`text-[15px] leading-[1.9] text-[#b8cfe8] ${!imageLeft ? 'lg:text-right' : ''}`}>
         {member.bio}
       </p>
+
+      {/* Credentials */}
+      <div>
+        <p
+          className={`mb-3 text-[9px] font-black uppercase tracking-[0.24em] text-white/25 ${
+            !imageLeft ? 'lg:text-right' : ''
+          }`}
+        >
+          Credentials &amp; Certifications
+        </p>
+        <div className={`flex flex-wrap gap-2 ${!imageLeft ? 'lg:justify-end' : ''}`}>
+          {member.credentials.map((cred) => (
+            <span
+              key={cred}
+              className="rounded-lg border border-white/[0.08] bg-white/[0.04] px-3 py-1.5 font-mono text-[11px] font-bold tracking-wide text-white/65"
+            >
+              {cred}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* Experience block */}
+      <div
+        className={`rounded-2xl bg-white/[0.025] p-6 ${
+          imageLeft
+            ? 'border-l-2 border-[#fa7304]/60'
+            : 'border-r-2 border-[#fa7304]/60 lg:text-right'
+        }`}
+      >
+        <h4 className="font-['Unbounded'] text-[13px] font-bold text-[#fa7304]">
+          {member.experienceTitle}
+        </h4>
+        <p className="mt-3 text-sm leading-relaxed text-[#c7dbf4]/70">
+          {member.experienceText}
+        </p>
+      </div>
+
+      {/* Social links */}
+      <div className={`flex gap-3 ${!imageLeft ? 'lg:justify-end' : ''}`}>
+        {SOCIALS.map(({ label, svg }) => (
+          <a
+            key={label}
+            href="#"
+            aria-label={label}
+            className="flex size-10 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.04] text-white/35 transition-all duration-300 hover:border-[#fa7304]/50 hover:bg-[#fa7304]/15 hover:text-[#fa7304]"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              {svg}
+            </svg>
+          </a>
+        ))}
+      </div>
     </div>
   )
 
   return (
     <article
-      className={`flex flex-col gap-12 lg:items-center ${
-        imageFirst ? 'lg:flex-row' : 'lg:flex-row-reverse'
+      className={`flex flex-col gap-14 lg:items-center ${
+        imageLeft ? 'lg:flex-row' : 'lg:flex-row-reverse'
       }`}
     >
-      {imageBlock}
-      {contentBlock}
+      {photo}
+      {content}
     </article>
   )
 }
 
 export function TeamSection({ showBanner = true }) {
   return (
-    <section id="team" className="w-full bg-[#060e67]">
+    <section
+      id="team"
+      className="relative w-full overflow-hidden bg-[#060e67]"
+      style={{
+        backgroundImage: 'radial-gradient(rgba(255,255,255,0.025) 1px, transparent 1px)',
+        backgroundSize: '28px 28px',
+      }}
+    >
+      {/* Ambient glows */}
+      <div className="pointer-events-none absolute -top-40 left-1/4 h-[500px] w-[500px] rounded-full bg-[#fa7304]/[0.06] blur-[150px]" />
+      <div className="pointer-events-none absolute -bottom-40 right-1/4 h-[500px] w-[500px] rounded-full bg-[#fa7304]/[0.04] blur-[150px]" />
+
       {showBanner && (
-      <div className="relative h-[203px] w-full overflow-hidden">
-        <img src={assets.aboutBanner} alt="" className="absolute inset-0 h-full w-full object-cover" />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'linear-gradient(0.73deg, rgb(6, 14, 103) 19.7%, rgba(6, 14, 103, 0.77) 65.3%, rgba(6, 14, 103, 0.05) 100%)',
-          }}
+        <SectionBanner
+          image={assets.aboutBanner}
+          eyebrow="THE PEOPLE BEHIND THE WORK"
+          title="MEET OUR EXPERIENCED TEAM"
+          description="Certified safety professionals dedicated to raising industry standards across Africa."
+          number="04"
         />
-        <div className="relative z-10 flex h-full items-center justify-center px-6">
-          <SectionHeader
-            title="MEET OUR EXPEREINCED TEAM"
-            subtitle="Get to know about who we are and what we do"
-            className="[&_h2]:text-[44px]"
-          />
-        </div>
-      </div>
       )}
 
-      <div className={`mx-auto max-w-[1420px] space-y-24 px-6 sm:px-10 sm:py-24 ${showBanner ? 'py-16' : 'pb-16 pt-4'}`}>
-        {teamMembers.map((member, index) => (
-          <div key={member.name}>
-            {index > 0 && <hr className="mb-24 border-white/15" />}
-            <TeamMember member={member} />
-          </div>
-        ))}
+      <div
+        className={`relative mx-auto max-w-[1300px] px-6 sm:px-12 ${
+          showBanner ? 'pb-24 pt-20' : 'pb-24 pt-8'
+        }`}
+      >
+        <div className="space-y-28">
+          {teamMembers.map((member, index) => (
+            <div key={member.name}>
+              {index > 0 && (
+                <div className="mb-28 flex items-center gap-4">
+                  <div className="h-px flex-1 bg-gradient-to-r from-transparent to-white/10" />
+                  <div className="flex items-center gap-2">
+                    <div className="size-1 rounded-full bg-[#fa7304]/40" />
+                    <div className="size-1.5 rounded-full bg-[#fa7304]/70" />
+                    <div className="size-1 rounded-full bg-[#fa7304]/40" />
+                  </div>
+                  <div className="h-px flex-1 bg-gradient-to-l from-transparent to-white/10" />
+                </div>
+              )}
+              <TeamMember member={member} />
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   )
