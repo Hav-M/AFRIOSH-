@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Search, ChevronDown } from 'lucide-react'
-import { SectionHeader } from './ui/SectionHeader.jsx'
+import { SectionBanner } from './ui/SectionBanner.jsx'
 import { ServiceCard } from './ui/ServiceCard.jsx'
 import { assets } from '../constants/figmaAssets.js'
 
@@ -27,38 +27,32 @@ const filters = ['All', 'Latest', 'Pricing', 'Location', 'Rooms']
 function SectionTitle({ children }) {
   return (
     <div className="mb-8 flex items-center gap-6">
-      <h3 className="shrink-0 font-['Unbounded'] text-xl font-medium tracking-wide text-white sm:text-[25px]">
+      <h3 className="shrink-0 font-['Unbounded'] text-xl font-medium tracking-wide text-[#060e67] sm:text-[25px]">
         {children}
       </h3>
-      <div className="h-px flex-1 bg-white/25" />
+      <div className="h-px flex-1 bg-[#060e67]/12" />
     </div>
   )
 }
 
 export function WhatWeOfferSection() {
   return (
-    <section id="services" className="w-full scroll-mt-24 bg-[#060e67]">
-      <div className="relative h-[203px] w-full overflow-hidden">
-        <img src={assets.aboutBanner} alt="" className="absolute inset-0 h-full w-full object-cover" />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'linear-gradient(0.19deg, rgb(6, 14, 103) 26.1%, rgba(6, 14, 103, 0.77) 65%, rgba(6, 14, 103, 0.05) 100%)',
-          }}
-        />
-        <div className="relative z-10 flex h-full items-center justify-center px-6">
-          <SectionHeader
-            title="WHAT WE OFFER"
-            subtitle="Get to know about who we are and what we do"
-          />
-        </div>
-      </div>
+    <section id="services" className="w-full scroll-mt-24 bg-[#e8f2ff]">
+      <SectionBanner
+        image="/what.jpg"
+        eyebrow="OUR SERVICES"
+        title="WHAT WE OFFER"
+        description="Comprehensive occupational safety training and consulting solutions for every industry."
+        number="02"
+        sectionBg="rgb(232,242,255)"
+      />
 
       <div className="mx-auto max-w-[1420px] px-6 py-12 sm:px-10 sm:py-16">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex h-[51px] flex-1 items-center gap-3 rounded-[24px] bg-[#e8f2ff] px-4 lg:max-w-[701px]">
-            <Search size={22} className="shrink-0 text-[#060e67]/50" />
+
+          {/* Search bar — white bg so it pops off the #e8f2ff section */}
+          <div className="flex h-[51px] flex-1 items-center gap-3 rounded-[24px] border border-[#c8d8ee] bg-white px-4 shadow-sm lg:max-w-[701px]">
+            <Search size={22} className="shrink-0 text-[#060e67]/40" />
             <input
               type="search"
               placeholder="location, price, type"
@@ -71,13 +65,17 @@ export function WhatWeOfferSection() {
               SEARCH
             </button>
           </div>
-          <div className="flex flex-wrap items-center gap-4 text-lg font-medium text-white">
+
+          {/* Filter pills */}
+          <div className="flex flex-wrap items-center gap-3 text-[15px] font-medium text-[#060e67]/65">
             {filters.map((filter) => (
               <button
                 key={filter}
                 type="button"
                 className={`rounded-full px-4 py-1.5 transition ${
-                  filter === 'All' ? 'bg-[#fa7304] text-white' : 'hover:text-[#fa7304]'
+                  filter === 'All'
+                    ? 'bg-[#fa7304] text-white shadow-sm'
+                    : 'hover:bg-[#060e67]/8 hover:text-[#060e67]'
                 }`}
               >
                 {filter}

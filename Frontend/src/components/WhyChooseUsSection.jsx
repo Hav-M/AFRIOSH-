@@ -1,4 +1,4 @@
-import { SectionHeader } from './ui/SectionHeader.jsx'
+import { SectionBanner } from './ui/SectionBanner.jsx'
 import { assets } from '../constants/figmaAssets.js'
 
 const cards = [
@@ -103,23 +103,13 @@ export function WhyChooseUsSection({ showBanner = true }) {
   return (
     <section className="w-full bg-[#060e67]">
       {showBanner && (
-      <div className="relative h-[203px] w-full overflow-hidden">
-        <img src={assets.aboutBanner} alt="" className="absolute inset-0 h-full w-full object-cover" />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'linear-gradient(0.73deg, rgb(6, 14, 103) 19.7%, rgba(6, 14, 103, 0.77) 65.3%, rgba(6, 14, 103, 0.05) 100%)',
-          }}
+        <SectionBanner
+          image={assets.aboutBanner}
+          eyebrow="OUR ADVANTAGE"
+          title="WHY CHOOSE US"
+          description="Local expertise, specialized programs, and an unwavering commitment to your team's safety and compliance."
+          number="03"
         />
-        <div className="relative z-10 flex h-full items-center justify-center px-6">
-          <SectionHeader
-            title="WHY CHOOSE US"
-            subtitle="Get to know about who we are and what we do"
-            className="[&_h2]:text-[44px]"
-          />
-        </div>
-      </div>
       )}
 
       <div className={`mx-auto grid max-w-[1420px] gap-6 px-6 sm:grid-cols-2 sm:px-10 lg:grid-cols-3 ${showBanner ? 'py-16' : 'pb-16 pt-4'}`}>
