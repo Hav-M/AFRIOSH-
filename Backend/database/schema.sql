@@ -1,3 +1,4 @@
+-- Active: 1735412767908@@127.0.0.1@3306@afriosh
 CREATE DATABASE IF NOT EXISTS afriosh;
 USE afriosh;
 

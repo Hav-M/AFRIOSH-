@@ -27,7 +27,7 @@ export function HomePage() {
     <div className="bg-[#060e67]">
       <Navbar onGetCertified={() => setTrainingDrawerOpen(true)} />
       <Hero onGetCertified={() => setTrainingDrawerOpen(true)} />
-      <PartnersSection />
+      <PartnersSection onGetCertified={() => setTrainingDrawerOpen(true)} />
       <AboutSection />
       <WhatWeOfferSection />
       <WhyChooseUsSection />

@@ -78,9 +78,9 @@ export function EnrollmentDetailPanel({
   return (
     <div className="fixed inset-0 z-[120] flex justify-end">
       <div className="absolute inset-0 bg-[#060e67]/60 backdrop-blur-sm" onClick={onClose} />
-      
+
       <aside className={`relative z-10 flex h-full w-full max-w-[520px] flex-col bg-[#f2f4fb] shadow-[-20px_0_60px_rgba(6,14,103,0.15)] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]`}>
-        
+
         {/* Header */}
         <div className="relative overflow-hidden bg-[#060e67] px-8 py-8 text-white">
           <div className="absolute -right-20 -top-20 size-60 rounded-full bg-[#fa7304]/10 blur-3xl" />
@@ -179,7 +179,7 @@ export function EnrollmentDetailPanel({
                   </div>
                 )}
               </div>
-              
+
               <div className="rounded-xl bg-[#f8faff] p-4 text-center">
                 {proofUrl ? (
                   <a
@@ -204,12 +204,12 @@ export function EnrollmentDetailPanel({
             <section className="space-y-6">
               <SectionTitle icon={FileText} title="Administrative Control" />
               <div className="space-y-6">
-                <ModernField 
-                  label="Assigned Seat Index" 
-                  icon={Ticket} 
-                  value={seatInput} 
-                  onChange={(e) => setSeatInput(e.target.value)} 
-                  placeholder="e.g. B-012" 
+                <ModernField
+                  label="Assigned Seat Index"
+                  icon={Ticket}
+                  value={seatInput}
+                  onChange={(e) => setSeatInput(e.target.value)}
+                  placeholder="e.g. B-012"
                 />
                 <div className="group">
                   <label className="flex items-center gap-1.5 px-0.5 text-[10px] font-[900] uppercase tracking-[0.18em] text-[#060e67]/35">
@@ -241,7 +241,7 @@ export function EnrollmentDetailPanel({
                 {saving ? <div className="size-4 animate-spin rounded-full border-2 border-white/20 border-t-white" /> : <><Check size={18} strokeWidth={3} /> Verify & Confirm</>}
               </button>
             )}
-            
+
             {enrollment.status === 'payment_verified' && (
               <button
                 disabled={saving}
@@ -261,7 +261,7 @@ export function EnrollmentDetailPanel({
                 Reject
               </button>
             )}
-            
+
             {enrollment.status === 'completed' && (
               <div className="w-full flex items-center justify-center py-4 text-[11px] font-black uppercase tracking-widest text-emerald-600 bg-emerald-50 rounded-2xl">
                 Archived & Completed
@@ -271,42 +271,5 @@ export function EnrollmentDetailPanel({
         </div>
       </aside>
     </div>
-  )
-}
-                </ActionButton>
-              )}
-              {!paymentFocus && ['pending', 'payment_verified'].includes(enrollment.status) && (
-                <ActionButton disabled={saving} onClick={() => handleStatus('approved')} primary>
-                  Approve & reserve seat
-                </ActionButton>
-              )}
-              {!['rejected', 'cancelled'].includes(enrollment.status) && !paymentFocus && (
-                <>
-                  <ActionButton disabled={saving} onClick={() => handleStatus('rejected')}>Reject</ActionButton>
-                  <ActionButton disabled={saving} onClick={() => handleStatus('cancelled')}>Cancel</ActionButton>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-      </aside>
-    </div>
-  )
-}
-
-function ActionButton({ children, onClick, disabled, primary }) {
-  return (
-    <button
-      type="button"
-      disabled={disabled}
-      onClick={onClick}
-      className={[
-        'inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold disabled:opacity-50',
-        primary ? 'bg-[#fa7304] text-white' : 'border border-[#dde5f0] text-[#060e67]',
-      ].join(' ')}
-    >
-      {primary && <Check size={12} />}
-      {children}
-    </button>
   )
 }
