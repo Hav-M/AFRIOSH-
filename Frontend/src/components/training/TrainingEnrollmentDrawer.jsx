@@ -137,7 +137,7 @@ export function TrainingEnrollmentDrawer({ open, onClose }) {
   const fileRef = useRef(null)
 
   const course = useMemo(
-    () => catalog.find((c) => c.id === selectedCourseId) ?? null,
+    () => (catalog ?? []).find((c) => c.id === selectedCourseId) ?? null,
     [catalog, selectedCourseId],
   )
 
@@ -158,7 +158,7 @@ export function TrainingEnrollmentDrawer({ open, onClose }) {
     let cancelled = false
     setCatalogLoading(true)
     fetchTrainingCatalog()
-      .then((courses) => { if (!cancelled) setCatalog(courses) })
+      .then((courses) => { if (!cancelled) setCatalog(Array.isArray(courses) ? courses : []) })
       .catch(() => { if (!cancelled) setCatalog([]) })
       .finally(() => { if (!cancelled) setCatalogLoading(false) })
     return () => { cancelled = true }
