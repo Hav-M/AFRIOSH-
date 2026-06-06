@@ -6,39 +6,28 @@ import {
   TrendingUp,
   Users,
   ClipboardCheck,
+  Target,
+  Eye,
+  CheckCircle2,
 } from 'lucide-react'
 import { SectionBanner } from './ui/SectionBanner.jsx'
 import { assets } from '../constants/figmaAssets.js'
 
-const missionCardStyle = {
-  background:
-    'radial-gradient(99.88% 96.08% at 29.3% 30.04%, #081284 0%, #060F6E 44.8%, #02041E 100%)',
-}
-
 const coreValues = [
-  { icon: HardHat, label: 'Safety First' },
-  { icon: Handshake, label: 'Integrity' },
-  { icon: GraduationCap, label: 'Excellence' },
-  { icon: Zap, label: 'Empowerment' },
-  { icon: TrendingUp, label: 'Continuous Improvement' },
-  { icon: Users, label: 'Collaboration' },
-  { icon: ClipboardCheck, label: 'Commitment to Compliance' },
+  { icon: HardHat, label: 'Safety First', desc: 'People always come before productivity.' },
+  { icon: Handshake, label: 'Integrity', desc: 'Transparent, honest relationships at every level.' },
+  { icon: GraduationCap, label: 'Excellence', desc: 'High-quality outcomes in every engagement.' },
+  { icon: Zap, label: 'Empowerment', desc: 'Equipping teams with real, applicable skills.' },
+  { icon: TrendingUp, label: 'Continuous Improvement', desc: 'Always evolving to stay ahead of industry demands.' },
+  { icon: Users, label: 'Collaboration', desc: 'Working alongside clients as true partners.' },
+  { icon: ClipboardCheck, label: 'Commitment to Compliance', desc: 'Helping organizations meet and exceed regulatory standards.' },
 ]
 
-function ValueCard({ number, title, children, className = '' }) {
-  return (
-    <div
-      className={`flex min-h-[480px] flex-col rounded-[5px] border border-[#081284] p-10 shadow-[0_4px_40px_rgba(0,0,0,0.38)] sm:min-h-[561px] sm:p-12 ${className}`}
-      style={missionCardStyle}
-    >
-      <div className="mb-10">
-        <p className="font-['Unbounded'] text-[35px] font-medium text-[#c7dbf4]">{number}</p>
-        <h3 className="mt-2 font-['Unbounded'] text-2xl uppercase tracking-wide text-white">{title}</h3>
-      </div>
-      <div className="text-lg leading-relaxed text-[#e8f2ff]">{children}</div>
-    </div>
-  )
-}
+const highlights = [
+  { value: '50+', label: 'Projects Completed' },
+  { value: '1K+', label: 'Professionals Trained' },
+  { value: '10+', label: 'Partner Companies' },
+]
 
 export function AboutSection({ showBanner = true }) {
   return (
@@ -53,15 +42,15 @@ export function AboutSection({ showBanner = true }) {
         />
       )}
 
-      <div className={`relative z-10 mx-auto max-w-[1420px] px-6 sm:px-10 ${showBanner ? 'py-16' : 'pb-16 pt-4'} sm:py-24`}>
+      <div
+        className={`relative z-10 mx-auto max-w-[1420px] px-6 sm:px-10 ${
+          showBanner ? 'py-16 sm:py-24' : 'pb-16 pt-4 sm:pb-24'
+        }`}
+      >
 
-        {/*
-         * TOP SECTION — "Your Safety Partner" grid + images
-         * The halftone dots live here so they DON'T bleed into the cards below.
-         * left: calc(50% - 50vw) breaks out of the centered container all the way
-         * to the viewport's left edge; width: 100vw spans the full screen width.
-         */}
+        {/* ── YOUR SAFETY PARTNER ── */}
         <div className="relative">
+          {/* Halftone dot background */}
           <div
             aria-hidden
             className="pointer-events-none absolute inset-y-0 z-0"
@@ -79,46 +68,61 @@ export function AboutSection({ showBanner = true }) {
           />
 
           <div className="relative z-10 grid items-center gap-16 lg:grid-cols-2 lg:gap-20">
-            {/* ── Left: text ── */}
+
+            {/* Left: text + stats */}
             <div>
-              <h3 className="font-['Unbounded'] text-[26px] font-semibold text-[#ecf2ff] sm:text-[30px]">
-                Your Safety Partner
+              <div className="mb-5 flex items-center gap-3">
+                <div className="h-[2px] w-8 rounded-full bg-[#fa7304]" />
+                <span className="text-[10px] font-black uppercase tracking-[0.3em] text-[#fa7304]">
+                  African Occupational Safety
+                </span>
+              </div>
+              <h3 className="font-['Unbounded'] text-[26px] font-semibold leading-snug text-[#ecf2ff] sm:text-[32px]">
+                Your Trusted<br className="hidden sm:block" /> Safety Partner
               </h3>
-              <div className="mt-8 space-y-6 text-lg leading-loose text-[#c7dbf4]">
+              <div className="mt-8 space-y-5 text-[15px] leading-relaxed text-[#c7dbf4]/80">
                 <p>
-                  <span className="font-semibold text-[#fa7304]">
-                    African Occupational Safety (Afriosh)
-                  </span>{' '}
-                  recently emerged from a shared vision among a group of experienced professionals who
-                  recognized the growing need for specialized occupational safety and health expertise
-                  in the ever-evolving global workforce. As industries continue to face new challenges
-                  and regulatory changes, there was a clear demand for a training and consulting
-                  institute that could provide both{' '}
-                  <strong className="font-bold text-white">
+                  <span className="font-semibold text-white">Afriosh</span> emerged from a
+                  shared vision among experienced professionals who recognized the growing need
+                  for specialized occupational safety expertise in the ever-evolving global
+                  workforce. As industries face new challenges and regulatory changes, there was a
+                  clear demand for a training and consulting institute that could deliver both{' '}
+                  <span className="font-semibold text-white">
                     in-depth knowledge and practical solutions
-                  </strong>{' '}
-                  to ensure the health, safety, and well-being of workers in every sector.
+                  </span>
+                  .
                 </p>
                 <p>
-                  Our team is composed of{' '}
-                  <strong className="font-bold text-white">
-                    experienced professionals with decades of hands-on expertise in the field of
-                    occupational health and safety
-                  </strong>
-                  . We are committed to delivering{' '}
-                  <strong className="font-bold text-white">
-                    high-quality training programs, comprehensive consulting services, and tailored
-                    solutions
-                  </strong>{' '}
-                  that empower organizations to not only meet regulatory requirements but also exceed
-                  industry standards.
+                  Our team brings{' '}
+                  <span className="font-semibold text-white">
+                    decades of hands-on expertise
+                  </span>{' '}
+                  in occupational health and safety — delivering high-quality training,
+                  comprehensive consulting, and tailored solutions that empower organizations to
+                  exceed industry standards.
                 </p>
+              </div>
+
+              {/* Mini stat pills */}
+              <div className="mt-10 flex flex-wrap gap-3">
+                {highlights.map((h) => (
+                  <div
+                    key={h.label}
+                    className="flex items-center gap-3 rounded-2xl border border-white/8 bg-white/5 px-5 py-3 backdrop-blur-sm"
+                  >
+                    <span className="font-['Unbounded'] text-[20px] font-bold text-[#fa7304]">
+                      {h.value}
+                    </span>
+                    <span className="text-[11px] font-semibold uppercase tracking-wide text-[#c7dbf4]/55">
+                      {h.label}
+                    </span>
+                  </div>
+                ))}
               </div>
             </div>
 
-            {/* ── Right: overlapping square images ── */}
+            {/* Right: overlapping images */}
             <div className="relative mx-auto w-full max-w-[460px]">
-              {/* Top-right corner dot accent */}
               <div
                 aria-hidden
                 className="pointer-events-none absolute -right-8 -top-6 z-10 h-28 w-32"
@@ -129,10 +133,7 @@ export function AboutSection({ showBanner = true }) {
                 }}
               />
 
-              {/* Top image — square, pushed to the left */}
-              <div
-                className="mr-auto w-[78%] overflow-hidden rounded-[20px] shadow-[0_24px_60px_rgba(0,0,0,0.55)]"
-              >
+              <div className="mr-auto w-[78%] overflow-hidden rounded-[20px] shadow-[0_24px_60px_rgba(0,0,0,0.55)]">
                 <div className="aspect-square">
                   <img
                     src={assets.aboutImage}
@@ -142,12 +143,9 @@ export function AboutSection({ showBanner = true }) {
                 </div>
               </div>
 
-              {/* Bottom image — square, pushed to the right, overlapping the top */}
               <div
                 className="ml-auto -mt-[26%] w-[72%] overflow-hidden rounded-[20px]"
-                style={{
-                  boxShadow: '0 0 0 6px #060e67, 0 28px 60px rgba(0,0,0,0.65)',
-                }}
+                style={{ boxShadow: '0 0 0 6px #060e67, 0 28px 60px rgba(0,0,0,0.65)' }}
               >
                 <div className="aspect-square">
                   <img
@@ -159,7 +157,6 @@ export function AboutSection({ showBanner = true }) {
                 </div>
               </div>
 
-              {/* Bottom-left corner dot accent */}
               <div
                 aria-hidden
                 className="pointer-events-none absolute -bottom-6 -left-6 z-10 h-28 w-28"
@@ -173,33 +170,164 @@ export function AboutSection({ showBanner = true }) {
           </div>
         </div>
 
-        {/* ── Cards — NO halftone dots (separate from top section) ── */}
-        <div className="mt-24 grid gap-8 lg:grid-cols-3">
-          <ValueCard number="01." title="Mission">
-            <p>
-              To provide expert training and consulting services that promote occupational health and
-              safety standards. We are dedicated to empowering organizations to protect their
-              workforce, reduce risks, and cultivate a culture of safety that results in sustainable
-              operational success.
-            </p>
-          </ValueCard>
-          <ValueCard number="02." title="Vision">
-            <p>
-              To create a world where every workplace is safe, healthy, and conducive to the
-              well-being of all employees.
-            </p>
-          </ValueCard>
-          <ValueCard number="03." title="Core Values">
-            <ul className="space-y-4">
-              {coreValues.map(({ icon: Icon, label }) => (
-                <li key={label} className="flex items-center gap-4 text-base font-medium text-white">
-                  <Icon className="size-9 shrink-0" strokeWidth={1.5} />
-                  {label}
-                </li>
+        {/* ── BENTO GRID: Mission / Vision / Core Values ── */}
+        <div className="mt-28 space-y-5">
+
+          {/* Row 1: Mission (2/3) + Vision (1/3) */}
+          <div className="grid gap-5 lg:grid-cols-3">
+
+            {/* Mission */}
+            <div
+              className="relative overflow-hidden rounded-3xl lg:col-span-2"
+              style={{
+                background:
+                  'radial-gradient(ellipse at 0% 100%, #0e1e8a 0%, #060e67 50%, #02041e 100%)',
+              }}
+            >
+              {/* Watermark */}
+              <span
+                aria-hidden
+                className="pointer-events-none absolute right-8 top-4 select-none font-['Unbounded'] text-[130px] font-black leading-none"
+                style={{ color: 'rgba(255,255,255,0.04)' }}
+              >
+                01
+              </span>
+
+              {/* Orange left accent bar */}
+              <div className="absolute bottom-8 left-0 top-8 w-1 rounded-r-full bg-gradient-to-b from-[#fa7304] via-[#fa7304]/50 to-transparent" />
+
+              {/* Subtle corner glow */}
+              <div className="pointer-events-none absolute -bottom-20 -left-20 size-64 rounded-full bg-[#fa7304]/6 blur-3xl" />
+
+              <div className="relative p-8 sm:p-10">
+                <div className="mb-6 flex items-center gap-3">
+                  <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#fa7304]/15 text-[#fa7304]">
+                    <Target size={16} />
+                  </div>
+                  <span className="text-[10px] font-black uppercase tracking-[0.3em] text-[#fa7304]/80">
+                    Our Mission
+                  </span>
+                </div>
+
+                <h3 className="font-['Unbounded'] text-[22px] font-bold leading-tight text-white sm:text-[26px]">
+                  Empowering Safe<br />Workplaces Globally
+                </h3>
+
+                <p className="mt-5 max-w-xl text-[14px] leading-relaxed text-[#c7dbf4]/70">
+                  To provide expert training and consulting services that promote occupational
+                  health and safety standards. We are dedicated to empowering organizations to
+                  protect their workforce, reduce risks, and cultivate a culture of safety that
+                  results in sustainable operational success.
+                </p>
+
+                <div className="mt-8 flex flex-wrap gap-2.5">
+                  {['Expert Training', 'Risk Reduction', 'Compliance', 'Safety Culture'].map(
+                    (tag) => (
+                      <span
+                        key={tag}
+                        className="rounded-full border border-[#fa7304]/20 bg-[#fa7304]/8 px-3.5 py-1.5 text-[11px] font-semibold text-[#fa7304]/80"
+                      >
+                        {tag}
+                      </span>
+                    ),
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Vision */}
+            <div
+              className="relative overflow-hidden rounded-3xl"
+              style={{
+                background:
+                  'linear-gradient(145deg, #fa7304 0%, #d45f00 55%, #b34e00 100%)',
+              }}
+            >
+              {/* Decorative circles */}
+              <div className="pointer-events-none absolute -right-12 -top-12 size-52 rounded-full bg-white/10" />
+              <div className="pointer-events-none absolute -bottom-10 -left-10 size-40 rounded-full bg-black/10" />
+
+              {/* Watermark */}
+              <span
+                aria-hidden
+                className="pointer-events-none absolute bottom-4 right-6 select-none font-['Unbounded'] text-[110px] font-black leading-none"
+                style={{ color: 'rgba(255,255,255,0.07)' }}
+              >
+                02
+              </span>
+
+              <div className="relative p-8 sm:p-10">
+                <div className="mb-6 flex items-center gap-3">
+                  <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white">
+                    <Eye size={16} />
+                  </div>
+                  <span className="text-[10px] font-black uppercase tracking-[0.3em] text-white/70">
+                    Our Vision
+                  </span>
+                </div>
+
+                <h3 className="font-['Unbounded'] text-[22px] font-bold leading-tight text-white sm:text-[24px]">
+                  A World Where Every Workplace Is Safe
+                </h3>
+
+                <p className="mt-5 text-[14px] leading-relaxed text-white/70">
+                  To create a world where every workplace is safe, healthy, and conducive to
+                  the well-being of all employees — from factory floors to corporate offices.
+                </p>
+
+                <div className="mt-8 flex items-center gap-2.5 text-[12px] font-bold text-white/60">
+                  <span className="size-2 animate-pulse rounded-full bg-white/60" />
+                  Zero harm for every worker, everywhere.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Row 2: Core Values */}
+          <div className="overflow-hidden rounded-3xl border border-white/6 bg-white/[0.03] p-8 sm:p-10 backdrop-blur-sm">
+
+            <div className="mb-8 flex items-start justify-between gap-6">
+              <div>
+                <div className="mb-2.5 flex items-center gap-3">
+                  <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#fa7304]/15 text-[#fa7304]">
+                    <CheckCircle2 size={16} />
+                  </div>
+                  <span className="text-[10px] font-black uppercase tracking-[0.3em] text-[#fa7304]/80">
+                    Core Values
+                  </span>
+                </div>
+                <h3 className="font-['Unbounded'] text-[18px] font-bold text-white sm:text-[20px]">
+                  What We Stand For
+                </h3>
+              </div>
+              <span
+                aria-hidden
+                className="hidden shrink-0 select-none font-['Unbounded'] text-[72px] font-black leading-none xl:block"
+                style={{ color: 'rgba(255,255,255,0.04)' }}
+              >
+                03
+              </span>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {coreValues.map(({ icon: Icon, label, desc }) => (
+                <div
+                  key={label}
+                  className="group flex items-start gap-3.5 rounded-2xl border border-white/6 bg-white/[0.04] p-4 transition-all duration-300 hover:border-[#fa7304]/30 hover:bg-[#fa7304]/5"
+                >
+                  <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#fa7304]/12 text-[#fa7304] transition-colors group-hover:bg-[#fa7304]/22">
+                    <Icon size={14} />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[13px] font-bold leading-tight text-white">{label}</p>
+                    <p className="mt-1 text-[11px] leading-relaxed text-[#c7dbf4]/45">{desc}</p>
+                  </div>
+                </div>
               ))}
-            </ul>
-          </ValueCard>
+            </div>
+          </div>
         </div>
+
       </div>
     </section>
   )

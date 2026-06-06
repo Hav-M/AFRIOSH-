@@ -1,26 +1,8 @@
 import { Link } from 'react-router-dom'
-import { Search, ChevronDown } from 'lucide-react'
+import { ChevronDown, Search } from 'lucide-react'
 import { SectionBanner } from './ui/SectionBanner.jsx'
 import { ServiceCard } from './ui/ServiceCard.jsx'
-import { assets } from '../constants/figmaAssets.js'
-
-const trainingServices = [
-  { title: 'HAZARD IDENTIFICATION AND RISK MANAGEMENT', image: assets.training.hazard },
-  { title: 'FIRE SAFETY', image: assets.training.fire },
-  { title: 'WORK AT HEIGHTS', image: assets.training.heights },
-  { title: 'CONFINED SPACE ENTRY', image: assets.training.confined },
-  { title: 'EMERGENCY EVACUATION PROCEDURES', image: assets.training.evacuation },
-  { title: 'INCIDENT INVESITGATION', image: assets.training.incident },
-  { title: 'OH&S MANAGEMNT SYSTEM', image: assets.training.ohs },
-  { title: 'CONFINED SPACE ENTRY', image: assets.training.confined2 },
-]
-
-const consultingServices = [
-  { title: 'HAZOP/CHAZOP', image: assets.consulting.hazop },
-  { title: 'HEALTH AND SAFETY MANAGEMNT', image: assets.consulting.health },
-  { title: 'FIRE EQUIPMENT INSPECTION AND MAINTENANCE', image: assets.consulting.fireEquip },
-  { title: 'FIRE RISK MANAGEMNT', image: assets.consulting.fireRisk },
-]
+import { trainingCatalog, consultingCatalog } from '../constants/serviceCatalog.js'
 
 const filters = ['All', 'Latest', 'Pricing', 'Location', 'Rooms']
 
@@ -35,7 +17,7 @@ function SectionTitle({ children }) {
   )
 }
 
-export function WhatWeOfferSection() {
+export function WhatWeOfferSection({ onGetCertified }) {
   return (
     <section id="services" className="w-full scroll-mt-24 bg-[#e8f2ff]">
       <SectionBanner
@@ -44,13 +26,14 @@ export function WhatWeOfferSection() {
         title="WHAT WE OFFER"
         description="Comprehensive occupational safety training and consulting solutions for every industry."
         number="02"
+        objectPosition="center top"
         sectionBg="rgb(232,242,255)"
       />
 
       <div className="mx-auto max-w-[1420px] px-6 py-12 sm:px-10 sm:py-16">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
 
-          {/* Search bar — white bg so it pops off the #e8f2ff section */}
+          {/* Search bar */}
           <div className="flex h-[51px] flex-1 items-center gap-3 rounded-[24px] border border-[#c8d8ee] bg-white px-4 shadow-sm lg:max-w-[701px]">
             <Search size={22} className="shrink-0 text-[#060e67]/40" />
             <input
@@ -84,11 +67,28 @@ export function WhatWeOfferSection() {
           </div>
         </div>
 
+        {/* Training Services */}
         <div className="mt-16">
           <SectionTitle>TRAINING SERVICES</SectionTitle>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {trainingServices.map((service, i) => (
-              <ServiceCard key={`${service.title}-${i}`} {...service} />
+            {trainingCatalog.map((service) => (
+              <ServiceCard
+                key={service.id}
+                id={service.id}
+                type="training"
+                title={service.title}
+                titleLines={service.titleLines}
+                image={service.image}
+                showHazardIcon={service.showHazardIcon}
+                overlayOpacity={service.overlayOpacity}
+                onRegister={onGetCertified}
+                detail={{
+                  duration: service.duration,
+                  format: service.format,
+                  level: service.level,
+                  keyPoints: service.keyPoints,
+                }}
+              />
             ))}
           </div>
           <Link
@@ -100,11 +100,28 @@ export function WhatWeOfferSection() {
           </Link>
         </div>
 
+        {/* Consulting Services */}
         <div id="consulting-services" className="mt-20 scroll-mt-24">
           <SectionTitle>CONSULTING SERVICES</SectionTitle>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {consultingServices.map((service) => (
-              <ServiceCard key={service.title} {...service} />
+            {consultingCatalog.map((service) => (
+              <ServiceCard
+                key={service.id}
+                id={service.id}
+                type="consulting"
+                title={service.title}
+                titleLines={service.titleLines}
+                image={service.image}
+                showHazardIcon={service.showHazardIcon}
+                overlayOpacity={service.overlayOpacity}
+                onRegister={onGetCertified}
+                detail={{
+                  duration: service.duration,
+                  format: service.format,
+                  level: service.level,
+                  keyPoints: service.keyPoints,
+                }}
+              />
             ))}
           </div>
           <Link
