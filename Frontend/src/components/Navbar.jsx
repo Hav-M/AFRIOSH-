@@ -241,7 +241,7 @@ export function Navbar({ variant = 'default', onGetCertified }) {
     onGetCertified ?? (() => navigate('/', { state: { openTrainingDrawer: true } }))
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 80)
+    const onScroll = () => setScrolled(window.scrollY > 320)
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])

@@ -1,8 +1,21 @@
-export function SectionBanner({ eyebrow, title, description, number, image }) {
+export function SectionBanner({
+  eyebrow,
+  title,
+  description,
+  number,
+  image,
+  objectPosition = 'center center',
+  sectionBg = 'rgba(6,14,103,1)',
+}) {
   return (
-    <div className="relative h-[300px] w-full overflow-hidden">
+    <div className="relative h-[400px] w-full overflow-hidden">
       {/* Background image */}
-      <img src={image} alt="" className="absolute inset-0 h-full w-full object-cover object-center" />
+      <img
+        src={image}
+        alt=""
+        className="absolute inset-0 h-full w-full object-cover"
+        style={{ objectPosition }}
+      />
 
       {/* Left-heavy gradient — text reads on left, image visible on right */}
       <div
@@ -26,8 +39,8 @@ export function SectionBanner({ eyebrow, title, description, number, image }) {
 
       {/* Bottom blend into section body */}
       <div
-        className="pointer-events-none absolute bottom-0 left-0 right-0 h-16"
-        style={{ background: 'linear-gradient(to bottom, transparent, rgba(6,14,103,1))' }}
+        className="pointer-events-none absolute bottom-0 left-0 right-0 h-20"
+        style={{ background: `linear-gradient(to bottom, transparent, ${sectionBg})` }}
       />
 
       {/* Content */}
