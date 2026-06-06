@@ -49,143 +49,150 @@ const SOCIALS = [
   },
 ]
 
-function TeamMember({ member }) {
+function TeamMember({ member, index }) {
   const imageLeft = member.imageSide === 'left'
+  const num = String(index + 1).padStart(2, '0')
 
-  const photo = (
-    <div className="relative w-full shrink-0 lg:w-[400px]">
-      {/* Offset decorative border */}
-      <div
-        className={`absolute h-full w-full rounded-[28px] border border-[#fa7304]/20 transition-transform ${
-          imageLeft ? 'translate-x-5 translate-y-5' : '-translate-x-5 translate-y-5'
-        }`}
-      />
+  return (
+    <article className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16 xl:gap-20">
 
-      {/* Photo card */}
-      <div className="relative overflow-hidden rounded-[28px] shadow-[0_40px_80px_rgba(0,0,0,0.65)]">
-        <img
-          src={assets.teamPhoto}
-          alt={member.name}
-          className="aspect-[4/5] w-full object-cover"
+      {/* ── Photo column ── */}
+      <div className={`relative ${!imageLeft ? 'lg:order-2' : ''}`}>
+
+        {/* Offset decorative border */}
+        <div
+          className={`pointer-events-none absolute inset-0 rounded-[28px] border border-[#fa7304]/20 transition-transform duration-500 ${
+            imageLeft ? 'translate-x-4 translate-y-4' : '-translate-x-4 translate-y-4'
+          }`}
         />
 
-        {/* Gradient overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#060e67] via-[#060e67]/20 to-transparent" />
+        {/* Photo card */}
+        <div className="relative overflow-hidden rounded-[28px] shadow-[0_32px_72px_rgba(0,0,0,0.6)]">
+          <img
+            src={assets.teamPhoto}
+            alt={member.name}
+            className="aspect-[4/5] w-full object-cover object-top"
+          />
 
-        {/* Name plate */}
-        <div className="absolute bottom-0 left-0 right-0 p-8">
-          <div className="mb-3 flex items-center gap-3">
-            <div className="h-[1.5px] w-7 bg-[#fa7304]" />
-            <span className="text-[9px] font-black uppercase tracking-[0.28em] text-[#fa7304]">
-              {member.roles[0]}
-            </span>
+          {/* Bottom gradient overlay */}
+          <div className="absolute inset-0 bg-gradient-to-t from-[#02041e] via-[#060e67]/35 to-transparent" />
+
+          {/* Number badge — top left */}
+          <div className="absolute left-5 top-5 flex size-10 items-center justify-center rounded-xl bg-[#fa7304] shadow-[0_4px_14px_rgba(250,115,4,0.5)]">
+            <span className="font-['Unbounded'] text-[12px] font-black text-white">{num}</span>
           </div>
-          <h3 className="font-['Unbounded'] text-[22px] font-bold leading-tight text-white">
-            {member.name}
-          </h3>
-        </div>
 
-        {/* Top-right decorative ring */}
-        <div className="absolute right-6 top-6 flex size-12 items-center justify-center rounded-full border border-white/10 bg-white/5 backdrop-blur-sm">
-          <div className="size-2 rounded-full bg-[#fa7304]" />
+          {/* Cert count — top right */}
+          <div className="absolute right-5 top-5 flex items-center gap-1.5 rounded-full border border-white/15 bg-black/35 px-3 py-1.5 backdrop-blur-sm">
+            <span className="text-[10px] font-bold text-[#fa7304]">{member.credentials.length}</span>
+            <span className="text-[10px] text-white/50">Certs</span>
+          </div>
+
+          {/* Name plate */}
+          <div className="absolute bottom-0 left-0 right-0 p-7">
+            <div className="mb-2 flex items-center gap-2.5">
+              <div className="h-[1.5px] w-5 bg-[#fa7304]" />
+              <span className="text-[9px] font-black uppercase tracking-[0.28em] text-[#fa7304]">
+                {member.roles[0]}
+              </span>
+            </div>
+            <h3 className="font-['Unbounded'] text-[22px] font-bold leading-tight text-white">
+              {member.name}
+            </h3>
+          </div>
         </div>
       </div>
-    </div>
-  )
 
-  const content = (
-    <div className={`flex flex-1 flex-col gap-7 ${!imageLeft ? 'lg:items-end' : ''}`}>
+      {/* ── Content column ── */}
+      <div className={`relative flex flex-col gap-6 ${!imageLeft ? 'lg:order-1' : ''}`}>
 
-      {/* Role pills */}
-      <div className={`flex flex-wrap gap-2 ${!imageLeft ? 'lg:justify-end' : ''}`}>
-        {member.roles.map((role) => (
-          <span
-            key={role}
-            className="rounded-full border border-[#fa7304]/30 bg-[#fa7304]/10 px-4 py-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-[#fa7304]"
-          >
-            {role}
-          </span>
-        ))}
-      </div>
-
-      {/* Bio */}
-      <p className={`text-[15px] leading-[1.9] text-[#b8cfe8] ${!imageLeft ? 'lg:text-right' : ''}`}>
-        {member.bio}
-      </p>
-
-      {/* Credentials */}
-      <div>
-        <p
-          className={`mb-3 text-[9px] font-black uppercase tracking-[0.24em] text-white/25 ${
-            !imageLeft ? 'lg:text-right' : ''
-          }`}
+        {/* Background watermark number */}
+        <span
+          aria-hidden
+          className="pointer-events-none absolute -right-4 -top-8 select-none font-['Unbounded'] text-[130px] font-black leading-none"
+          style={{ color: 'rgba(255,255,255,0.03)' }}
         >
-          Credentials &amp; Certifications
-        </p>
-        <div className={`flex flex-wrap gap-2 ${!imageLeft ? 'lg:justify-end' : ''}`}>
-          {member.credentials.map((cred) => (
+          {num}
+        </span>
+
+        {/* Role pills */}
+        <div className="flex flex-wrap gap-2">
+          {member.roles.map((role) => (
             <span
-              key={cred}
-              className="rounded-lg border border-white/[0.08] bg-white/[0.04] px-3 py-1.5 font-mono text-[11px] font-bold tracking-wide text-white/65"
+              key={role}
+              className="rounded-full border border-[#fa7304]/30 bg-[#fa7304]/10 px-4 py-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-[#fa7304]"
             >
-              {cred}
+              {role}
             </span>
           ))}
         </div>
-      </div>
 
-      {/* Experience block */}
-      <div
-        className={`rounded-2xl bg-white/[0.025] p-6 ${
-          imageLeft
-            ? 'border-l-2 border-[#fa7304]/60'
-            : 'border-r-2 border-[#fa7304]/60 lg:text-right'
-        }`}
-      >
-        <h4 className="font-['Unbounded'] text-[13px] font-bold text-[#fa7304]">
-          {member.experienceTitle}
-        </h4>
-        <p className="mt-3 text-sm leading-relaxed text-[#c7dbf4]/70">
-          {member.experienceText}
+        {/* Bio */}
+        <p className="text-[15px] leading-[1.85] text-[#b8cfe8]/80">
+          {member.bio}
         </p>
-      </div>
 
-      {/* Social links */}
-      <div className={`flex gap-3 ${!imageLeft ? 'lg:justify-end' : ''}`}>
-        {SOCIALS.map(({ label, svg }) => (
-          <a
-            key={label}
-            href="#"
-            aria-label={label}
-            className="flex size-10 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.04] text-white/35 transition-all duration-300 hover:border-[#fa7304]/50 hover:bg-[#fa7304]/15 hover:text-[#fa7304]"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="15"
-              height="15"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
+        {/* Thin divider */}
+        <div className="flex items-center gap-3">
+          <div className="h-px flex-1 bg-white/8" />
+          <div className="size-1 rounded-full bg-[#fa7304]/50" />
+          <div className="h-px w-6 bg-white/8" />
+        </div>
+
+        {/* Credentials */}
+        <div>
+          <p className="mb-3 text-[9px] font-black uppercase tracking-[0.24em] text-white/25">
+            Credentials &amp; Certifications
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {member.credentials.map((cred) => (
+              <span
+                key={cred}
+                className="rounded-lg border border-white/[0.08] bg-white/[0.04] px-3 py-1.5 font-mono text-[11px] font-bold tracking-wide text-white/65"
+              >
+                {cred}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        {/* Experience block */}
+        <div className="rounded-2xl border-l-2 border-[#fa7304]/55 bg-white/[0.025] p-6">
+          <h4 className="font-['Unbounded'] text-[12px] font-bold text-[#fa7304]">
+            {member.experienceTitle}
+          </h4>
+          <p className="mt-3 text-[13px] leading-relaxed text-[#c7dbf4]/65">
+            {member.experienceText}
+          </p>
+        </div>
+
+        {/* Social links */}
+        <div className="flex gap-2.5">
+          {SOCIALS.map(({ label, svg }) => (
+            <a
+              key={label}
+              href="#"
+              aria-label={label}
+              className="flex size-10 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.04] text-white/35 transition-all duration-300 hover:border-[#fa7304]/50 hover:bg-[#fa7304]/15 hover:text-[#fa7304]"
             >
-              {svg}
-            </svg>
-          </a>
-        ))}
-      </div>
-    </div>
-  )
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                {svg}
+              </svg>
+            </a>
+          ))}
+        </div>
 
-  return (
-    <article
-      className={`flex flex-col gap-14 lg:items-center ${
-        imageLeft ? 'lg:flex-row' : 'lg:flex-row-reverse'
-      }`}
-    >
-      {photo}
-      {content}
+      </div>
     </article>
   )
 }
@@ -196,7 +203,7 @@ export function TeamSection({ showBanner = true }) {
       id="team"
       className="relative w-full overflow-hidden bg-[#060e67]"
       style={{
-        backgroundImage: 'radial-gradient(rgba(255,255,255,0.025) 1px, transparent 1px)',
+        backgroundImage: 'radial-gradient(rgba(255,255,255,0.022) 1px, transparent 1px)',
         backgroundSize: '28px 28px',
       }}
     >
@@ -206,7 +213,8 @@ export function TeamSection({ showBanner = true }) {
 
       {showBanner && (
         <SectionBanner
-          image={assets.aboutBanner}
+          image="/team.png"
+          objectPosition="center top"
           eyebrow="THE PEOPLE BEHIND THE WORK"
           title="MEET OUR EXPERIENCED TEAM"
           description="Certified safety professionals dedicated to raising industry standards across Africa."
@@ -219,21 +227,21 @@ export function TeamSection({ showBanner = true }) {
           showBanner ? 'pb-24 pt-20' : 'pb-24 pt-8'
         }`}
       >
-        <div className="space-y-28">
+        <div className="space-y-20 lg:space-y-28">
           {teamMembers.map((member, index) => (
             <div key={member.name}>
               {index > 0 && (
-                <div className="mb-28 flex items-center gap-4">
-                  <div className="h-px flex-1 bg-gradient-to-r from-transparent to-white/10" />
+                <div className="mb-20 flex items-center gap-4 lg:mb-28">
+                  <div className="h-px flex-1 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
                   <div className="flex items-center gap-2">
-                    <div className="size-1 rounded-full bg-[#fa7304]/40" />
-                    <div className="size-1.5 rounded-full bg-[#fa7304]/70" />
-                    <div className="size-1 rounded-full bg-[#fa7304]/40" />
+                    <div className="size-1 rounded-full bg-[#fa7304]/30" />
+                    <div className="size-1.5 rounded-full bg-[#fa7304]/60" />
+                    <div className="size-1 rounded-full bg-[#fa7304]/30" />
                   </div>
-                  <div className="h-px flex-1 bg-gradient-to-l from-transparent to-white/10" />
+                  <div className="h-px flex-1 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
                 </div>
               )}
-              <TeamMember member={member} />
+              <TeamMember member={member} index={index} />
             </div>
           ))}
         </div>

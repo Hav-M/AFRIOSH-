@@ -29,7 +29,7 @@ export function HomePage() {
       <Hero onGetCertified={() => setTrainingDrawerOpen(true)} />
       <PartnersSection onGetCertified={() => setTrainingDrawerOpen(true)} />
       <AboutSection />
-      <WhatWeOfferSection />
+      <WhatWeOfferSection onGetCertified={() => setTrainingDrawerOpen(true)} />
       <WhyChooseUsSection />
       <TeamSection />
       <CtaSection />

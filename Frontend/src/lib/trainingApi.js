@@ -24,7 +24,7 @@ export async function fetchTrainingCatalog() {
   if (!response.ok) {
     throw new ApiError(data.message || 'Failed to load courses', response.status);
   }
-  return data.courses;
+  return data.courses ?? [];
 }
 
 export async function submitEnrollment(formData) {
