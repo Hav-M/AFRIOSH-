@@ -1,5 +1,31 @@
 import { assets } from './figmaAssets.js'
 
+// ── Delivery mode factory ─────────────────────────────────────────────────────
+// Each mode object holds delivery-specific info shown in the Course Information
+// tab on the detail page. The admin can override these via the backend later.
+function dm(mode, label, duration, overrides = {}) {
+  return {
+    mode,       // 'classroom' | 'elearning' | 'webinar'
+    label,
+    duration,
+    price: null,
+    accredited: false,
+    credits: null,
+    unitStandardTitle: null,
+    unitStandardId: null,
+    saqaId: null,
+    professionalBody: null,
+    cpdPoints: null,
+    nqfLevel: null,
+    prerequisites: null,
+    hubAvailability: null,
+    ...overrides,
+  }
+}
+const classroom = (dur, o = {}) => dm('classroom', 'Classroom', dur, o)
+const elearning = (dur, o = {}) => dm('elearning', 'E-Learning', dur, o)
+const webinar   = (dur, o = {}) => dm('webinar',   'Webinar',   dur, o)
+
 export const trainingCatalog = [
   {
     id: 'hazard',
@@ -12,6 +38,7 @@ export const trainingCatalog = [
     level: 'All Levels',
     certificate: 'Included',
     language: 'English / Amharic',
+    deliveryModes: [classroom('3 Days'), webinar('3 Days')],
     keyPoints: [
       'Hazard identification techniques and workplace inspections',
       'Risk assessment matrices and the hierarchy of controls',
@@ -50,6 +77,7 @@ export const trainingCatalog = [
     level: 'All Levels',
     certificate: 'Included',
     language: 'English / Amharic',
+    deliveryModes: [classroom('2 Days'), webinar('2 Days')],
     keyPoints: [
       'Fire chemistry, classification and spread principles',
       'Extinguisher selection and hands-on practical usage',
@@ -88,6 +116,7 @@ export const trainingCatalog = [
     level: 'Intermediate',
     certificate: 'Included',
     language: 'English / Amharic',
+    deliveryModes: [classroom('2 Days')],
     keyPoints: [
       'Legal requirements and duty-of-care for work at heights',
       'Selection, inspection and correct fitting of fall-protection PPE',
@@ -126,6 +155,7 @@ export const trainingCatalog = [
     level: 'Intermediate',
     certificate: 'Included',
     language: 'English / Amharic',
+    deliveryModes: [classroom('3 Days')],
     keyPoints: [
       'Identifying, classifying and permitting confined space entry',
       'Atmospheric testing and continuous gas monitoring',
@@ -164,6 +194,7 @@ export const trainingCatalog = [
     level: 'All Levels',
     certificate: 'Included',
     language: 'English / Amharic',
+    deliveryModes: [classroom('1 Day'), webinar('1 Day')],
     keyPoints: [
       'Designing clear evacuation routes and assembly points',
       'Roles and responsibilities of wardens and floor marshals',
@@ -202,6 +233,7 @@ export const trainingCatalog = [
     level: 'Intermediate',
     certificate: 'Included',
     language: 'English / Amharic',
+    deliveryModes: [classroom('2 Days'), elearning('Self-Paced'), webinar('2 Days')],
     keyPoints: [
       'Immediate scene preservation and evidence collection',
       'Root cause analysis using 5-Whys and fault tree methods',
@@ -240,6 +272,7 @@ export const trainingCatalog = [
     level: 'Advanced',
     certificate: 'Included',
     language: 'English / Amharic',
+    deliveryModes: [classroom('4 Days'), elearning('Self-Paced'), webinar('4 Days')],
     keyPoints: [
       'ISO 45001 framework and the plan-do-check-act cycle',
       'Developing OHS policies, objectives and performance indicators',
@@ -278,6 +311,7 @@ export const trainingCatalog = [
     level: 'Advanced',
     certificate: 'Included',
     language: 'English / Amharic',
+    deliveryModes: [classroom('3 Days')],
     keyPoints: [
       'Advanced atmospheric monitoring in multi-hazard confined spaces',
       'Multi-person entry team coordination and communication protocols',
@@ -316,6 +350,7 @@ export const consultingCatalog = [
     duration: 'Project-Based',
     format: 'On-Site · Workshop',
     level: 'Expert',
+    deliveryModes: [classroom('Project-Based')],
     keyPoints: [
       'Systematic review of process and control system designs',
       'HAZOP/CHAZOP study facilitation by certified practitioners',
@@ -353,6 +388,7 @@ export const consultingCatalog = [
     duration: 'Ongoing / Project',
     format: 'On-Site · Remote',
     level: 'All Sectors',
+    deliveryModes: [classroom('Ongoing / Project'), webinar('Ongoing / Remote')],
     keyPoints: [
       'Legal compliance gap analysis and structured action planning',
       'OHS policies, procedures and safe work method statements',
@@ -390,6 +426,7 @@ export const consultingCatalog = [
     duration: 'Project-Based',
     format: 'On-Site',
     level: 'All Sectors',
+    deliveryModes: [classroom('Project-Based')],
     keyPoints: [
       'Thorough fire risk assessment of premises and operations',
       'Emergency plan development aligned with fire-safety regulations',
@@ -427,6 +464,7 @@ export const consultingCatalog = [
     duration: 'Scheduled / Annual',
     format: 'On-Site',
     level: 'All Sectors',
+    deliveryModes: [classroom('Scheduled / Annual')],
     keyPoints: [
       'Full inventory, tagging and condition assessment of all fire equipment',
       'Scheduled inspection, testing and servicing to regulatory standards',

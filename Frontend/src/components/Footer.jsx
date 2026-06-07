@@ -74,7 +74,7 @@ export function Footer() {
     <footer id="contact" className="w-full scroll-mt-24">
       <div className="bg-[#e8f2ff]">
         <div className="mx-auto max-w-[1420px] px-6 py-14 sm:px-10 lg:py-16">
-          <div className="grid gap-12 lg:grid-cols-[minmax(0,1.15fr)_repeat(3,minmax(0,0.75fr))_minmax(0,1fr)] lg:gap-10 xl:gap-14">
+          <div className="grid gap-12 lg:grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(0,1fr))] lg:gap-10 xl:gap-16">
             {/* Brand */}
             <div>
               <a href="#" className="inline-block">
@@ -143,12 +143,7 @@ export function Footer() {
               </div>
             </div>
 
-            {/* Map placeholder */}
-            <div className="hidden min-h-[272px] rounded-[23px] bg-[#d9d9d9] lg:block" aria-hidden />
           </div>
-
-          {/* Map placeholder on smaller screens */}
-          <div className="mt-10 min-h-[200px] rounded-[23px] bg-[#d9d9d9] lg:hidden" aria-hidden />
         </div>
       </div>
 
