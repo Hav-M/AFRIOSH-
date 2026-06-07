@@ -1,6 +1,41 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { AlertTriangle, ArrowRight, Clock, Layers, Star } from 'lucide-react'
+import { AlertTriangle, ArrowRight, Clock, GraduationCap, Monitor, Star, Video, X } from 'lucide-react'
+
+// ── Delivery mode badge config ────────────────────────────────────────────────
+const MODE_CONFIG = {
+  classroom: {
+    Icon: GraduationCap,
+    bg: 'bg-[#1a3bcc]/30',
+    text: 'text-[#93b4ff]',
+    border: 'border-[#1a3bcc]/40',
+  },
+  elearning: {
+    Icon: Monitor,
+    bg: 'bg-emerald-900/40',
+    text: 'text-emerald-300',
+    border: 'border-emerald-700/40',
+  },
+  webinar: {
+    Icon: Video,
+    bg: 'bg-violet-900/40',
+    text: 'text-violet-300',
+    border: 'border-violet-700/40',
+  },
+}
+
+function DeliveryBadge({ mode, label }) {
+  const cfg = MODE_CONFIG[mode] ?? MODE_CONFIG.classroom
+  const { Icon } = cfg
+  return (
+    <span
+      className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-bold ${cfg.bg} ${cfg.text} ${cfg.border}`}
+    >
+      <Icon size={8} />
+      {label}
+    </span>
+  )
+}
 
 export function ServiceCard({
   id,
@@ -15,6 +50,7 @@ export function ServiceCard({
   detail,
 }) {
   const [open, setOpen] = useState(false)
+  const [pickingMode, setPickingMode] = useState(false)
   const cardRef = useRef(null)
   const closeTimer = useRef(null)
   const navigate = useNavigate()
@@ -28,7 +64,10 @@ export function ServiceCard({
   }
   const cancelClose = () => clearTimeout(closeTimer.current)
 
-  // Click outside to close
+  useEffect(() => {
+    if (!open) setPickingMode(false)
+  }, [open])
+
   useEffect(() => {
     if (!open) return
     const onDown = (e) => {
@@ -39,6 +78,16 @@ export function ServiceCard({
   }, [open])
 
   useEffect(() => () => clearTimeout(closeTimer.current), [])
+
+  function handleRegisterClick(e) {
+    e.stopPropagation()
+    const modes = detail?.deliveryModes ?? []
+    if (modes.length > 1) {
+      setPickingMode(true)
+    } else {
+      onRegister?.(modes[0]?.mode ?? null, modes, id, type)
+    }
+  }
 
   return (
     <article
@@ -56,7 +105,7 @@ export function ServiceCard({
         style={{ backgroundColor: `rgba(8, 18, 132, ${overlayOpacity})` }}
       />
 
-      {/* ── Default content ── */}
+      {/* ── Default face ── */}
       <div
         className={`absolute inset-0 flex flex-col items-center justify-between p-6 text-center transition-opacity duration-200 ${
           open ? 'pointer-events-none opacity-0' : 'opacity-100'
@@ -79,7 +128,7 @@ export function ServiceCard({
           </h3>
         </div>
         {hasDetail && (
-          <p className="text-[11px] font-medium text-white/40 tracking-wide">Hover for details</p>
+          <p className="text-[11px] font-medium tracking-wide text-white/40">Hover for details</p>
         )}
         {!hasDetail && (
           <a
@@ -91,11 +140,11 @@ export function ServiceCard({
         )}
       </div>
 
-      {/* ── Hover overlay panel ── */}
+      {/* ── Hover panel ── */}
       {hasDetail && (
         <div
           className={`absolute inset-0 flex flex-col rounded-[14px] transition-all duration-300 ease-out ${
-            open ? 'opacity-100 translate-y-0' : 'pointer-events-none opacity-0 translate-y-3'
+            open ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-3 opacity-0'
           }`}
           style={{
             background:
@@ -104,7 +153,7 @@ export function ServiceCard({
           onMouseEnter={cancelClose}
           onMouseLeave={scheduleClose}
         >
-          {/* Subtle image ghost behind panel */}
+          {/* Ghost image */}
           <img
             src={image}
             alt=""
@@ -112,7 +161,7 @@ export function ServiceCard({
             className="absolute inset-0 h-full w-full object-cover opacity-[0.07]"
           />
 
-          {/* Orange top accent line */}
+          {/* Orange top accent */}
           <div className="absolute left-0 right-0 top-0 h-[3px] rounded-t-[14px] bg-gradient-to-r from-[#fa7304] via-[#fa7304]/70 to-transparent" />
 
           <div className="relative flex flex-1 flex-col overflow-hidden p-5">
@@ -125,18 +174,12 @@ export function ServiceCard({
               ))}
             </h3>
 
-            {/* Meta pills */}
+            {/* Meta row: duration + level */}
             <div className="mt-3 flex flex-wrap gap-1.5">
               {detail.duration && (
                 <span className="flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-semibold text-white/65">
                   <Clock size={8} />
                   {detail.duration}
-                </span>
-              )}
-              {detail.format && (
-                <span className="flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-semibold text-white/65">
-                  <Layers size={8} />
-                  {detail.format}
                 </span>
               )}
               {detail.level && (
@@ -147,11 +190,23 @@ export function ServiceCard({
               )}
             </div>
 
+            {/* Delivery mode badges */}
+            {detail.deliveryModes?.length > 0 && (
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {detail.deliveryModes.map((dm) => (
+                  <DeliveryBadge key={dm.mode} mode={dm.mode} label={dm.label} />
+                ))}
+              </div>
+            )}
+
             {/* Key points */}
             {detail.keyPoints?.length > 0 && (
               <ul className="mt-4 flex-1 space-y-2.5 overflow-hidden">
                 {detail.keyPoints.slice(0, 3).map((pt, i) => (
-                  <li key={i} className="flex items-start gap-2 text-[11px] leading-snug text-[#c7dbf4]/75">
+                  <li
+                    key={i}
+                    className="flex items-start gap-2 text-[11px] leading-snug text-[#c7dbf4]/75"
+                  >
                     <span className="mt-[5px] size-1.5 shrink-0 rounded-full bg-[#fa7304]" />
                     {pt}
                   </li>
@@ -177,15 +232,72 @@ export function ServiceCard({
             )}
             <button
               type="button"
-              onClick={(e) => {
-                e.stopPropagation()
-                onRegister?.()
-              }}
+              onClick={handleRegisterClick}
               className="flex h-9 w-full items-center justify-center rounded-[9px] bg-[#fa7304] text-[12px] font-bold text-white shadow-[0_4px_14px_rgba(250,115,4,0.35)] transition hover:bg-[#e86600]"
             >
               REGISTER NOW
             </button>
           </div>
+
+          {/* ── Mode picker overlay ── */}
+          {pickingMode && (
+            <div
+              className="absolute inset-0 flex flex-col rounded-[14px] p-4"
+              style={{ background: 'linear-gradient(170deg, rgba(6,14,103,0.98) 0%, rgba(2,4,30,1) 100%)' }}
+            >
+              <img src={image} alt="" aria-hidden className="absolute inset-0 h-full w-full rounded-[14px] object-cover opacity-[0.07]" />
+              <div className="absolute left-0 right-0 top-0 h-[3px] rounded-t-[14px] bg-gradient-to-r from-[#fa7304] via-[#fa7304]/70 to-transparent" />
+
+              <div className="relative flex items-center justify-between">
+                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#fa7304]">
+                  Choose your format
+                </p>
+                <button
+                  type="button"
+                  onClick={(e) => { e.stopPropagation(); setPickingMode(false) }}
+                  className="flex size-6 items-center justify-center rounded-full bg-white/10 text-white/50 transition hover:bg-white/20 hover:text-white"
+                >
+                  <X size={12} />
+                </button>
+              </div>
+
+              <div className="relative mt-2 flex flex-1 flex-col justify-center gap-2.5">
+                {(detail?.deliveryModes ?? []).map((dm) => {
+                  const cfg = MODE_CONFIG[dm.mode] ?? MODE_CONFIG.classroom
+                  const { Icon } = cfg
+                  return (
+                    <button
+                      key={dm.mode}
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        onRegister?.(dm.mode, detail.deliveryModes, id, type)
+                        setPickingMode(false)
+                      }}
+                      className={`flex items-center gap-3 rounded-xl border px-3 py-3 text-left transition hover:brightness-125 ${cfg.bg} ${cfg.border}`}
+                    >
+                      <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white/10">
+                        <Icon size={16} className={cfg.text} />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className={`text-[12px] font-bold leading-tight ${cfg.text}`}>{dm.label}</p>
+                        {dm.duration && (
+                          <p className="mt-0.5 text-[10px] text-white/40">{dm.duration}</p>
+                        )}
+                      </div>
+                      <ArrowRight size={12} className="shrink-0 text-white/25" />
+                    </button>
+                  )
+                })}
+              </div>
+
+              <div className="relative mt-3 text-center">
+                <p className="text-[9px] font-semibold uppercase tracking-[0.15em] text-white/20">
+                  Select a format to continue
+                </p>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </article>
