@@ -9,6 +9,7 @@ import { ConsultingServicesPage } from './pages/ConsultingServicesPage.jsx'
 import { NetworkingPage } from './pages/NetworkingPage.jsx'
 import { AboutPage } from './pages/AboutPage.jsx'
 import { ContactPage } from './pages/ContactPage.jsx'
+import { ServiceDetailPage } from './pages/ServiceDetailPage.jsx'
 import { LoginPage } from './pages/LoginPage.jsx'
 import { DashboardLayout } from './pages/admin/DashboardLayout.jsx'
 import { DashboardOverviewPage } from './pages/admin/DashboardOverviewPage.jsx'
@@ -60,6 +61,8 @@ function App() {
                   <Route path="/networking" element={<NetworkingPage />} />
                   <Route path="/about" element={<AboutPage />} />
                   <Route path="/contact" element={<ContactPage />} />
+                  <Route path="/training/:id" element={<ServiceDetailPage type="training" />} />
+                  <Route path="/consulting/:id" element={<ServiceDetailPage type="consulting" />} />
                   <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
               </AppLayout>
