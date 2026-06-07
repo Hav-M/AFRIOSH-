@@ -330,7 +330,7 @@ export function WhyChooseUsSection({ showBanner = true }) {
     <section className="w-full scroll-mt-24 bg-[#060e67]">
       {showBanner && (
         <SectionBanner
-          image="/why.jpg"
+          image="/why-banner.jpg"
           objectPosition="center 35%"
           eyebrow="OUR ADVANTAGE"
           title="WHY CHOOSE US"

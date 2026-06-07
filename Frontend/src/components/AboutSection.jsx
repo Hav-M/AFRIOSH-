@@ -44,13 +44,13 @@ export function AboutSection({ showBanner = true }) {
 
       <div
         className={`relative z-10 mx-auto max-w-[1420px] px-6 sm:px-10 ${
-          showBanner ? 'py-16 sm:py-24' : 'pb-16 pt-4 sm:pb-24'
+          showBanner ? 'pt-8 pb-16 sm:pt-10 sm:pb-24' : 'pb-16 pt-4 sm:pb-24'
         }`}
       >
 
         {/* ── YOUR SAFETY PARTNER ── */}
         <div className="relative">
-          {/* Halftone dot background */}
+          {/* Halftone dot background — sits behind images only, not over text */}
           <div
             aria-hidden
             className="pointer-events-none absolute inset-y-0 z-0"
@@ -58,12 +58,12 @@ export function AboutSection({ showBanner = true }) {
               left: 'calc(50% - 50vw)',
               width: '100vw',
               backgroundImage:
-                'radial-gradient(circle, rgba(199,219,244,0.42) 3px, transparent 3px)',
-              backgroundSize: '42px 42px',
+                'radial-gradient(circle, rgba(199,219,244,0.18) 2px, transparent 2px)',
+              backgroundSize: '36px 36px',
               maskImage:
-                'linear-gradient(to right, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.6) 25%, transparent 60%)',
+                'linear-gradient(to left, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.4) 30%, transparent 55%)',
               WebkitMaskImage:
-                'linear-gradient(to right, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.6) 25%, transparent 60%)',
+                'linear-gradient(to left, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.4) 30%, transparent 55%)',
             }}
           />
 
@@ -136,9 +136,9 @@ export function AboutSection({ showBanner = true }) {
               <div className="mr-auto w-[78%] overflow-hidden rounded-[20px] shadow-[0_24px_60px_rgba(0,0,0,0.55)]">
                 <div className="aspect-square">
                   <img
-                    src={assets.aboutImage}
-                    alt="Afriosh professionals in discussion"
-                    className="h-full w-full object-cover object-top"
+                    src="/about-image-1.jpg"
+                    alt="Safety training session with workers in protective gear"
+                    className="h-full w-full object-cover object-center"
                   />
                 </div>
               </div>
@@ -149,10 +149,9 @@ export function AboutSection({ showBanner = true }) {
               >
                 <div className="aspect-square">
                   <img
-                    src={assets.aboutImage}
-                    alt=""
-                    aria-hidden
-                    className="h-full w-full object-cover object-bottom"
+                    src="/about-image-2.jpg"
+                    alt="Safety professionals in full PPE on site"
+                    className="h-full w-full object-cover object-top"
                   />
                 </div>
               </div>
