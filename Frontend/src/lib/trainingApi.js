@@ -1,6 +1,6 @@
 import { ApiError } from './api.js';
 
-const API_BASE = import.meta.env.VITE_API_URL || '/api';
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
 async function adminFetch(path, token, options = {}) {
   const response = await fetch(`${API_BASE}${path}`, {
@@ -18,13 +18,35 @@ async function adminFetch(path, token, options = {}) {
   return data;
 }
 
+export async function loginUser(email, password) {
+  const response = await fetch(`${API_BASE}/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password }),
+  })
+  const data = await response.json().catch(() => ({}))
+  if (!response.ok) throw new ApiError(data.message || 'Login failed', response.status)
+  return data
+}
+
+export async function registerUser(firstName, lastName, email, password) {
+  const response = await fetch(`${API_BASE}/auth/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ firstName, lastName, email, password }),
+  })
+  const data = await response.json().catch(() => ({}))
+  if (!response.ok) throw new ApiError(data.message || 'Registration failed', response.status)
+  return data
+}
+
 export async function fetchTrainingCatalog() {
   const response = await fetch(`${API_BASE}/training/catalog`);
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
     throw new ApiError(data.message || 'Failed to load courses', response.status);
   }
-  return data.courses;
+  return data.courses ?? [];
 }
 
 export async function submitEnrollment(formData) {
@@ -35,6 +57,18 @@ export async function submitEnrollment(formData) {
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
     throw new ApiError(data.message || 'Enrollment failed', response.status);
+  }
+  return data;
+}
+
+export async function submitConsultingInquiry(formData) {
+  const response = await fetch(`${API_BASE}/consulting/inquiries`, {
+    method: 'POST',
+    body: formData,
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new ApiError(data.message || 'Inquiry submission failed', response.status);
   }
   return data;
 }
@@ -119,10 +153,7 @@ export async function deleteAdminSession(token, id) {
 
 export function proofImageUrl(proofFilePath) {
   if (!proofFilePath) return null;
-  const base = import.meta.env.VITE_API_URL || '';
-  const path = proofFilePath.replace(/\\/g, '/');
-  if (base.startsWith('http')) {
-    return `${base.replace(/\/api\/?$/, '')}/uploads/${path}`;
-  }
-  return `/uploads/${path}`;
+  const base = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+  const filePath = proofFilePath.replace(/\\/g, '/');
+  return `${base.replace(/\/api\/?$/, '')}/uploads/${filePath}`;
 }

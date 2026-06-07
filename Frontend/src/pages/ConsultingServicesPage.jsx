@@ -4,11 +4,23 @@ import { Navbar } from '../components/Navbar.jsx'
 import { Footer } from '../components/Footer.jsx'
 import { PageHero } from '../components/ui/PageHero.jsx'
 import { ServiceCard } from '../components/ui/ServiceCard.jsx'
+import { ConsultingEnquiryDrawer } from '../components/consulting/ConsultingEnquiryDrawer.jsx'
 import { assets } from '../constants/figmaAssets.js'
-import { consultingServices } from '../constants/consultingServices.js'
+import { consultingCatalog } from '../constants/serviceCatalog.js'
 
 export function ConsultingServicesPage() {
   const [showFilter, setShowFilter] = useState(false)
+  const [drawerOpen, setDrawerOpen] = useState(false)
+  const [drawerMode, setDrawerMode] = useState(null)
+  const [drawerModes, setDrawerModes] = useState(null)
+  const [drawerServiceId, setDrawerServiceId] = useState(null)
+
+  function openDrawer(mode = null, modes = null, serviceId = null) {
+    setDrawerMode(mode)
+    setDrawerModes(modes)
+    setDrawerServiceId(serviceId)
+    setDrawerOpen(true)
+  }
 
   return (
     <div className="min-h-screen bg-[#060e67]">
@@ -67,13 +79,37 @@ export function ConsultingServicesPage() {
         </div>
 
         <div className="mt-10 grid gap-6 px-6 sm:grid-cols-2 sm:px-10 xl:grid-cols-4">
-          {consultingServices.map((service) => (
-            <ServiceCard key={service.id} {...service} />
+          {consultingCatalog.map((service) => (
+            <ServiceCard
+              key={service.id}
+              id={service.id}
+              type="consulting"
+              title={service.title}
+              titleLines={service.titleLines}
+              image={service.image}
+              showHazardIcon={service.showHazardIcon}
+              overlayOpacity={service.overlayOpacity}
+              onRegister={openDrawer}
+              detail={{
+                duration: service.duration,
+                level: service.level,
+                keyPoints: service.keyPoints,
+                deliveryModes: service.deliveryModes,
+              }}
+            />
           ))}
         </div>
       </section>
 
       <Footer />
+
+      <ConsultingEnquiryDrawer
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        defaultMode={drawerMode}
+        availableModes={drawerModes}
+        defaultServiceId={drawerServiceId}
+      />
     </div>
   )
 }
