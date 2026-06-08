@@ -58,20 +58,4 @@ export const jobSeekerFields = [
     multiline: true,
     rows: 3,
   },
-  {
-    name: 'cv',
-    label: 'Upload CV here',
-    placeholder: 'Paste a link or brief summary of your CV',
-    required: true,
-    multiline: true,
-    rows: 5,
-  },
-  {
-    name: 'credentials',
-    label: 'Upload credentials here',
-    placeholder: 'List credentials or certification details',
-    required: true,
-    multiline: true,
-    rows: 5,
-  },
 ]
