@@ -1,3 +1,97 @@
+import { useState, useRef, useEffect } from 'react'
+import { ChevronDown, Search } from 'lucide-react'
+import { COUNTRY_CODES, DEFAULT_COUNTRY } from '../../constants/countryCodes.js'
+
+// ── Country code dropdown ─────────────────────────────────────────────────────
+function CountryCodeSelect({ selected, onChange }) {
+  const [open, setOpen]   = useState(false)
+  const [query, setQuery] = useState('')
+  const containerRef      = useRef(null)
+
+  const filtered = query.trim()
+    ? COUNTRY_CODES.filter(
+        (c) =>
+          c.name.toLowerCase().includes(query.toLowerCase()) ||
+          c.dial.includes(query) ||
+          c.code.toLowerCase().includes(query.toLowerCase()),
+      )
+    : COUNTRY_CODES
+
+  useEffect(() => {
+    function onDown(e) {
+      if (containerRef.current && !containerRef.current.contains(e.target)) {
+        setOpen(false)
+        setQuery('')
+      }
+    }
+    document.addEventListener('mousedown', onDown)
+    return () => document.removeEventListener('mousedown', onDown)
+  }, [])
+
+  return (
+    <div ref={containerRef} className="relative shrink-0">
+      {/* Trigger */}
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className="flex h-full items-center gap-1.5 border-r border-white/15 px-3 text-[13px] font-semibold text-white/70 transition hover:text-white"
+      >
+        <span className="text-[16px] leading-none">{selected.flag}</span>
+        <span className="hidden sm:inline">{selected.dial}</span>
+        <ChevronDown
+          size={12}
+          className={`transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
+        />
+      </button>
+
+      {/* Dropdown */}
+      {open && (
+        <div
+          className="absolute left-0 top-[calc(100%+6px)] z-50 w-[260px] overflow-hidden rounded-xl shadow-[0_16px_48px_rgba(0,0,0,0.5)]"
+          style={{ background: '#0d1a6b', border: '1px solid rgba(255,255,255,0.12)' }}
+        >
+          {/* Search */}
+          <div className="flex items-center gap-2 border-b border-white/10 px-3 py-2.5">
+            <Search size={13} className="shrink-0 text-white/35" />
+            <input
+              autoFocus
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search country or code…"
+              className="min-w-0 flex-1 bg-transparent text-[13px] text-white outline-none placeholder:text-white/25"
+            />
+          </div>
+
+          {/* List */}
+          <ul className="max-h-[220px] overflow-y-auto py-1">
+            {filtered.length === 0 ? (
+              <li className="px-4 py-3 text-[12px] text-white/35">No results</li>
+            ) : (
+              filtered.map((c) => (
+                <li key={c.code}>
+                  <button
+                    type="button"
+                    onClick={() => { onChange(c); setOpen(false); setQuery('') }}
+                    className={`flex w-full items-center gap-2.5 px-4 py-2 text-left text-[13px] transition hover:bg-white/8 ${
+                      selected.code === c.code ? 'bg-white/10' : ''
+                    }`}
+                    style={selected.code === c.code ? { background: 'rgba(255,255,255,0.10)' } : undefined}
+                  >
+                    <span className="text-[16px] leading-none">{c.flag}</span>
+                    <span className="min-w-0 flex-1 truncate text-white/80">{c.name}</span>
+                    <span className="shrink-0 text-white/40">{c.dial}</span>
+                  </button>
+                </li>
+              ))
+            )}
+          </ul>
+        </div>
+      )}
+    </div>
+  )
+}
+
+// ── Main FormField ────────────────────────────────────────────────────────────
 export function FormField({
   label,
   name,
@@ -7,42 +101,31 @@ export function FormField({
   multiline = false,
   rows = 3,
   phone = false,
-  variant = 'dark',
   value,
   onChange,
+  // legacy prop — ignored
+  variant: _variant,
 }) {
-  const labelClass = variant === 'light' ? 'text-[#060e67]' : 'text-[#e2eaf4]'
-  const inputClass =
-    variant === 'light'
-      ? 'w-full rounded-[7px] border border-[rgba(6,14,103,0.2)] bg-white/90 px-4 text-sm text-[#060e67] placeholder:text-[#060e67]/50 outline-none focus:border-[#fa7304]/60'
-      : 'w-full rounded-[7px] border border-[rgba(72,81,185,0.46)] bg-[rgba(12,23,142,0.47)] px-4 text-sm text-[#e2eaf4] placeholder:text-[#e2eaf4]/70 outline-none focus:border-[#fa7304]/60'
-  const phoneShellClass =
-    variant === 'light'
-      ? 'flex overflow-hidden rounded-[7px] border border-[rgba(6,14,103,0.2)] bg-white/90'
-      : 'flex overflow-hidden rounded-[7px] border border-[rgba(72,81,185,0.46)] bg-[rgba(12,23,142,0.47)]'
-  const phonePrefixClass = variant === 'light' ? 'text-[#060e67]' : 'text-[#e2eaf4]'
-  const phoneInputClass =
-    variant === 'light'
-      ? 'min-w-0 flex-1 bg-transparent px-4 py-3 text-sm text-[#060e67] placeholder:text-[#060e67]/50 outline-none'
-      : 'min-w-0 flex-1 bg-transparent px-4 py-3 text-sm text-[#e2eaf4] placeholder:text-[#e2eaf4]/70 outline-none'
+  const [countryCode, setCountryCode] = useState(DEFAULT_COUNTRY)
+  const inputStyle = { background: 'rgba(255,255,255,0.07)' }
+
+  const inputBase =
+    'w-full rounded-xl border border-white/15 px-4 text-[14px] text-white outline-none transition ' +
+    'placeholder:text-white/25 focus:border-[#fa7304]/50 focus:ring-1 focus:ring-[#fa7304]/15'
 
   return (
-    <div className="flex flex-col gap-2">
-      <label htmlFor={name} className={`text-lg ${labelClass}`}>
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={name} className="text-[11px] font-bold uppercase tracking-[0.12em] text-white/50">
         {label}
-        {required && <span className="text-[#fa1823]"> *</span>}
+        {required && <span className="ml-0.5 text-[#fa7304]">*</span>}
       </label>
+
       {phone ? (
-        <div className={phoneShellClass}>
-          <span
-            className={`flex items-center border-r px-3 text-sm ${
-              variant === 'light'
-                ? 'border-[rgba(6,14,103,0.2)]'
-                : 'border-[rgba(72,81,185,0.46)]'
-            } ${phonePrefixClass}`}
-          >
-            +251
-          </span>
+        <div
+          className="flex overflow-hidden rounded-xl border border-white/15 transition focus-within:border-[#fa7304]/50 focus-within:ring-1 focus-within:ring-[#fa7304]/15"
+          style={inputStyle}
+        >
+          <CountryCodeSelect selected={countryCode} onChange={setCountryCode} />
           <input
             id={name}
             name={name}
@@ -50,7 +133,7 @@ export function FormField({
             placeholder={placeholder}
             value={value}
             onChange={onChange}
-            className={phoneInputClass}
+            className="min-w-0 flex-1 bg-transparent px-4 py-3 text-[14px] text-white outline-none placeholder:text-white/25"
           />
         </div>
       ) : multiline ? (
@@ -61,7 +144,8 @@ export function FormField({
           placeholder={placeholder}
           value={value}
           onChange={onChange}
-          className={`${inputClass} resize-y py-3`}
+          className={`${inputBase} resize-y py-3`}
+          style={inputStyle}
         />
       ) : (
         <input
@@ -71,7 +155,8 @@ export function FormField({
           placeholder={placeholder}
           value={value}
           onChange={onChange}
-          className={`${inputClass} h-[46px]`}
+          className={`${inputBase} h-[46px]`}
+          style={inputStyle}
         />
       )}
     </div>
