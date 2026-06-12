@@ -613,7 +613,9 @@ export function Navbar({ variant = 'default', onGetCertified }) {
           }}
         >
           <Link to="/" className="shrink-0">
-            <img src={assets.logo} alt="Afriosh" className="h-7 w-auto object-contain" />
+            <div className="rounded-xl px-3 py-1.5" style={{ background: 'rgba(232,242,255,0.92)' }}>
+              <img src={assets.logo} alt="Afriosh" className="h-6 w-auto object-contain" />
+            </div>
           </Link>
           <div className="h-6 w-px shrink-0 bg-white/20" />
           <nav className="hidden flex-1 items-center justify-center gap-6 text-sm font-medium md:flex">

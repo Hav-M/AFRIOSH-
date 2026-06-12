@@ -153,7 +153,8 @@ export function PPEEnquiryDrawer({ item, onClose }) {
               </div>
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-wider text-white/30">Call Us</p>
-                <p className="text-[13px] font-semibold text-white/80">+251 93 571 7171</p>
+                <p className="text-[13px] font-semibold text-white/80">+251 98 784 5020</p>
+                <p className="text-[13px] font-semibold text-white/80">+251 90 176 7779</p>
               </div>
             </a>
             <a
