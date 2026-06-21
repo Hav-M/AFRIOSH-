@@ -12,7 +12,6 @@ import {
   ChevronLeft,
   Menu
 } from 'lucide-react'
-import { assets } from '../../constants/figmaAssets.js'
 import { useAuth } from '../../context/AuthContext.jsx'
 
 const navItems = [
@@ -53,7 +52,7 @@ export function DashboardSidebar({ open, onClose, isCollapsed, onToggleCollapse 
         {!isCollapsed && (
           <div className="flex items-center gap-3 animate-in fade-in zoom-in duration-500">
             <div className="flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#fa7304] to-[#ff914d] shadow-lg shadow-[#fa7304]/20">
-               <img src={assets.logo} alt="" className="h-6 w-auto object-contain brightness-0 invert" />
+               <img src="/afriosh.png" alt="" className="h-6 w-auto object-contain brightness-0 invert" />
             </div>
             <div className="flex flex-col">
               <span className="block font-['Unbounded'] text-sm font-bold tracking-tight text-white leading-none">AFRIOSH</span>
@@ -64,7 +63,7 @@ export function DashboardSidebar({ open, onClose, isCollapsed, onToggleCollapse 
         
         {isCollapsed && (
            <div className="flex size-12 items-center justify-center rounded-xl bg-gradient-to-br from-[#fa7304] to-[#ff914d] shadow-lg shadow-[#fa7304]/20 animate-in fade-in zoom-in duration-500">
-              <img src={assets.logo} alt="" className="h-8 w-auto object-contain brightness-0 invert" />
+              <img src="/afriosh.png" alt="" className="h-8 w-auto object-contain brightness-0 invert" />
            </div>
         )}
 

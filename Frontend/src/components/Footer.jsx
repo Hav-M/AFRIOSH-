@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom'
 import { ChevronRight, Phone, Mail, MapPin, Clock, ArrowRight, ShieldCheck, Globe, Award } from 'lucide-react'
-import { assets } from '../constants/figmaAssets.js'
 
 // ── Data ──────────────────────────────────────────────────────────────────────
 
@@ -128,7 +127,7 @@ export function Footer() {
             <div>
               <a href="#" className="inline-block">
                 <img
-                  src={assets.logo}
+                  src="/afriosh.png"
                   alt="Afriosh"
                   className="h-[64px] w-auto max-w-[220px] object-contain object-left"
                 />

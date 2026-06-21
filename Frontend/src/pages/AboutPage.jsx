@@ -7,7 +7,6 @@ import { Navbar } from '../components/Navbar.jsx'
 import { Footer } from '../components/Footer.jsx'
 import { AboutPageHero } from '../components/about/AboutPageHero.jsx'
 // import { TeamSection } from '../components/TeamSection.jsx'
-import { assets } from '../constants/figmaAssets.js'
 
 // ── Data ──────────────────────────────────────────────────────────────────────
 
@@ -137,7 +136,7 @@ function WhoWeAre() {
           {/* Primary image */}
           <div className="mr-auto w-[78%] overflow-hidden rounded-[20px] shadow-[0_24px_60px_rgba(0,0,0,0.55)]">
             <img
-              src={assets.aboutImage}
+              src="/about-image-1.jpg"
               alt="Afriosh safety training session"
               className="aspect-square w-full object-cover object-center"
             />
@@ -149,7 +148,7 @@ function WhoWeAre() {
             style={{ boxShadow: '0 0 0 6px #060e67, 0 28px 60px rgba(0,0,0,0.65)' }}
           >
             <img
-              src={assets.teamPhoto}
+              src="/about-image-2.jpg"
               alt="Afriosh team in the field"
               className="aspect-square w-full object-cover object-top"
             />

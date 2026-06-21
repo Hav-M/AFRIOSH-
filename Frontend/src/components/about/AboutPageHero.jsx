@@ -1,5 +1,4 @@
 import { ShieldCheck, Clock, Users } from 'lucide-react'
-import { assets } from '../../constants/figmaAssets.js'
 
 const highlights = [
   { icon: Clock,       label: '6+ Years of Experience'  },
@@ -23,7 +22,7 @@ export function AboutPageHero() {
     <section className="relative w-full overflow-hidden">
       <div className="relative min-h-[540px] w-full">
         <img
-          src={assets.aboutHero}
+          src="/aboutus.jpg"
           alt=""
           className="absolute inset-0 h-full w-full object-cover object-[center_30%]"
         />

@@ -1,5 +1,4 @@
 import { Phone, Mail, MapPin } from 'lucide-react'
-import { assets } from '../../constants/figmaAssets.js'
 
 const highlights = [
   { icon: Phone,  label: 'Phone Support'      },
@@ -23,7 +22,7 @@ export function ContactPageHero() {
     <section className="relative w-full overflow-hidden">
       <div className="relative min-h-[540px] w-full">
         <img
-          src={assets.contactHero}
+          src="/contact.jpg"
           alt=""
           className="absolute inset-0 h-full w-full object-cover object-[center_40%]"
         />

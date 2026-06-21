@@ -1,5 +1,4 @@
 import { SectionBanner } from './ui/SectionBanner.jsx'
-import { assets } from '../constants/figmaAssets.js'
 
 const teamMembers = [
   {
@@ -69,7 +68,7 @@ function TeamMember({ member, index }) {
         {/* Photo card */}
         <div className="relative overflow-hidden rounded-[28px] shadow-[0_32px_72px_rgba(0,0,0,0.6)]">
           <img
-            src={assets.teamPhoto}
+            src="/team-member.jpg"
             alt={member.name}
             className="aspect-[4/5] w-full object-cover object-top"
           />
