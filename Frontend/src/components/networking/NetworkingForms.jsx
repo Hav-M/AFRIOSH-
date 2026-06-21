@@ -150,9 +150,9 @@ function JobSeekerFormBlock() {
           subtitle="Share your background and credentials to get discovered by qualified HSE employers across Africa."
         >
           <img
-            src="/networking-hero.jpg"
-            alt=""
-            className="pointer-events-none mx-auto w-full max-w-[260px] opacity-55"
+            src="/jobseeker.png"
+            alt="Job seeker"
+            className="pointer-events-none mx-auto w-full max-w-[260px]"
           />
         </InfoSidebar>
 
