@@ -8,7 +8,6 @@ import { FormActions } from './FormActions.jsx'
 import { FileUploadField } from './FileUploadField.jsx'
 import { recruiterFields, jobSeekerFields } from '../../constants/networkingForms.js'
 import { COUNTRY_CODES } from '../../constants/countryCodes.js'
-import { assets } from '../../constants/figmaAssets.js'
 
 // ── Shared style tokens ───────────────────────────────────────────────────────
 const inputCls =
@@ -151,7 +150,7 @@ function JobSeekerFormBlock() {
           subtitle="Share your background and credentials to get discovered by qualified HSE employers across Africa."
         >
           <img
-            src={assets.networkingIllustration}
+            src="/networking-hero.jpg"
             alt=""
             className="pointer-events-none mx-auto w-full max-w-[260px] opacity-55"
           />

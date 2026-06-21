@@ -1,5 +1,4 @@
 import { ArrowRight } from 'lucide-react'
-import { assets } from '../constants/figmaAssets.js'
 
 const stats = [
   { value: '50+', label: 'Projects completed' },
@@ -8,27 +7,40 @@ const stats = [
   { value: '10+', label: 'Partnered companies' },
 ]
 
+/*
+ * Partner companies. Logos served locally from /public/logos so they don't
+ * expire. Where no official logo was available, the company name is rendered
+ * as text instead (entries without a `src`).
+ */
 const logos = [
-  { src: assets.topgear, alt: 'TopGear' },
-  { src: assets.nokia, alt: 'Nokia' },
-  { src: assets.safaricom, alt: 'Safaricom' },
-  { src: assets.topgear, alt: 'TopGear' },
-  { src: assets.nokia, alt: 'Nokia' },
-  { src: assets.safaricom, alt: 'Safaricom' },
+  { src: '/logos/f2g.png', alt: 'F2G Solutions' },
+  { src: '/logos/tes.png', alt: 'Tes Engineering', baked: true },
+  { src: '/logos/zagwe.png', alt: 'Zagwe Engineering' },
+  { src: '/logos/acme.png', alt: 'Acme Networking' },
+  { src: '/logos/ison.jpg', alt: 'iSON Xperiences' },
+  { name: 'Broadcom' },
+  { src: '/logos/leadcom.png', alt: 'Leadcom' },
+  { name: 'Viscous Construction' },
+  { src: '/logos/moderntech.png', alt: 'Moderntech', baked: true },
+  { src: '/logos/innovis.svg', alt: 'Innovis', dark: true },
+  { src: '/logos/hornafrik.png', alt: 'HornAfrik PLC' },
+  { name: 'Decko' },
+  { src: '/logos/intracom.png', alt: 'Intracom ICT', baked: true },
+  { name: 'Pagumen Tour & Travel' },
 ]
 
 /*
- * Duplicate logos so the track is 2× wide.
- * Animating translateX from 0 → -50% moves exactly one full copy's worth,
- * landing back on an identical visual position — seamless, no gap.
+ * Two identical side-by-side groups, each scrolling 0 → -100% of its OWN width.
+ * Because the layout offset (+W) and the translate (-W) use the same measured
+ * width, the loop point resolves to exactly 0 — no sub-pixel snap at the seam.
  */
 const MARQUEE_CSS = `
 @keyframes afriosh-scroll {
-  0%   { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
+  from { transform: translateX(0); }
+  to   { transform: translateX(-100%); }
 }
-.afriosh-marquee-track {
-  animation: afriosh-scroll 32s linear infinite;
+.afriosh-marquee-group {
+  animation: afriosh-scroll 40s linear infinite;
   will-change: transform;
 }
 `
@@ -49,18 +61,43 @@ export function PartnersSection({ onGetCertified }) {
 
       {/* ── Infinite-scroll logo strip ── */}
       <div className="relative z-10 overflow-hidden border-b border-[#b8cce8]/40 bg-[#ecf2ff] py-5">
-        <div className="afriosh-marquee-track flex min-w-max items-center">
-          {[...logos, ...logos].map((logo, i) => (
-            <div
-              key={i}
-              className="flex shrink-0 items-center justify-center px-14"
+        <div className="flex">
+          {[0, 1].map((groupIndex) => (
+            <ul
+              key={groupIndex}
+              className="afriosh-marquee-group flex shrink-0 items-center"
+              aria-hidden={groupIndex === 1 ? true : undefined}
             >
-              <img
-                src={logo.src}
-                alt={logo.alt}
-                className="h-12 w-auto max-w-[160px] object-contain opacity-85 sm:h-[58px]"
-              />
-            </div>
+              {logos.map((logo, i) => (
+                <li
+                  key={i}
+                  className="flex shrink-0 items-center justify-center px-14"
+                >
+                  {logo.dark ? (
+                    /* Light-on-dark logo — featured on a brand-navy chip so it stays visible */
+                    <div className="flex items-center rounded-2xl bg-gradient-to-br from-[#0a1b6b] to-[#060e67] px-6 py-3 shadow-lg shadow-[#060e67]/25 ring-1 ring-white/10">
+                      <img
+                        src={logo.src}
+                        alt={logo.alt}
+                        className="h-9 w-auto max-w-[150px] object-contain sm:h-11"
+                      />
+                    </div>
+                  ) : logo.src ? (
+                    <img
+                      src={logo.src}
+                      alt={logo.alt}
+                      className={`h-12 w-auto max-w-[160px] object-contain sm:h-[58px] ${
+                        logo.baked ? '' : 'mix-blend-multiply'
+                      }`}
+                    />
+                  ) : (
+                    <span className="whitespace-nowrap font-['Unbounded'] text-lg font-semibold text-[#0a1b6b] opacity-85 sm:text-xl">
+                      {logo.name}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
           ))}
         </div>
       </div>

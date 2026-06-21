@@ -1,5 +1,4 @@
 import { ClipboardCheck, BarChart2, ShieldOff } from 'lucide-react'
-import { assets } from '../../constants/figmaAssets.js'
 
 const highlights = [
   { icon: ClipboardCheck, label: 'Regulatory Compliance Audits' },
@@ -31,7 +30,7 @@ export function ConsultingPageHero() {
       <div className="relative min-h-[540px] w-full">
         {/* Background image */}
         <img
-          src={assets.consultingHero}
+          src="/consul.jpg"
           alt=""
           className="absolute inset-0 h-full w-full object-cover object-[center_5%]"
         />

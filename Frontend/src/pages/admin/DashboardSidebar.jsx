@@ -12,7 +12,6 @@ import {
   ClipboardList,
   Wallet,
 } from 'lucide-react'
-import { assets } from '../../constants/figmaAssets.js'
 import { useAuth } from '../../context/AuthContext.jsx'
 
 const navItems = [
@@ -52,7 +51,7 @@ export function DashboardSidebar({ open, onClose, isCollapsed, onToggleCollapse 
       <div className={`flex h-20 items-center overflow-hidden px-6 transition-all duration-300 ${isCollapsed ? 'justify-center px-0' : 'justify-center'}`}>
         {!isCollapsed && (
           <img
-            src={assets.logo}
+            src="/afriosh.png"
             alt="Afriosh"
             className="h-9 w-auto object-contain brightness-0 invert animate-in fade-in zoom-in duration-300"
           />

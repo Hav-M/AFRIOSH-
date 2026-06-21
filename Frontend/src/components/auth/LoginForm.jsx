@@ -3,7 +3,6 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowRight, Eye, EyeOff, Lock, Mail } from 'lucide-react'
 import { ApiError } from '../../lib/api.js'
 import { useAuth } from '../../context/AuthContext.jsx'
-import { assets } from '../../constants/figmaAssets.js'
 import { loginFields } from '../../constants/loginForm.js'
 
 const initialState = Object.fromEntries(loginFields.map((f) => [f.name, '']))
@@ -73,7 +72,7 @@ export function LoginForm() {
         <div className="relative text-center">
           <Link to="/" className="inline-block">
             <img
-              src={assets.logo}
+              src="/afriosh.png"
               alt="Afriosh"
               className="mx-auto h-9 w-auto object-contain"
             />

@@ -1,5 +1,4 @@
 import { ShieldCheck, Award, Globe } from 'lucide-react'
-import { assets } from '../../constants/figmaAssets.js'
 
 const highlights = [
   { icon: ShieldCheck, label: 'Industry-Certified Curriculum' },
@@ -31,7 +30,7 @@ export function TrainingPageHero() {
       <div className="relative min-h-[540px] w-full">
         {/* Background image */}
         <img
-          src={assets.trainingHero}
+          src="/traininghero.jpg"
           alt=""
           className="absolute inset-0 h-full w-full object-cover object-[center_20%]"
         />

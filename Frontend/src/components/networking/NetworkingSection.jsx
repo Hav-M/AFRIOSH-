@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { Shield, User, Briefcase } from 'lucide-react'
 import { FormField } from './FormField.jsx'
 import { FormActions } from './FormActions.jsx'
-import { assets } from '../../constants/figmaAssets.js'
 
 function PrivacyNotice() {
   return (
@@ -72,7 +71,7 @@ export function NetworkingSection({ type, title, description, fields, formVarian
           </div>
 
           <img
-            src={assets.networkingIllustration}
+            src="/networking-hero.jpg"
             alt=""
             className="pointer-events-none mx-auto mt-6 w-full max-w-[320px] opacity-70"
           />
@@ -86,7 +85,7 @@ export function NetworkingSection({ type, title, description, fields, formVarian
         <div className={formPanelClass}>
           {isRecruiter && (
             <img
-              src={assets.networkingFormBg}
+              src="/networking-hero.jpg"
               alt=""
               className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-90"
               aria-hidden

@@ -1,5 +1,4 @@
 import { Users, Briefcase, Globe } from 'lucide-react'
-import { assets } from '../../constants/figmaAssets.js'
 
 const highlights = [
   { icon: Users,     label: 'HSE Professionals'   },
@@ -23,7 +22,7 @@ export function NetworkingPageHero() {
     <section className="relative w-full overflow-hidden">
       <div className="relative min-h-[540px] w-full">
         <img
-          src={assets.networkingHero}
+          src="/networking-hero.jpg"
           alt=""
           className="absolute inset-0 h-full w-full object-cover object-[center_5%]"
         />
