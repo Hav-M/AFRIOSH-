@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback } from 'react'
+import { useState, useRef, useCallback } from 'react'
 import { Upload, X, FileText, CheckCircle2, AlertCircle } from 'lucide-react'
 
 const VALID_TYPES = [
@@ -14,15 +14,15 @@ function formatSize(bytes) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 }
 
-export function FileUploadField({ label, name, required = false, file, onFileChange, resetKey }) {
+// Parent should pass a changing `key` to remount (and thus reset) this field
+// when the surrounding form is cleared.
+export function FileUploadField({ label, name, required = false, file, onFileChange, externalError = '' }) {
   const [dragOver, setDragOver] = useState(false)
   const [error, setError] = useState('')
   const inputRef = useRef(null)
 
-  useEffect(() => {
-    setError('')
-    if (inputRef.current) inputRef.current.value = ''
-  }, [resetKey])
+  // Internal validation error takes precedence over a submit-level "required" error.
+  const shownError = error || externalError
 
   const validate = useCallback((f) => {
     if (!VALID_TYPES.includes(f.type) && !VALID_EXT.test(f.name)) {
@@ -110,7 +110,9 @@ export function FileUploadField({ label, name, required = false, file, onFileCha
           className={`flex cursor-pointer flex-col items-center gap-3 rounded-xl border-2 border-dashed p-6 text-center transition-all ${
             dragOver
               ? 'border-[#fa7304]/60'
-              : 'border-white/15 hover:border-white/30'
+              : shownError
+                ? 'border-red-400/50 hover:border-red-400/70'
+                : 'border-white/15 hover:border-white/30'
           }`}
           style={{
             background: dragOver
@@ -148,10 +150,10 @@ export function FileUploadField({ label, name, required = false, file, onFileCha
         </div>
       )}
 
-      {error && (
+      {shownError && (
         <div className="flex items-center gap-1.5">
           <AlertCircle size={12} className="shrink-0 text-red-400" />
-          <p className="text-[11px] font-medium text-red-400">{error}</p>
+          <p className="text-[11px] font-medium text-red-400">{shownError}</p>
         </div>
       )}
     </div>

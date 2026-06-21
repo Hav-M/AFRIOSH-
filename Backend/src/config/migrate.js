@@ -19,6 +19,31 @@ async function ensureUsersLastLoginColumn() {
   }
 }
 
+async function columnExists(tableName, columnName) {
+  const [rows] = await pool.query(
+    `SELECT COUNT(*) AS columnCount
+     FROM information_schema.COLUMNS
+     WHERE TABLE_SCHEMA = DATABASE()
+       AND TABLE_NAME = ?
+       AND COLUMN_NAME = ?`,
+    [tableName, columnName]
+  );
+  return rows[0]?.columnCount > 0;
+}
+
+async function ensureContactColumns() {
+  if (!(await columnExists('contact_messages', 'phone'))) {
+    await pool.query(
+      'ALTER TABLE contact_messages ADD COLUMN phone VARCHAR(40) NULL AFTER email'
+    );
+  }
+  if (!(await columnExists('contact_messages', 'company'))) {
+    await pool.query(
+      'ALTER TABLE contact_messages ADD COLUMN company VARCHAR(200) NULL AFTER phone'
+    );
+  }
+}
+
 async function tableExists(tableName) {
   const [rows] = await pool.query(
     `SELECT COUNT(*) AS tableCount
@@ -29,21 +54,36 @@ async function tableExists(tableName) {
   return rows[0]?.tableCount > 0;
 }
 
+async function applySqlFile(relativePath) {
+  const sqlPath = path.join(__dirname, relativePath);
+  const sql = fs.readFileSync(sqlPath, 'utf8');
+  const statements = sql
+    .split('\n')
+    .filter((line) => !line.trim().startsWith('--')) // drop full-line comments first
+    .join('\n')
+    .split(';')
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0);
+
+  for (const statement of statements) {
+    await pool.query(statement);
+  }
+}
+
 async function ensureTrainingTables() {
   if (await tableExists('training_courses')) {
     return;
   }
 
-  const sqlPath = path.join(__dirname, '../../database/training_schema.sql');
-  const sql = fs.readFileSync(sqlPath, 'utf8');
-  const statements = sql
-    .split(';')
-    .map((s) => s.trim())
-    .filter((s) => s.length > 0 && !s.startsWith('--'));
+  await applySqlFile('../../database/training_schema.sql');
+}
 
-  for (const statement of statements) {
-    await pool.query(statement);
+async function ensureNetworkingTables() {
+  if (await tableExists('networking_job_seekers')) {
+    return;
   }
+
+  await applySqlFile('../../database/networking_schema.sql');
 }
 
 const SEED_COURSES = [
@@ -100,8 +140,10 @@ async function seedTrainingCourses() {
 
 async function runMigrations() {
   await ensureUsersLastLoginColumn();
+  await ensureContactColumns();
   await ensureTrainingTables();
   await seedTrainingCourses();
+  await ensureNetworkingTables();
 }
 
 module.exports = {

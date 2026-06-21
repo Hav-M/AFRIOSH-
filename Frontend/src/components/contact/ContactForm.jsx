@@ -1,26 +1,59 @@
 import { useState } from 'react'
-import { Send, RotateCcw } from 'lucide-react'
+import { Send, RotateCcw, Loader2, CheckCircle2, AlertCircle } from 'lucide-react'
 import { FormField } from '../networking/FormField.jsx'
 import { contactFields } from '../../constants/contactForm.js'
+import { validateFields } from '../../constants/networkingValidation.js'
+import { submitContactMessage } from '../../lib/contactApi.js'
 
 export function ContactForm() {
   const initialState = Object.fromEntries(contactFields.map((f) => [f.name, '']))
   const [formData, setFormData] = useState(initialState)
+  const [errors, setErrors] = useState({})
+  const [submitting, setSubmitting] = useState(false)
+  const [submitted, setSubmitted] = useState(false)
+  const [serverError, setServerError] = useState('')
 
   const handleChange = (e) => {
     const { name, value } = e.target
     setFormData((prev) => ({ ...prev, [name]: value }))
+    setErrors((prev) => (prev[name] ? { ...prev, [name]: '' } : prev))
   }
 
-  const handleClear = () => setFormData(initialState)
+  const handleClear = () => {
+    setFormData(initialState)
+    setErrors({})
+    setSubmitted(false)
+    setServerError('')
+  }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
+    setServerError('')
+    const fieldErrors = validateFields(contactFields, formData)
+    setErrors(fieldErrors)
+    if (Object.keys(fieldErrors).length) {
+      setSubmitted(false)
+      return
+    }
+
+    setSubmitting(true)
+    try {
+      await submitContactMessage(formData)
+      handleClear()
+      setSubmitted(true)
+    } catch (err) {
+      setSubmitted(false)
+      if (err.fieldErrors) setErrors(err.fieldErrors)
+      setServerError(err.message || 'Something went wrong. Please try again.')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
     <form
       onSubmit={handleSubmit}
+      noValidate
       className="relative overflow-hidden rounded-3xl border border-white/8 p-7 sm:p-9"
       style={{
         background: 'linear-gradient(160deg, rgba(255,255,255,0.06) 0%, rgba(6,14,103,0.5) 100%)',
@@ -46,6 +79,36 @@ export function ContactForm() {
         </p>
       </div>
 
+      {/* Success banner */}
+      {submitted && (
+        <div
+          className="mb-6 flex items-start gap-3 rounded-2xl border border-emerald-500/30 p-5"
+          style={{ background: 'rgba(16,185,129,0.08)' }}
+        >
+          <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-emerald-400" />
+          <div>
+            <p className="text-[13px] font-semibold text-white/90">Message sent</p>
+            <p className="mt-1 text-[12px] leading-relaxed text-white/55">
+              Thank you for reaching out — we'll get back to you within one business day.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Error banner */}
+      {!submitted && serverError && (
+        <div
+          className="mb-6 flex items-start gap-3 rounded-2xl border border-red-400/30 p-5"
+          style={{ background: 'rgba(248,113,113,0.08)' }}
+        >
+          <AlertCircle size={18} className="mt-0.5 shrink-0 text-red-400" />
+          <div>
+            <p className="text-[13px] font-semibold text-white/90">Could not send message</p>
+            <p className="mt-1 text-[12px] leading-relaxed text-white/55">{serverError}</p>
+          </div>
+        </div>
+      )}
+
       {/* Fields */}
       <div className="grid gap-5 sm:grid-cols-2">
         {contactFields.map((field) => (
@@ -54,6 +117,7 @@ export function ContactForm() {
               {...field}
               value={formData[field.name]}
               onChange={handleChange}
+              error={errors[field.name]}
             />
           </div>
         ))}
@@ -64,21 +128,32 @@ export function ContactForm() {
         <button
           type="button"
           onClick={handleClear}
-          className="flex h-11 items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-5 text-[13px] font-semibold text-white/60 transition hover:border-white/25 hover:text-white/80"
+          disabled={submitting}
+          className="flex h-11 items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-5 text-[13px] font-semibold text-white/60 transition hover:border-white/25 hover:text-white/80 disabled:cursor-not-allowed disabled:opacity-50"
         >
           <RotateCcw size={13} />
           Clear
         </button>
         <button
           type="submit"
-          className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl text-[13px] font-bold text-white transition-all hover:brightness-110 sm:flex-none sm:px-8"
+          disabled={submitting}
+          className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl text-[13px] font-bold text-white transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60 sm:flex-none sm:px-8"
           style={{
             background: '#fa7304',
             boxShadow: '0 4px 20px rgba(250,115,4,0.35)',
           }}
         >
-          <Send size={14} />
-          Send Message
+          {submitting ? (
+            <>
+              <Loader2 size={14} className="animate-spin" />
+              Sending…
+            </>
+          ) : (
+            <>
+              <Send size={14} />
+              Send Message
+            </>
+          )}
         </button>
       </div>
     </form>

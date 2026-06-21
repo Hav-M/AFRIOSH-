@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { ChevronDown, Search } from 'lucide-react'
+import { ChevronDown, Search, AlertCircle } from 'lucide-react'
 import { COUNTRY_CODES, DEFAULT_COUNTRY } from '../../constants/countryCodes.js'
 
 // ── Country code dropdown ─────────────────────────────────────────────────────
@@ -103,15 +103,18 @@ export function FormField({
   phone = false,
   value,
   onChange,
-  // legacy prop — ignored
-  variant: _variant,
+  error = '',
 }) {
   const [countryCode, setCountryCode] = useState(DEFAULT_COUNTRY)
   const inputStyle = { background: 'rgba(255,255,255,0.07)' }
 
+  const borderCls = error
+    ? 'border-red-400/60 focus:border-red-400 focus:ring-red-400/20'
+    : 'border-white/15 focus:border-[#fa7304]/50 focus:ring-[#fa7304]/15'
+
   const inputBase =
-    'w-full rounded-xl border border-white/15 px-4 text-[14px] text-white outline-none transition ' +
-    'placeholder:text-white/25 focus:border-[#fa7304]/50 focus:ring-1 focus:ring-[#fa7304]/15'
+    `w-full rounded-xl border px-4 text-[14px] text-white outline-none transition ` +
+    `placeholder:text-white/25 focus:ring-1 ${borderCls}`
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -122,7 +125,11 @@ export function FormField({
 
       {phone ? (
         <div
-          className="flex overflow-hidden rounded-xl border border-white/15 transition focus-within:border-[#fa7304]/50 focus-within:ring-1 focus-within:ring-[#fa7304]/15"
+          className={`flex overflow-hidden rounded-xl border transition focus-within:ring-1 ${
+            error
+              ? 'border-red-400/60 focus-within:border-red-400 focus-within:ring-red-400/20'
+              : 'border-white/15 focus-within:border-[#fa7304]/50 focus-within:ring-[#fa7304]/15'
+          }`}
           style={inputStyle}
         >
           <CountryCodeSelect selected={countryCode} onChange={setCountryCode} />
@@ -133,6 +140,7 @@ export function FormField({
             placeholder={placeholder}
             value={value}
             onChange={onChange}
+            aria-invalid={!!error}
             className="min-w-0 flex-1 bg-transparent px-4 py-3 text-[14px] text-white outline-none placeholder:text-white/25"
           />
         </div>
@@ -144,6 +152,7 @@ export function FormField({
           placeholder={placeholder}
           value={value}
           onChange={onChange}
+          aria-invalid={!!error}
           className={`${inputBase} resize-y py-3`}
           style={inputStyle}
         />
@@ -155,9 +164,17 @@ export function FormField({
           placeholder={placeholder}
           value={value}
           onChange={onChange}
+          aria-invalid={!!error}
           className={`${inputBase} h-[46px]`}
           style={inputStyle}
         />
+      )}
+
+      {error && (
+        <div className="flex items-center gap-1.5">
+          <AlertCircle size={12} className="shrink-0 text-red-400" />
+          <p className="text-[11px] font-medium text-red-400">{error}</p>
+        </div>
       )}
     </div>
   )
