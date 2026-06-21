@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import {
-  User, Building2, Shield, ChevronDown, CheckCircle2,
-  Megaphone, MessageSquare, Upload, MapPin, Briefcase,
+  User, Building2, Shield, ChevronDown, CheckCircle2, AlertCircle,
+  Megaphone, MessageSquare, Upload, Briefcase,
 } from 'lucide-react'
 import { FormField } from './FormField.jsx'
 import { FormActions } from './FormActions.jsx'
 import { FileUploadField } from './FileUploadField.jsx'
 import { recruiterFields, jobSeekerFields } from '../../constants/networkingForms.js'
+import { validateFields, validateOptionalContact } from '../../constants/networkingValidation.js'
+import { submitJobSeeker, submitRecruiter } from '../../lib/networkingApi.js'
 import { COUNTRY_CODES } from '../../constants/countryCodes.js'
 
 // ── Shared style tokens ───────────────────────────────────────────────────────
@@ -115,6 +117,60 @@ function OptionalLabel({ children }) {
   )
 }
 
+// ── Success banner shown after a valid submit ────────────────────────────────
+function SuccessBanner({ message }) {
+  return (
+    <div
+      className="mb-8 flex items-start gap-3 rounded-2xl border border-emerald-500/30 p-5"
+      style={{ background: 'rgba(16,185,129,0.08)' }}
+    >
+      <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-emerald-400" />
+      <div>
+        <p className="text-[13px] font-semibold text-white/90">Submission received</p>
+        <p className="mt-1 text-[12px] leading-relaxed text-white/55">{message}</p>
+      </div>
+    </div>
+  )
+}
+
+// ── Error summary shown when a submit fails validation ───────────────────────
+function ErrorSummary({ count }) {
+  if (!count) return null
+  return (
+    <div
+      className="mb-8 flex items-start gap-3 rounded-2xl border border-red-400/30 p-5"
+      style={{ background: 'rgba(248,113,113,0.08)' }}
+    >
+      <AlertCircle size={18} className="mt-0.5 shrink-0 text-red-400" />
+      <div>
+        <p className="text-[13px] font-semibold text-white/90">
+          Please fix {count} {count === 1 ? 'field' : 'fields'} below
+        </p>
+        <p className="mt-1 text-[12px] leading-relaxed text-white/55">
+          Required fields are marked with an asterisk (*).
+        </p>
+      </div>
+    </div>
+  )
+}
+
+// ── Banner for a server/network error on submit ──────────────────────────────
+function ServerErrorBanner({ message }) {
+  if (!message) return null
+  return (
+    <div
+      className="mb-8 flex items-start gap-3 rounded-2xl border border-red-400/30 p-5"
+      style={{ background: 'rgba(248,113,113,0.08)' }}
+    >
+      <AlertCircle size={18} className="mt-0.5 shrink-0 text-red-400" />
+      <div>
+        <p className="text-[13px] font-semibold text-white/90">Submission failed</p>
+        <p className="mt-1 text-[12px] leading-relaxed text-white/55">{message}</p>
+      </div>
+    </div>
+  )
+}
+
 // ── Job Seeker form ───────────────────────────────────────────────────────────
 function JobSeekerFormBlock() {
   const initial = Object.fromEntries(jobSeekerFields.map((f) => [f.name, '']))
@@ -125,9 +181,79 @@ function JobSeekerFormBlock() {
   const [feedbackText,    setFeedbackText]    = useState('')
   const [feedbackContact, setFeedbackContact] = useState({ name: '', country: '', email: '', phone: '' })
   const [resetKey,        setResetKey]        = useState(0)
+  const [errors,          setErrors]          = useState({})
+  const [fbErrors,        setFbErrors]        = useState({})
+  const [submitted,       setSubmitted]       = useState(false)
+  const [submitting,      setSubmitting]      = useState(false)
+  const [serverError,     setServerError]     = useState('')
 
-  const handleChange = (e) => setFormData((p) => ({ ...p, [e.target.name]: e.target.value }))
-  const handleFbChange = (e) => setFeedbackContact((p) => ({ ...p, [e.target.name]: e.target.value }))
+  const handleChange = (e) => {
+    const { name, value } = e.target
+    setFormData((p) => ({ ...p, [name]: value }))
+    setErrors((p) => (p[name] ? { ...p, [name]: '' } : p))
+  }
+  const handleFbChange = (e) => {
+    const { name, value } = e.target
+    setFeedbackContact((p) => ({ ...p, [name]: value }))
+    setFbErrors((p) => (p[name] ? { ...p, [name]: '' } : p))
+  }
+
+  const handleCvChange = (f) => {
+    setCvFile(f)
+    setErrors((p) => (p.cv ? { ...p, cv: '' } : p))
+  }
+  const handleCredChange = (f) => {
+    setCredFile(f)
+    setErrors((p) => (p.credentials ? { ...p, credentials: '' } : p))
+  }
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    setServerError('')
+    const fieldErrors = validateFields(jobSeekerFields, formData)
+    if (!cvFile)   fieldErrors.cv = 'Please upload your CV.'
+    if (!credFile) fieldErrors.credentials = 'Please upload your credentials.'
+    const contactErrors = validateOptionalContact(feedbackContact)
+
+    setErrors(fieldErrors)
+    setFbErrors(contactErrors)
+
+    if (Object.keys(fieldErrors).length || Object.keys(contactErrors).length) {
+      setSubmitted(false)
+      return
+    }
+
+    const payload = new FormData()
+    jobSeekerFields.forEach((f) => payload.append(f.name, formData[f.name]))
+    payload.append('advertiseText', advertiseText)
+    payload.append('feedbackText', feedbackText)
+    payload.append('feedbackName', feedbackContact.name)
+    payload.append('feedbackCountry', feedbackContact.country)
+    payload.append('feedbackEmail', feedbackContact.email)
+    payload.append('feedbackPhone', feedbackContact.phone)
+    payload.append('cv', cvFile)
+    payload.append('credentials', credFile)
+
+    setSubmitting(true)
+    try {
+      await submitJobSeeker(payload)
+      handleClear()
+      setSubmitted(true)
+    } catch (err) {
+      setSubmitted(false)
+      if (err.fieldErrors) {
+        const { feedbackEmail, feedbackPhone, ...rest } = err.fieldErrors
+        setErrors(rest)
+        setFbErrors({
+          ...(feedbackEmail ? { email: feedbackEmail } : {}),
+          ...(feedbackPhone ? { phone: feedbackPhone } : {}),
+        })
+      }
+      setServerError(err.message || 'Something went wrong. Please try again.')
+    } finally {
+      setSubmitting(false)
+    }
+  }
 
   const handleClear = () => {
     setFormData(initial)
@@ -136,8 +262,13 @@ function JobSeekerFormBlock() {
     setAdvertiseText('')
     setFeedbackText('')
     setFeedbackContact({ name: '', country: '', email: '', phone: '' })
+    setErrors({})
+    setFbErrors({})
+    setSubmitted(false)
     setResetKey((k) => k + 1)
   }
+
+  const errorCount = Object.keys(errors).length + Object.keys(fbErrors).length
 
   return (
     <div className="mx-auto max-w-[1420px] px-4 sm:px-8 lg:px-10">
@@ -167,14 +298,25 @@ function JobSeekerFormBlock() {
           {/* Top accent bar */}
           <div className="absolute left-0 right-0 top-0 h-[3px] rounded-t-2xl bg-gradient-to-r from-[#fa7304] via-[#fa7304]/50 to-transparent" />
 
-          <form onSubmit={(e) => e.preventDefault()}>
+          <form onSubmit={handleSubmit} noValidate>
+
+            {submitted && (
+              <SuccessBanner message="Thank you — your profile has been submitted. Our team will be in touch with qualified opportunities." />
+            )}
+            {!submitted && <ServerErrorBanner message={serverError} />}
+            {!submitted && !serverError && <ErrorSummary count={errorCount} />}
 
             {/* ── Personal & professional details ── */}
             <SectionDivider icon={User} title="Personalized & Professional Details" />
             <div className="grid gap-6 sm:grid-cols-2">
               {jobSeekerFields.map((field) => (
                 <div key={field.name} className={field.multiline ? 'sm:col-span-2' : ''}>
-                  <FormField {...field} value={formData[field.name]} onChange={handleChange} />
+                  <FormField
+                    {...field}
+                    value={formData[field.name]}
+                    onChange={handleChange}
+                    error={errors[field.name]}
+                  />
                 </div>
               ))}
             </div>
@@ -183,20 +325,22 @@ function JobSeekerFormBlock() {
             <SectionDivider icon={Upload} title="Upload Documents" />
             <div className="grid gap-6 sm:grid-cols-2">
               <FileUploadField
+                key={`cv-${resetKey}`}
                 label="Upload CV here"
                 name="cv"
                 required
                 file={cvFile}
-                onFileChange={setCvFile}
-                resetKey={resetKey}
+                onFileChange={handleCvChange}
+                externalError={errors.cv}
               />
               <FileUploadField
+                key={`credentials-${resetKey}`}
                 label="Upload Credentials here"
                 name="credentials"
                 required
                 file={credFile}
-                onFileChange={setCredFile}
-                resetKey={resetKey}
+                onFileChange={handleCredChange}
+                externalError={errors.credentials}
               />
             </div>
 
@@ -279,9 +423,16 @@ function JobSeekerFormBlock() {
                     value={feedbackContact.email}
                     onChange={handleFbChange}
                     placeholder="Your email address"
-                    className={`${inputCls} h-[46px]`}
+                    aria-invalid={!!fbErrors.email}
+                    className={`${inputCls} h-[46px] ${fbErrors.email ? 'border-red-400/60' : ''}`}
                     style={inputStyle}
                   />
+                  {fbErrors.email && (
+                    <div className="flex items-center gap-1.5">
+                      <AlertCircle size={12} className="shrink-0 text-red-400" />
+                      <p className="text-[11px] font-medium text-red-400">{fbErrors.email}</p>
+                    </div>
+                  )}
                 </div>
 
                 <div className="flex flex-col gap-1.5">
@@ -292,14 +443,21 @@ function JobSeekerFormBlock() {
                     value={feedbackContact.phone}
                     onChange={handleFbChange}
                     placeholder="Your phone number"
-                    className={`${inputCls} h-[46px]`}
+                    aria-invalid={!!fbErrors.phone}
+                    className={`${inputCls} h-[46px] ${fbErrors.phone ? 'border-red-400/60' : ''}`}
                     style={inputStyle}
                   />
+                  {fbErrors.phone && (
+                    <div className="flex items-center gap-1.5">
+                      <AlertCircle size={12} className="shrink-0 text-red-400" />
+                      <p className="text-[11px] font-medium text-red-400">{fbErrors.phone}</p>
+                    </div>
+                  )}
                 </div>
               </div>
             </SubPanel>
 
-            <FormActions submitLabel="Submit My Profile" onClear={handleClear} />
+            <FormActions submitLabel="Submit My Profile" onClear={handleClear} submitting={submitting} />
           </form>
         </div>
       </div>
@@ -310,9 +468,48 @@ function JobSeekerFormBlock() {
 // ── Recruiter form ────────────────────────────────────────────────────────────
 function RecruiterFormBlock() {
   const initial = Object.fromEntries(recruiterFields.map((f) => [f.name, '']))
-  const [formData, setFormData] = useState(initial)
-  const handleChange = (e) => setFormData((p) => ({ ...p, [e.target.name]: e.target.value }))
-  const handleClear  = () => setFormData(initial)
+  const [formData,    setFormData]    = useState(initial)
+  const [errors,      setErrors]      = useState({})
+  const [submitted,   setSubmitted]   = useState(false)
+  const [submitting,  setSubmitting]  = useState(false)
+  const [serverError, setServerError] = useState('')
+
+  const handleChange = (e) => {
+    const { name, value } = e.target
+    setFormData((p) => ({ ...p, [name]: value }))
+    setErrors((p) => (p[name] ? { ...p, [name]: '' } : p))
+  }
+
+  const handleClear = () => {
+    setFormData(initial)
+    setErrors({})
+    setSubmitted(false)
+    setServerError('')
+  }
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    setServerError('')
+    const fieldErrors = validateFields(recruiterFields, formData)
+    setErrors(fieldErrors)
+    if (Object.keys(fieldErrors).length) {
+      setSubmitted(false)
+      return
+    }
+
+    setSubmitting(true)
+    try {
+      await submitRecruiter(formData)
+      handleClear()
+      setSubmitted(true)
+    } catch (err) {
+      setSubmitted(false)
+      if (err.fieldErrors) setErrors(err.fieldErrors)
+      setServerError(err.message || 'Something went wrong. Please try again.')
+    } finally {
+      setSubmitting(false)
+    }
+  }
 
   return (
     <div className="mx-auto max-w-[1420px] px-4 sm:px-8 lg:px-10">
@@ -335,16 +532,27 @@ function RecruiterFormBlock() {
         >
           <div className="absolute left-0 right-0 top-0 h-[3px] rounded-t-2xl bg-gradient-to-r from-[#fa7304] via-[#fa7304]/50 to-transparent" />
 
-          <form onSubmit={(e) => e.preventDefault()}>
+          <form onSubmit={handleSubmit} noValidate>
+            {submitted && (
+              <SuccessBanner message="Thank you — your job opening has been submitted and will be shared with our HSE professional network." />
+            )}
+            {!submitted && <ServerErrorBanner message={serverError} />}
+            {!submitted && !serverError && <ErrorSummary count={Object.keys(errors).length} />}
+
             <SectionDivider icon={Briefcase} title="Job Opening Details" />
             <div className="grid gap-6 sm:grid-cols-2">
               {recruiterFields.map((field) => (
                 <div key={field.name} className={field.multiline ? 'sm:col-span-2' : ''}>
-                  <FormField {...field} value={formData[field.name]} onChange={handleChange} />
+                  <FormField
+                    {...field}
+                    value={formData[field.name]}
+                    onChange={handleChange}
+                    error={errors[field.name]}
+                  />
                 </div>
               ))}
             </div>
-            <FormActions submitLabel="Post Job Opening" onClear={handleClear} />
+            <FormActions submitLabel="Post Job Opening" onClear={handleClear} submitting={submitting} />
           </form>
         </div>
       </div>
