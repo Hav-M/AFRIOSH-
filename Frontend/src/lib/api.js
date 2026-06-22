@@ -32,10 +32,37 @@ export async function apiRequest(path, options = {}) {
   return data;
 }
 
+// Canonical authenticated admin fetch (Bearer token). Attaches server field
+// errors to the thrown ApiError and skips the JSON content-type for FormData.
+export async function adminFetch(path, token, options = {}) {
+  const response = await fetch(`${API_BASE}${path}`, {
+    ...options,
+    headers: {
+      ...(options.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
+      Authorization: `Bearer ${token}`,
+      ...options.headers,
+    },
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const error = new ApiError(data.message || 'Request failed', response.status);
+    error.fieldErrors = data.errors || null;
+    throw error;
+  }
+  return data;
+}
+
 export function loginRequest(email, password) {
   return apiRequest('/auth/login', {
     method: 'POST',
     body: JSON.stringify({ email, password }),
+  });
+}
+
+export function registerRequest(firstName, lastName, email, password) {
+  return apiRequest('/auth/register', {
+    method: 'POST',
+    body: JSON.stringify({ firstName, lastName, email, password }),
   });
 }
 

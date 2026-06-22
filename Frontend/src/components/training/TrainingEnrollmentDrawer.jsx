@@ -29,10 +29,11 @@ import {
   Zap,
 } from 'lucide-react'
 import { trainingCourses } from '../../constants/trainingCourses.js'
-import { fetchTrainingCatalog, loginUser, registerUser, submitEnrollment, submitConsultingInquiry } from '../../lib/trainingApi.js'
-import { trainingCatalog, consultingCatalog } from '../../constants/serviceCatalog.js'
+import { fetchTrainingCatalog, submitEnrollment, submitConsultingInquiry } from '../../lib/trainingApi.js'
+import { useCatalog } from '../../context/CatalogContext.jsx'
+import { useAuth } from '../../context/AuthContext.jsx'
 import {
-  saveAuth, loadAuth, clearAuth, AUTH_STEP, MODE_SELECTOR_CONFIG,
+  AUTH_STEP, MODE_SELECTOR_CONFIG,
   INITIAL_AUTH_FORM, cx,
 } from '../enquiry/enquiryShared.js'
 import { StepBar } from '../enquiry/StepBar.jsx'
@@ -40,14 +41,6 @@ import { useFocusTrap } from '../../hooks/useFocusTrap.js'
 
 const courseImageBySlug = Object.fromEntries(
   trainingCourses.map((c) => [c.id, c.image])
-)
-
-const deliveryModesBySlug = Object.fromEntries(
-  trainingCatalog.map((c) => [c.id, c.deliveryModes ?? []])
-)
-
-const consultingModesBySlug = Object.fromEntries(
-  consultingCatalog.map((c) => [c.id, c.deliveryModes ?? []])
 )
 
 /* ─────────────── constants ─────────────── */
@@ -67,7 +60,7 @@ const CONSULTING_STEPS = [
 
 const PAYMENT_METHODS = [
   { id: 'bank',   label: 'Bank Transfer',  sub: 'CBE · Abyssinia · Dashen',   icon: Banknote,    requiresProof: true,  color: '#1a56db', badge: 'Manual'   },
-  { id: 'chapa',  label: 'Chapa',          sub: 'Cards · Telebirr · Mobile',   icon: CreditCard,  requiresProof: false, color: '#fa7304', badge: 'Instant'  },
+  { id: 'chapa',  label: 'Chapa',          sub: 'Cards · Telebirr · Mobile',   icon: CreditCard,  requiresProof: false, color: '#fa7304', badge: 'Soon', comingSoon: true },
   { id: 'mobile', label: 'Mobile Wallet',  sub: 'Telebirr · M-Pesa · Hello Cash', icon: Smartphone, requiresProof: true,  color: '#059669', badge: 'Transfer' },
 ]
 
@@ -77,6 +70,17 @@ const INITIAL_FORM = {
 }
 /* ─────────────── main drawer ─────────────── */
 export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, availableModes = null, defaultServiceId = null }) {
+  const { training: trainingCatalog, consulting: consultingCatalog } = useCatalog()
+  const { user: authUser, token, login, register, logout } = useAuth()
+  const deliveryModesBySlug = useMemo(
+    () => Object.fromEntries(trainingCatalog.map((c) => [c.id, c.deliveryModes ?? []])),
+    [trainingCatalog],
+  )
+  const consultingModesBySlug = useMemo(
+    () => Object.fromEntries(consultingCatalog.map((c) => [c.id, c.deliveryModes ?? []])),
+    [consultingCatalog],
+  )
+
   const [step, setStep] = useState(1)
   const [catalog, setCatalog] = useState([])
   const [catalogLoading, setCatalogLoading] = useState(false)
@@ -100,7 +104,6 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
   const [authForm, setAuthForm] = useState(INITIAL_AUTH_FORM)
   const [authError, setAuthError] = useState('')
   const [authLoading, setAuthLoading] = useState(false)
-  const [authUser, setAuthUser] = useState(null)
 
   const fileRef = useRef(null)
   const panelRef = useRef(null)
@@ -121,7 +124,7 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
 
   const consultingService = useMemo(
     () => consultingCatalog.find((c) => c.id === selectedConsultingId) ?? null,
-    [selectedConsultingId],
+    [selectedConsultingId, consultingCatalog],
   )
 
   // Whether the user has picked a consulting service (drives the consulting flow)
@@ -135,7 +138,7 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
     }
     if (course?.slug) return deliveryModesBySlug[course.slug] ?? []
     return availableModes ?? []
-  }, [availableModes, course, consultingService, isConsulting])
+  }, [availableModes, course, consultingService, isConsulting, consultingModesBySlug, deliveryModesBySlug])
 
   // Active steps adapt based on whether a consulting service is selected
   const activeBaseSteps = isConsulting ? CONSULTING_STEPS : TRAINING_STEPS
@@ -181,27 +184,26 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
     if (open) {
       const mode = defaultMode ?? 'classroom'
       setDeliveryMode(mode)
-      const stored = loadAuth()
-      if (stored?.user) {
-        setAuthUser(stored.user)
+      // Prefill from the unified (global) session if already signed in.
+      if (authUser) {
         setForm((f) => ({
           ...f,
-          firstName: stored.user.firstName || f.firstName,
-          lastName: stored.user.lastName || f.lastName,
-          email: stored.user.email || f.email,
+          firstName: authUser.firstName || f.firstName,
+          lastName: authUser.lastName || f.lastName,
+          email: authUser.email || f.email,
         }))
       }
       const isNeedsAuth = Boolean(availableModes) && (mode === 'elearning' || mode === 'webinar')
-      setStep(isNeedsAuth && !stored?.user ? 0 : 1)
+      setStep(isNeedsAuth && !authUser ? 0 : 1)
       return
     }
-    // close: full reset (localStorage NOT cleared)
+    // close: full reset (global session NOT cleared)
     setStep(1); setSelectedCourseId(null); setSelectedSessionId(null)
     setPaymentMethod('bank'); setForm(INITIAL_FORM); setShowModal(false)
     setReferenceCode(''); setSubmitError(''); setHoveredId(null)
     setDeliveryMode(defaultMode ?? 'classroom')
     setCatalogTab('training'); setSelectedConsultingId(null)
-    setAuthMode('login'); setAuthForm(INITIAL_AUTH_FORM); setAuthError(''); setAuthUser(null)
+    setAuthMode('login'); setAuthForm(INITIAL_AUTH_FORM); setAuthError('')
   }, [open]) // eslint-disable-line
 
   // When the selected course/service changes, keep current mode if valid; else reset
@@ -258,16 +260,15 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
     }
     setAuthLoading(true)
     try {
-      const data = authMode === 'signup'
-        ? await registerUser(authForm.firstName, authForm.lastName, authForm.email, authForm.password)
-        : await loginUser(authForm.email, authForm.password)
-      setAuthUser(data.user)
-      saveAuth(data.user, data.token)
+      // Unified auth: persists into the global session (header reflects it too).
+      const user = authMode === 'signup'
+        ? await register(authForm.firstName, authForm.lastName, authForm.email, authForm.password)
+        : await login(authForm.email, authForm.password)
       setForm((f) => ({
         ...f,
-        firstName: data.user.firstName || f.firstName,
-        lastName: data.user.lastName || f.lastName,
-        email: data.user.email || f.email,
+        firstName: user.firstName || f.firstName,
+        lastName: user.lastName || f.lastName,
+        email: user.email || f.email,
       }))
     } catch (err) {
       setAuthError(err.message || 'Authentication failed. Please try again.')
@@ -299,7 +300,7 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
         if (form.organization) body.append('organization', form.organization)
         if (form.role) body.append('roleTitle', form.role)
         if (form.note) body.append('projectDescription', form.note)
-        const data = await submitConsultingInquiry(body)
+        const data = await submitConsultingInquiry(body, token)
         setReferenceCode(data.inquiry?.referenceCode || '')
       } else {
         if (!session) return
@@ -316,7 +317,7 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
         if (form.note) body.append('note', form.note)
         if (form.txRef) body.append('txRef', form.txRef)
         if (form.screenshot) body.append('screenshot', form.screenshot)
-        const data = await submitEnrollment(body)
+        const data = await submitEnrollment(body, token)
         setReferenceCode(data.enrollment?.referenceCode || '')
       }
       setShowModal(true)
@@ -443,7 +444,7 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
                         Your account is verified. Click <strong>Continue</strong> below to proceed.
                       </p>
                     </div>
-                    <button type="button" onClick={() => { setAuthUser(null); setAuthForm(INITIAL_AUTH_FORM); clearAuth() }}
+                    <button type="button" onClick={() => { logout(); setAuthForm(INITIAL_AUTH_FORM) }}
                       className="text-[11px] font-semibold text-navy/70 hover:text-accent transition">
                       Sign in with a different account
                     </button>
@@ -496,23 +497,6 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
                         ? <><LogIn size={15} /> Sign In to Afriosh</>
                         : <><UserPlus size={15} /> Create My Account</>}
                     </button>
-
-                    <div className="flex items-center gap-3 py-1">
-                      <div className="h-px flex-1 bg-[#e4eaf5]" />
-                      <span className="text-[11px] font-bold text-navy/55">OR</span>
-                      <div className="h-px flex-1 bg-[#e4eaf5]" />
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-3">
-                      {[{ label: 'Continue with Google', logo: 'G', color: '#ea4335' }, { label: 'Continue with LinkedIn', logo: 'in', color: '#0a66c2' }].map((s) => (
-                        <button key={s.label} type="button" disabled title="Coming soon"
-                          className="flex items-center justify-center gap-2.5 rounded-xl border-2 border-[#e4eaf5] bg-white px-3 py-2.5 text-[11px] font-bold text-navy/70 disabled:cursor-not-allowed">
-                          <span className="flex size-5 items-center justify-center rounded-md text-[11px] font-black text-white" style={{ background: s.color }}>{s.logo}</span>
-                          <span className="hidden sm:inline">{s.label}</span>
-                          <span className="sm:hidden">{s.logo === 'G' ? 'Google' : 'LinkedIn'}</span>
-                        </button>
-                      ))}
-                    </div>
 
                     <p className="text-center text-[10px] text-navy/60">
                       {authMode === 'login' ? "Don't have an account? " : 'Already have an account? '}
@@ -839,26 +823,33 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
                   {PAYMENT_METHODS.map((m) => {
                     const active = paymentMethod === m.id
                     const Icon = m.icon
+                    const disabled = Boolean(m.comingSoon)
                     return (
-                      <button key={m.id} type="button" onClick={() => setPaymentMethod(m.id)}
+                      <button key={m.id} type="button" disabled={disabled}
+                        onClick={() => !disabled && setPaymentMethod(m.id)}
+                        aria-disabled={disabled}
+                        title={disabled ? 'Coming soon' : undefined}
                         className={cx('group relative overflow-hidden rounded-2xl border-2 p-4 text-left transition-all duration-250',
-                          active ? 'border-navy bg-navy shadow-[0_8px_28px_rgba(6,14,103,0.22)]' : 'border-[#e4eaf5] bg-white hover:border-navy/25 hover:shadow-md')}>
-                        {active && <div className="pointer-events-none absolute -right-6 -top-6 size-24 rounded-full opacity-20 blur-2xl" style={{ background: m.color }} />}
+                          disabled ? 'cursor-not-allowed border-[#e4eaf5] bg-[#f7f9fd] opacity-60'
+                          : active ? 'border-navy bg-navy shadow-[0_8px_28px_rgba(6,14,103,0.22)]' : 'border-[#e4eaf5] bg-white hover:border-navy/25 hover:shadow-md')}>
+                        {active && !disabled && <div className="pointer-events-none absolute -right-6 -top-6 size-24 rounded-full opacity-20 blur-2xl" style={{ background: m.color }} />}
                         <div className="relative space-y-3">
-                          <div className={cx('flex size-10 items-center justify-center rounded-xl transition-all', active ? 'bg-white/15 text-white' : 'bg-navy/7 text-navy')}>
+                          <div className={cx('flex size-10 items-center justify-center rounded-xl transition-all', active && !disabled ? 'bg-white/15 text-white' : 'bg-navy/7 text-navy')}>
                             <Icon size={18} />
                           </div>
                           <div>
                             <div className="flex items-center gap-2">
-                              <p className={cx('text-[13px] font-bold', active ? 'text-white' : 'text-navy')}>{m.label}</p>
+                              <p className={cx('text-[13px] font-bold', active && !disabled ? 'text-white' : 'text-navy')}>{m.label}</p>
                               <span className={cx('rounded-md px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide',
-                                active ? 'bg-white/18 text-white/80' : 'bg-navy/8 text-navy/50')}>{m.badge}</span>
+                                disabled ? 'bg-amber-100 text-amber-700' : active ? 'bg-white/18 text-white/80' : 'bg-navy/8 text-navy/50')}>{m.badge}</span>
                             </div>
-                            <p className={cx('mt-0.5 text-[11px]', active ? 'text-white/55' : 'text-navy/42')}>{m.sub}</p>
+                            <p className={cx('mt-0.5 text-[11px]', active && !disabled ? 'text-white/55' : 'text-navy/42')}>{m.sub}</p>
                           </div>
-                          <div className={cx('flex size-4 items-center justify-center rounded-full border-2 transition-all', active ? 'border-accent bg-accent' : 'border-[#d5dff0]')}>
-                            {active && <Check size={7} className="text-white" strokeWidth={3} />}
-                          </div>
+                          {!disabled && (
+                            <div className={cx('flex size-4 items-center justify-center rounded-full border-2 transition-all', active ? 'border-accent bg-accent' : 'border-[#d5dff0]')}>
+                              {active && <Check size={7} className="text-white" strokeWidth={3} />}
+                            </div>
+                          )}
                         </div>
                       </button>
                     )

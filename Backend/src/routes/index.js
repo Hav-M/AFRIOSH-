@@ -8,6 +8,8 @@ const contactRoutes = require('./contactRoutes');
 const consultingRoutes = require('./consultingRoutes');
 const ppeRoutes = require('./ppeRoutes');
 const fileRoutes = require('./fileRoutes');
+const catalogRoutes = require('./catalogRoutes');
+const activityRoutes = require('./activityRoutes');
 
 const router = Router();
 
@@ -19,5 +21,7 @@ router.use('/contact', contactRoutes);
 router.use('/consulting', consultingRoutes);
 router.use('/ppe', ppeRoutes);
 router.use('/files', fileRoutes);
+router.use('/catalog', catalogRoutes);
+router.use('/admin', activityRoutes);
 
 module.exports = router;

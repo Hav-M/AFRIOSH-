@@ -1,13 +1,41 @@
 const { Router } = require('express');
 
 const { register, me, login } = require('../controllers/authController');
+const {
+  updateProfile,
+  changePassword,
+  mySubmissions,
+  forgotPassword,
+  resetPassword,
+} = require('../controllers/accountController');
+const {
+  listUsers,
+  createUser,
+  updateUser,
+  adminResetPassword,
+} = require('../controllers/usersAdminController');
 const { requireAuth } = require('../middleware/authMiddleware');
+const { requireAdmin } = require('../middleware/requireAdmin');
 const { authLimiter } = require('../middleware/rateLimiters');
 
 const router = Router();
 
+// ── Public auth ──
 router.post('/register', authLimiter, register);
 router.post('/login', authLimiter, login);
+router.post('/forgot-password', authLimiter, forgotPassword);
+router.post('/reset-password', authLimiter, resetPassword);
+
+// ── Signed-in account (self-service) ──
 router.get('/me', requireAuth, me);
+router.patch('/profile', requireAuth, updateProfile);
+router.post('/change-password', requireAuth, changePassword);
+router.get('/my-submissions', requireAuth, mySubmissions);
+
+// ── Admin user management ──
+router.get('/admin/users', requireAuth, requireAdmin, listUsers);
+router.post('/admin/users', requireAuth, requireAdmin, createUser);
+router.patch('/admin/users/:id', requireAuth, requireAdmin, updateUser);
+router.post('/admin/users/:id/reset-password', requireAuth, requireAdmin, adminResetPassword);
 
 module.exports = router;
