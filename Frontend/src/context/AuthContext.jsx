@@ -1,6 +1,6 @@
 /* eslint-disable react-refresh/only-export-components -- context + useAuth hook intentionally colocated */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
-import { ApiError, loginRequest, meRequest } from '../lib/api.js'
+import { ApiError, loginRequest, registerRequest, meRequest } from '../lib/api.js'
 
 const TOKEN_KEY = 'afriosh_token'
 const USER_KEY = 'afriosh_user'
@@ -66,6 +66,15 @@ export function AuthProvider({ children }) {
     [persistSession],
   )
 
+  const register = useCallback(
+    async (firstName, lastName, email, password, rememberMe = true) => {
+      const data = await registerRequest(firstName, lastName, email, password)
+      persistSession(data.token, data.user, rememberMe)
+      return data.user
+    },
+    [persistSession],
+  )
+
   useEffect(() => {
     let cancelled = false
 
@@ -109,9 +118,11 @@ export function AuthProvider({ children }) {
       loading,
       isAuthenticated: Boolean(token && user),
       login,
+      register,
       logout,
+      setUser,
     }),
-    [user, token, loading, login, logout],
+    [user, token, loading, login, register, logout],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

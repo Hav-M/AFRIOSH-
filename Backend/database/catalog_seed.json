@@ -1,0 +1,1446 @@
+{
+  "services": [
+    {
+      "slug": "hazard",
+      "type": "training",
+      "title": "HAZARD IDENTIFICATION AND RISK MANAGEMENT",
+      "titleLines": null,
+      "imageUrl": "/hazard-identification.jpg",
+      "showHazardIcon": false,
+      "tagline": "Identify, assess and control workplace hazards before they cause harm.",
+      "duration": "3 Days",
+      "format": "Classroom · Practical",
+      "level": "All Levels",
+      "certificate": "Included",
+      "language": "English / Amharic",
+      "targetAudience": "Safety officers, supervisors, line managers, and any professional responsible for workplace safety.",
+      "deliveryModes": [
+        {
+          "mode": "classroom",
+          "label": "Classroom",
+          "duration": "3 Days",
+          "price": null,
+          "accredited": false,
+          "credits": null,
+          "unitStandardTitle": null,
+          "unitStandardId": null,
+          "saqaId": null,
+          "professionalBody": null,
+          "cpdPoints": null,
+          "nqfLevel": null,
+          "prerequisites": null,
+          "hubAvailability": null
+        },
+        {
+          "mode": "webinar",
+          "label": "Webinar",
+          "duration": "3 Days",
+          "price": null,
+          "accredited": false,
+          "credits": null,
+          "unitStandardTitle": null,
+          "unitStandardId": null,
+          "saqaId": null,
+          "professionalBody": null,
+          "cpdPoints": null,
+          "nqfLevel": null,
+          "prerequisites": null,
+          "hubAvailability": null
+        }
+      ],
+      "keyPoints": [
+        "Hazard identification techniques and workplace inspections",
+        "Risk assessment matrices and the hierarchy of controls",
+        "Compliance-ready documentation and corrective-action tracking"
+      ],
+      "overview": [
+        "This course equips participants with systematic tools to identify workplace hazards before they cause injury or illness. Delegates learn to apply internationally recognised risk assessment frameworks, develop inspection checklists, and document findings in compliance-ready reports.",
+        "Through a combination of classroom instruction and practical exercises, participants leave with the skills to champion a proactive safety culture within their organisation."
+      ],
+      "objectives": [
+        "Identify and classify physical, chemical, biological and ergonomic hazards",
+        "Apply the hierarchy of controls to eliminate or reduce risk",
+        "Conduct structured risk assessments and document findings",
+        "Lead workplace safety inspections and corrective-action follow-ups"
+      ],
+      "modules": [
+        "Introduction to Hazard Identification",
+        "Types of Workplace Hazards",
+        "Risk Assessment Methodology",
+        "Hierarchy of Controls",
+        "Incident Causation Models",
+        "Documentation and Reporting",
+        "Practical Inspection Exercise"
+      ],
+      "includes": [
+        "Training materials",
+        "Certificate of completion",
+        "Post-training resource pack"
+      ],
+      "sortOrder": 0
+    },
+    {
+      "slug": "fire-safety",
+      "type": "training",
+      "title": "FIRE SAFETY",
+      "titleLines": null,
+      "imageUrl": "/fire-safety.jpg",
+      "showHazardIcon": false,
+      "tagline": "Prevent fire incidents and respond effectively when they occur.",
+      "duration": "2 Days",
+      "format": "Classroom · Practical",
+      "level": "All Levels",
+      "certificate": "Included",
+      "language": "English / Amharic",
+      "targetAudience": "All employees, fire wardens, safety officers, and facility managers.",
+      "deliveryModes": [
+        {
+          "mode": "classroom",
+          "label": "Classroom",
+          "duration": "2 Days",
+          "price": null,
+          "accredited": false,
+          "credits": null,
+          "unitStandardTitle": null,
+          "unitStandardId": null,
+          "saqaId": null,
+          "professionalBody": null,
+          "cpdPoints": null,
+          "nqfLevel": null,
+          "prerequisites": null,
+          "hubAvailability": null
+        },
+        {
+          "mode": "webinar",
+          "label": "Webinar",
+          "duration": "2 Days",
+          "price": null,
+          "accredited": false,
+          "credits": null,
+          "unitStandardTitle": null,
+          "unitStandardId": null,
+          "saqaId": null,
+          "professionalBody": null,
+          "cpdPoints": null,
+          "nqfLevel": null,
+          "prerequisites": null,
+          "hubAvailability": null
+        }
+      ],
+      "keyPoints": [
+        "Fire chemistry, classification and spread principles",
+        "Extinguisher selection and hands-on practical usage",
+        "Designing and rehearsing emergency evacuation plans"
+      ],
+      "overview": [
+        "Fire safety is one of the most critical elements of workplace health and safety. This programme provides a thorough understanding of fire prevention, detection and suppression, ensuring organisations are prepared for fire emergencies.",
+        "Delegates receive hands-on extinguisher training and work through real-world evacuation scenarios, leaving fully equipped to reduce fire risk in their facilities."
+      ],
+      "objectives": [
+        "Explain the fire triangle and the principles of fire spread",
+        "Classify fires and select the correct suppression method",
+        "Operate portable fire extinguishers safely and effectively",
+        "Develop and communicate a site-specific fire emergency plan"
+      ],
+      "modules": [
+        "Fire Chemistry and the Fire Triangle",
+        "Fire Classifications",
+        "Detection and Alarm Systems",
+        "Suppression Equipment and Extinguisher Types",
+        "Evacuation Procedures and Assembly Points",
+        "Practical Extinguisher Training",
+        "Fire Risk Assessment Basics"
+      ],
+      "includes": [
+        "Training materials",
+        "Certificate of completion",
+        "Fire warden reference guide"
+      ],
+      "sortOrder": 1
+    },
+    {
+      "slug": "work-heights",
+      "type": "training",
+      "title": "WORK AT HEIGHTS",
+      "titleLines": null,
+      "imageUrl": "/work-at-heights.jpg",
+      "showHazardIcon": false,
+      "tagline": "Prevent falls — the leading cause of workplace fatalities globally.",
+      "duration": "2 Days",
+      "format": "Classroom · Practical",
+      "level": "Intermediate",
+      "certificate": "Included",
+      "language": "English / Amharic",
+      "targetAudience": "Construction workers, maintenance technicians, site supervisors, and safety officers.",
+      "deliveryModes": [
+        {
+          "mode": "classroom",
+          "label": "Classroom",
+          "duration": "2 Days",
+          "price": null,
+          "accredited": false,
+          "credits": null,
+          "unitStandardTitle": null,
+          "unitStandardId": null,
+          "saqaId": null,
+          "professionalBody": null,
+          "cpdPoints": null,
+          "nqfLevel": null,
+          "prerequisites": null,
+          "hubAvailability": null
+        }
+      ],
+      "keyPoints": [
+        "Legal requirements and duty-of-care for work at heights",
+        "Selection, inspection and correct fitting of fall-protection PPE",
+        "Rescue planning and emergency procedures for height incidents"
+      ],
+      "overview": [
+        "Falls from height remain the leading cause of workplace fatalities globally. This course provides a comprehensive framework for identifying and controlling height-related risks, complying with legislation, and using personal protective equipment correctly.",
+        "Participants take part in practical demonstrations with harnesses, lanyards and anchor systems, ensuring they can apply theory immediately on site."
+      ],
+      "objectives": [
+        "Identify height hazards and assess fall risks at the worksite",
+        "Select and correctly fit personal fall-arrest equipment",
+        "Inspect and maintain height-safety equipment before each use",
+        "Plan and rehearse a rescue response for a fallen person"
+      ],
+      "modules": [
+        "Legislation and Duty of Care",
+        "Height Hazard Identification",
+        "Fall Prevention vs Fall Arrest",
+        "PPE Selection and Inspection",
+        "Scaffolding and Ladder Safety",
+        "Rescue Planning and Procedures",
+        "Practical Harness Fitting Exercise"
+      ],
+      "includes": [
+        "Training materials",
+        "Certificate of completion",
+        "Equipment inspection checklist"
+      ],
+      "sortOrder": 2
+    },
+    {
+      "slug": "confined-space",
+      "type": "training",
+      "title": "CONFINED SPACE ENTRY",
+      "titleLines": null,
+      "imageUrl": "/confined-space-entry.jpg",
+      "showHazardIcon": false,
+      "tagline": "Enter and work in confined spaces with the knowledge to come back out safely.",
+      "duration": "3 Days",
+      "format": "Classroom · Practical",
+      "level": "Intermediate",
+      "certificate": "Included",
+      "language": "English / Amharic",
+      "targetAudience": "Engineers, utility workers, maintenance crews, safety officers, and confined-space supervisors.",
+      "deliveryModes": [
+        {
+          "mode": "classroom",
+          "label": "Classroom",
+          "duration": "3 Days",
+          "price": null,
+          "accredited": false,
+          "credits": null,
+          "unitStandardTitle": null,
+          "unitStandardId": null,
+          "saqaId": null,
+          "professionalBody": null,
+          "cpdPoints": null,
+          "nqfLevel": null,
+          "prerequisites": null,
+          "hubAvailability": null
+        }
+      ],
+      "keyPoints": [
+        "Identifying, classifying and permitting confined space entry",
+        "Atmospheric testing and continuous gas monitoring",
+        "Non-entry and entry rescue techniques"
+      ],
+      "overview": [
+        "Confined spaces — tanks, vessels, silos, pipelines and vaults — present unique atmospheric and entrapment hazards. This programme covers the full cycle of confined space entry, from permit-to-work systems through atmospheric testing to emergency rescue.",
+        "Delegates use real gas-detection equipment during practical sessions, building confidence and competence for one of the most hazardous activities in industry."
+      ],
+      "objectives": [
+        "Define and classify confined spaces according to regulatory standards",
+        "Apply a permit-to-work system for confined space entry",
+        "Conduct pre-entry atmospheric testing using gas detectors",
+        "Execute non-entry rescue and communicate effectively with entrants"
+      ],
+      "modules": [
+        "Confined Space Definition and Classification",
+        "Hazards: Atmospheric, Physical and Biological",
+        "Permit-to-Work Systems",
+        "Atmospheric Testing Equipment",
+        "Ventilation Strategies",
+        "Emergency Planning and Rescue Procedures",
+        "Practical Entry and Rescue Simulation"
+      ],
+      "includes": [
+        "Training materials",
+        "Certificate of completion",
+        "Permit-to-work template"
+      ],
+      "sortOrder": 3
+    },
+    {
+      "slug": "evacuation",
+      "type": "training",
+      "title": "EMERGENCY EVACUATION PROCEDURES",
+      "titleLines": null,
+      "imageUrl": "/emergency-evacuation.jpg",
+      "showHazardIcon": false,
+      "tagline": "Build and test evacuation plans that save lives when seconds count.",
+      "duration": "1 Day",
+      "format": "Classroom · Drill Exercise",
+      "level": "All Levels",
+      "certificate": "Included",
+      "language": "English / Amharic",
+      "targetAudience": "Fire wardens, HR managers, facility managers, and health and safety representatives.",
+      "deliveryModes": [
+        {
+          "mode": "classroom",
+          "label": "Classroom",
+          "duration": "1 Day",
+          "price": null,
+          "accredited": false,
+          "credits": null,
+          "unitStandardTitle": null,
+          "unitStandardId": null,
+          "saqaId": null,
+          "professionalBody": null,
+          "cpdPoints": null,
+          "nqfLevel": null,
+          "prerequisites": null,
+          "hubAvailability": null
+        },
+        {
+          "mode": "webinar",
+          "label": "Webinar",
+          "duration": "1 Day",
+          "price": null,
+          "accredited": false,
+          "credits": null,
+          "unitStandardTitle": null,
+          "unitStandardId": null,
+          "saqaId": null,
+          "professionalBody": null,
+          "cpdPoints": null,
+          "nqfLevel": null,
+          "prerequisites": null,
+          "hubAvailability": null
+        }
+      ],
+      "keyPoints": [
+        "Designing clear evacuation routes and assembly points",
+        "Roles and responsibilities of wardens and floor marshals",
+        "Planning, conducting and evaluating live evacuation drills"
+      ],
+      "overview": [
+        "A well-rehearsed evacuation plan is often the difference between a near-miss and a tragedy. This one-day course teaches participants to design, communicate and practise effective emergency evacuation procedures for any type of facility.",
+        "Delegates leave with a ready-to-implement evacuation plan template and the skills to lead live drills."
+      ],
+      "objectives": [
+        "Map evacuation routes, exits and assembly points for any facility",
+        "Define warden roles and accountability chains during emergencies",
+        "Communicate evacuation procedures to all staff levels",
+        "Plan, conduct and review the effectiveness of evacuation drills"
+      ],
+      "modules": [
+        "Emergency Preparedness Principles",
+        "Evacuation Route Planning",
+        "Assembly Point Management",
+        "Roles of Wardens and Floor Marshals",
+        "Communication During Emergencies",
+        "Drill Planning and Execution",
+        "Post-Drill Debrief and Improvement"
+      ],
+      "includes": [
+        "Training materials",
+        "Certificate of completion",
+        "Evacuation plan template"
+      ],
+      "sortOrder": 4
+    },
+    {
+      "slug": "incident",
+      "type": "training",
+      "title": "INCIDENT INVESTIGATION",
+      "titleLines": null,
+      "imageUrl": "/incident-investigation.jpg",
+      "showHazardIcon": false,
+      "tagline": "Find the real cause of incidents — and stop them from happening again.",
+      "duration": "2 Days",
+      "format": "Classroom · Case Studies",
+      "level": "Intermediate",
+      "certificate": "Included",
+      "language": "English / Amharic",
+      "targetAudience": "Safety officers, supervisors, HR managers, and team leads.",
+      "deliveryModes": [
+        {
+          "mode": "classroom",
+          "label": "Classroom",
+          "duration": "2 Days",
+          "price": null,
+          "accredited": false,
+          "credits": null,
+          "unitStandardTitle": null,
+          "unitStandardId": null,
+          "saqaId": null,
+          "professionalBody": null,
+          "cpdPoints": null,
+          "nqfLevel": null,
+          "prerequisites": null,
+          "hubAvailability": null
+        },
+        {
+          "mode": "elearning",
+          "label": "E-Learning",
+          "duration": "Self-Paced",
+          "price": null,
+          "accredited": false,
+          "credits": null,
+          "unitStandardTitle": null,
+          "unitStandardId": null,
+          "saqaId": null,
+          "professionalBody": null,
+          "cpdPoints": null,
+          "nqfLevel": null,
+          "prerequisites": null,
+          "hubAvailability": null
+        },
+        {
+          "mode": "webinar",
+          "label": "Webinar",
+          "duration": "2 Days",
+          "price": null,
+          "accredited": false,
+          "credits": null,
+          "unitStandardTitle": null,
+          "unitStandardId": null,
+          "saqaId": null,
+          "professionalBody": null,
+          "cpdPoints": null,
+          "nqfLevel": null,
+          "prerequisites": null,
+          "hubAvailability": null
+        }
+      ],
+      "keyPoints": [
+        "Immediate scene preservation and evidence collection",
+        "Root cause analysis using 5-Whys and fault tree methods",
+        "Writing investigation reports and tracking corrective actions"
+      ],
+      "overview": [
+        "Effective incident investigation uncovers systemic failures and prevents recurrence. This course moves beyond surface causes to equip participants with proven root-cause analysis tools — including Fault Tree Analysis, the 5-Whys and cause-and-effect diagrams.",
+        "Delegates work through realistic case studies and produce investigation reports to a professional standard."
+      ],
+      "objectives": [
+        "Respond to and secure an incident scene correctly",
+        "Conduct structured witness interviews without leading or blaming",
+        "Apply root-cause analysis techniques to identify systemic failures",
+        "Produce a professional investigation report with corrective-action recommendations"
+      ],
+      "modules": [
+        "Why Investigate? Purpose and Benefits",
+        "Immediate Response and Scene Management",
+        "Evidence Collection and Preservation",
+        "Witness Interview Techniques",
+        "Root Cause Analysis Methods",
+        "Report Writing Standards",
+        "Corrective Action Tracking"
+      ],
+      "includes": [
+        "Training materials",
+        "Certificate of completion",
+        "Investigation report template"
+      ],
+      "sortOrder": 5
+    },
+    {
+      "slug": "ohs-system",
+      "type": "training",
+      "title": "OH&S MANAGEMENT SYSTEM",
+      "titleLines": null,
+      "imageUrl": "/ohs-management-system.jpg",
+      "showHazardIcon": false,
+      "tagline": "Build and operate a certified occupational health and safety management system.",
+      "duration": "4 Days",
+      "format": "Classroom · Workshop",
+      "level": "Advanced",
+      "certificate": "Included",
+      "language": "English / Amharic",
+      "targetAudience": "Safety managers, quality managers, senior supervisors, and management representatives.",
+      "deliveryModes": [
+        {
+          "mode": "classroom",
+          "label": "Classroom",
+          "duration": "4 Days",
+          "price": null,
+          "accredited": false,
+          "credits": null,
+          "unitStandardTitle": null,
+          "unitStandardId": null,
+          "saqaId": null,
+          "professionalBody": null,
+          "cpdPoints": null,
+          "nqfLevel": null,
+          "prerequisites": null,
+          "hubAvailability": null
+        },
+        {
+          "mode": "elearning",
+          "label": "E-Learning",
+          "duration": "Self-Paced",
+          "price": null,
+          "accredited": false,
+          "credits": null,
+          "unitStandardTitle": null,
+          "unitStandardId": null,
+          "saqaId": null,
+          "professionalBody": null,
+          "cpdPoints": null,
+          "nqfLevel": null,
+          "prerequisites": null,
+          "hubAvailability": null
+        },
+        {
+          "mode": "webinar",
+          "label": "Webinar",
+          "duration": "4 Days",
+          "price": null,
+          "accredited": false,
+          "credits": null,
+          "unitStandardTitle": null,
+          "unitStandardId": null,
+          "saqaId": null,
+          "professionalBody": null,
+          "cpdPoints": null,
+          "nqfLevel": null,
+          "prerequisites": null,
+          "hubAvailability": null
+        }
+      ],
+      "keyPoints": [
+        "ISO 45001 framework and the plan-do-check-act cycle",
+        "Developing OHS policies, objectives and performance indicators",
+        "Internal auditing and management review processes"
+      ],
+      "overview": [
+        "ISO 45001 is the world's leading standard for occupational health and safety management systems. This intensive programme guides organisations through the complete implementation cycle — from gap analysis and policy development to internal auditing and continual improvement.",
+        "Participants leave with a deep understanding of how to integrate the OHS management system into their organisation's existing processes and culture."
+      ],
+      "objectives": [
+        "Explain the structure and requirements of ISO 45001",
+        "Conduct an organisational gap analysis against the standard",
+        "Develop an OHS policy, objectives and measurable targets",
+        "Plan and execute an internal OHS management system audit"
+      ],
+      "modules": [
+        "Introduction to ISO 45001 and OHSMS Principles",
+        "Context of the Organisation",
+        "Leadership and Worker Participation",
+        "Hazard Identification and Risk Assessment",
+        "Operational Controls and Emergency Preparedness",
+        "Performance Evaluation and Internal Audit",
+        "Management Review and Continual Improvement"
+      ],
+      "includes": [
+        "Training materials",
+        "Certificate of completion",
+        "Gap analysis template",
+        "Audit checklist"
+      ],
+      "sortOrder": 6
+    },
+    {
+      "slug": "hazop",
+      "type": "consulting",
+      "title": "HAZOP/CHAZOP",
+      "titleLines": null,
+      "imageUrl": "/hazop-chazop.jpg",
+      "showHazardIcon": false,
+      "tagline": "Structured process hazard analysis to identify design and operational risks.",
+      "duration": "Project-Based",
+      "format": "On-Site · Workshop",
+      "level": "Expert",
+      "certificate": null,
+      "language": null,
+      "targetAudience": "Process engineers, plant managers, control engineers, and HSE managers in oil & gas, chemical, and manufacturing sectors.",
+      "deliveryModes": [
+        {
+          "mode": "classroom",
+          "label": "Classroom",
+          "duration": "Project-Based",
+          "price": null,
+          "accredited": false,
+          "credits": null,
+          "unitStandardTitle": null,
+          "unitStandardId": null,
+          "saqaId": null,
+          "professionalBody": null,
+          "cpdPoints": null,
+          "nqfLevel": null,
+          "prerequisites": null,
+          "hubAvailability": null
+        }
+      ],
+      "keyPoints": [
+        "Systematic review of process and control system designs",
+        "HAZOP/CHAZOP study facilitation by certified practitioners",
+        "Risk register and prioritised safeguard recommendations"
+      ],
+      "overview": [
+        "Hazard and Operability (HAZOP) studies and their computer-system counterpart (CHAZOP) are the gold standard for identifying process safety risks before they cause incidents. Our certified facilitators lead cross-functional teams through structured, methodical reviews of process designs.",
+        "Deliverables include a comprehensive risk register, safeguard adequacy assessment and an action tracker to drive risk reduction to completion."
+      ],
+      "objectives": [
+        "Identify deviations from design intent across all process nodes",
+        "Assess consequences and existing safeguards for each deviation",
+        "Prioritise risk-reduction actions by severity and likelihood",
+        "Produce an auditable HAZOP record for regulatory compliance"
+      ],
+      "modules": [
+        "Scope Definition and Study Preparation",
+        "Node Identification and P&ID Review",
+        "Guided Word Application",
+        "Consequence and Safeguard Assessment",
+        "Risk Ranking and Action Assignment",
+        "HAZOP Report and Register Delivery"
+      ],
+      "includes": [
+        "HAZOP study report",
+        "Risk register",
+        "Action tracker",
+        "Facilitator sign-off"
+      ],
+      "sortOrder": 0
+    },
+    {
+      "slug": "health-safety",
+      "type": "consulting",
+      "title": "HEALTH AND SAFETY MANAGEMENT",
+      "titleLines": [
+        "HEALTH AND SAFETY",
+        "MANAGEMENT"
+      ],
+      "imageUrl": "/health-and-safety.jpg",
+      "showHazardIcon": true,
+      "tagline": "End-to-end health and safety management for compliant, safe organisations.",
+      "duration": "Ongoing / Project",
+      "format": "On-Site · Remote",
+      "level": "All Sectors",
+      "certificate": null,
+      "language": null,
+      "targetAudience": "CEOs, COOs, HR directors, and safety managers across construction, manufacturing, healthcare, and services.",
+      "deliveryModes": [
+        {
+          "mode": "classroom",
+          "label": "Classroom",
+          "duration": "Ongoing / Project",
+          "price": null,
+          "accredited": false,
+          "credits": null,
+          "unitStandardTitle": null,
+          "unitStandardId": null,
+          "saqaId": null,
+          "professionalBody": null,
+          "cpdPoints": null,
+          "nqfLevel": null,
+          "prerequisites": null,
+          "hubAvailability": null
+        },
+        {
+          "mode": "webinar",
+          "label": "Webinar",
+          "duration": "Ongoing / Remote",
+          "price": null,
+          "accredited": false,
+          "credits": null,
+          "unitStandardTitle": null,
+          "unitStandardId": null,
+          "saqaId": null,
+          "professionalBody": null,
+          "cpdPoints": null,
+          "nqfLevel": null,
+          "prerequisites": null,
+          "hubAvailability": null
+        }
+      ],
+      "keyPoints": [
+        "Legal compliance gap analysis and structured action planning",
+        "OHS policies, procedures and safe work method statements",
+        "Safety KPIs, performance monitoring and management reporting"
+      ],
+      "overview": [
+        "Our Health and Safety Management consulting service provides organisations with the expert capacity they need to achieve and sustain regulatory compliance and world-class safety performance. We work as an embedded partner — reviewing existing systems, closing gaps and building durable internal capability.",
+        "From policy development and risk register management to routine inspections and board-level reporting, our consultants give leadership teams confidence that safety is properly managed."
+      ],
+      "objectives": [
+        "Conduct an independent legal compliance audit against national regulations",
+        "Develop or update OHS policies and safety management procedures",
+        "Establish safety KPIs and a monthly performance dashboard",
+        "Build internal capacity through coaching of the in-house safety team"
+      ],
+      "modules": [
+        "Legal Compliance Audit",
+        "OHS Policy and Procedure Development",
+        "Risk Register Creation and Maintenance",
+        "Safety Inspection Programme",
+        "Incident Management and Reporting",
+        "Performance Monitoring and KPIs",
+        "Management Review Facilitation"
+      ],
+      "includes": [
+        "Compliance audit report",
+        "Policy and procedure documentation",
+        "Monthly safety reports"
+      ],
+      "sortOrder": 1
+    },
+    {
+      "slug": "fire-risk",
+      "type": "consulting",
+      "title": "FIRE RISK MANAGEMENT",
+      "titleLines": null,
+      "imageUrl": "/fire-risk-management.jpg",
+      "showHazardIcon": false,
+      "tagline": "Assess, manage and reduce fire risk to protect your people and assets.",
+      "duration": "Project-Based",
+      "format": "On-Site",
+      "level": "All Sectors",
+      "certificate": null,
+      "language": null,
+      "targetAudience": "Facility managers, building owners, safety officers, and insurance teams in any sector.",
+      "deliveryModes": [
+        {
+          "mode": "classroom",
+          "label": "Classroom",
+          "duration": "Project-Based",
+          "price": null,
+          "accredited": false,
+          "credits": null,
+          "unitStandardTitle": null,
+          "unitStandardId": null,
+          "saqaId": null,
+          "professionalBody": null,
+          "cpdPoints": null,
+          "nqfLevel": null,
+          "prerequisites": null,
+          "hubAvailability": null
+        }
+      ],
+      "keyPoints": [
+        "Thorough fire risk assessment of premises and operations",
+        "Emergency plan development aligned with fire-safety regulations",
+        "System design recommendations: detection, suppression and evacuation"
+      ],
+      "overview": [
+        "A rigorous fire risk assessment is the cornerstone of any fire safety strategy. Our consultants inspect your premises, review operational activities and test existing controls to produce a detailed fire risk profile and a prioritised improvement plan.",
+        "We work with organisations across all sectors to design and implement fire management systems that meet regulatory requirements and genuinely protect people and property."
+      ],
+      "objectives": [
+        "Identify all ignition sources, fuel types and oxygen pathways in the facility",
+        "Assess the adequacy of existing detection, suppression and warning systems",
+        "Develop a site-specific fire emergency response plan",
+        "Recommend structural, procedural and equipment improvements"
+      ],
+      "modules": [
+        "Premises Survey and Hazard Mapping",
+        "Fire Risk Assessment (FRA)",
+        "Review of Existing Systems and Controls",
+        "Emergency Response Plan Development",
+        "Evacuation Route Optimisation",
+        "Remediation Recommendations",
+        "Compliance Reporting"
+      ],
+      "includes": [
+        "Fire risk assessment report",
+        "Emergency response plan",
+        "Remediation schedule"
+      ],
+      "sortOrder": 2
+    },
+    {
+      "slug": "fire-equipment",
+      "type": "consulting",
+      "title": "FIRE EQUIPMENT INSPECTION AND MAINTENANCE",
+      "titleLines": [
+        "FIRE EQUIPMENT INSPECTION",
+        "AND MAINTENANCE"
+      ],
+      "imageUrl": "/fire-equipment-inspection.jpg",
+      "showHazardIcon": false,
+      "tagline": "Keep your fire safety equipment inspection-ready and regulation-compliant.",
+      "duration": "Scheduled / Annual",
+      "format": "On-Site",
+      "level": "All Sectors",
+      "certificate": null,
+      "language": null,
+      "targetAudience": "Facility managers, building owners, safety managers, and compliance teams.",
+      "deliveryModes": [
+        {
+          "mode": "classroom",
+          "label": "Classroom",
+          "duration": "Scheduled / Annual",
+          "price": null,
+          "accredited": false,
+          "credits": null,
+          "unitStandardTitle": null,
+          "unitStandardId": null,
+          "saqaId": null,
+          "professionalBody": null,
+          "cpdPoints": null,
+          "nqfLevel": null,
+          "prerequisites": null,
+          "hubAvailability": null
+        }
+      ],
+      "keyPoints": [
+        "Full inventory, tagging and condition assessment of all fire equipment",
+        "Scheduled inspection, testing and servicing to regulatory standards",
+        "Inspection certificates and compliance documentation"
+      ],
+      "overview": [
+        "Fire extinguishers, suppression systems, hose reels, fire doors and alarm panels all require systematic inspection and maintenance to remain reliable in an emergency. Our technicians conduct thorough assessments, perform necessary servicing and provide compliance documentation.",
+        "We offer one-time inspections and ongoing maintenance contracts tailored to the size and risk profile of your facility."
+      ],
+      "objectives": [
+        "Inventory and assess the condition of all fire safety equipment on site",
+        "Test, service or replace equipment in line with manufacturer and regulatory standards",
+        "Produce compliant inspection records and certificates of conformance",
+        "Advise on equipment upgrades, replacements and optimal positioning"
+      ],
+      "modules": [
+        "Equipment Inventory and Asset Tagging",
+        "Portable Extinguisher Inspection and Service",
+        "Fixed Suppression System Testing",
+        "Fire Alarm and Detection Panel Testing",
+        "Hose Reel and Hydrant Assessment",
+        "Fire Door and Passive Protection Review",
+        "Documentation and Compliance Certification"
+      ],
+      "includes": [
+        "Inspection certificate",
+        "Equipment condition report",
+        "Maintenance schedule"
+      ],
+      "sortOrder": 3
+    }
+  ],
+  "ppe": [
+    {
+      "slug": "ppe-h01",
+      "category": "head",
+      "name": "Industrial Safety Helmet",
+      "subtitle": "Class E Electrical Protection",
+      "standard": "EN 397 / ANSI Z89.1",
+      "description": "High-density polyethylene hard hat with six-point suspension, rated for electrical hazards up to 20,000 V.",
+      "imageUrl": "https://images.unsplash.com/photo-1567954970774-58d6aa6c50dc?w=600&q=80",
+      "specs": [
+        {
+          "label": "Shell Material",
+          "value": "HDPE"
+        },
+        {
+          "label": "Suspension",
+          "value": "6-point ratchet"
+        },
+        {
+          "label": "Voltage Rating",
+          "value": "Class E — 20 kV"
+        },
+        {
+          "label": "Colors",
+          "value": "6 options"
+        },
+        {
+          "label": "Weight",
+          "value": "340 g"
+        }
+      ],
+      "featured": true,
+      "inStock": true,
+      "sortOrder": 0
+    },
+    {
+      "slug": "ppe-h02",
+      "category": "head",
+      "name": "Vented Safety Helmet",
+      "subtitle": "Ventilated Comfort Design",
+      "standard": "EN 397",
+      "description": "Lightweight vented helmet with integrated ventilation channels for hot work environments.",
+      "imageUrl": "https://images.unsplash.com/photo-1768158988512-ad31657fe5b8?w=600&q=80",
+      "specs": [
+        {
+          "label": "Shell Material",
+          "value": "ABS Plastic"
+        },
+        {
+          "label": "Suspension",
+          "value": "4-point webbing"
+        },
+        {
+          "label": "Ventilation",
+          "value": "Yes — 6 slots"
+        },
+        {
+          "label": "Colors",
+          "value": "4 options"
+        },
+        {
+          "label": "Weight",
+          "value": "295 g"
+        }
+      ],
+      "featured": false,
+      "inStock": true,
+      "sortOrder": 1
+    },
+    {
+      "slug": "ppe-h03",
+      "category": "head",
+      "name": "Mining Helmet",
+      "subtitle": "Lamp Bracket & Chin Strap",
+      "standard": "EN 397 / EN 14052",
+      "description": "Heavy-duty mining helmet with integrated lamp bracket, chin strap, and impact-resistant shell.",
+      "imageUrl": "/mining.jpg",
+      "specs": [
+        {
+          "label": "Shell Material",
+          "value": "Polycarbonate"
+        },
+        {
+          "label": "Lamp Bracket",
+          "value": "Included"
+        },
+        {
+          "label": "Chin Strap",
+          "value": "4-point"
+        },
+        {
+          "label": "Colors",
+          "value": "Yellow / White"
+        },
+        {
+          "label": "Weight",
+          "value": "410 g"
+        }
+      ],
+      "featured": false,
+      "inStock": true,
+      "sortOrder": 2
+    },
+    {
+      "slug": "ppe-e01",
+      "category": "eye",
+      "name": "Anti-Scratch Safety Glasses",
+      "subtitle": "Clear UV Lens",
+      "standard": "EN 166 / ANSI Z87.1",
+      "description": "Wrap-around safety glasses with anti-scratch, anti-UV coating. Fits over prescription glasses.",
+      "imageUrl": "https://images.unsplash.com/photo-1593854519602-687eae339d57?w=600&q=80",
+      "specs": [
+        {
+          "label": "Lens Material",
+          "value": "Polycarbonate"
+        },
+        {
+          "label": "Coating",
+          "value": "Anti-scratch, UV400"
+        },
+        {
+          "label": "Frame",
+          "value": "Nylon — flexible"
+        },
+        {
+          "label": "OTG Fit",
+          "value": "Yes"
+        }
+      ],
+      "featured": true,
+      "inStock": true,
+      "sortOrder": 3
+    },
+    {
+      "slug": "ppe-e02",
+      "category": "eye",
+      "name": "Chemical Splash Goggles",
+      "subtitle": "Anti-Fog Indirect Ventilation",
+      "standard": "EN 166",
+      "description": "Sealed goggles with indirect ventilation and anti-fog coating for chemical and liquid splash protection.",
+      "imageUrl": "https://images.unsplash.com/photo-1608304780097-0ae1c6f484ad?w=600&q=80",
+      "specs": [
+        {
+          "label": "Lens Material",
+          "value": "Polycarbonate"
+        },
+        {
+          "label": "Coating",
+          "value": "Anti-fog, anti-scratch"
+        },
+        {
+          "label": "Ventilation",
+          "value": "Indirect"
+        },
+        {
+          "label": "Seal",
+          "value": "Soft PVC frame"
+        }
+      ],
+      "featured": false,
+      "inStock": true,
+      "sortOrder": 4
+    },
+    {
+      "slug": "ppe-e03",
+      "category": "eye",
+      "name": "Full-Face Shield",
+      "subtitle": "Polycarbonate Visor 200mm",
+      "standard": "EN 166 / EN 170",
+      "description": "Full-face protection visor for grinding, cutting, and chemical splash. Adjustable ratchet headband.",
+      "imageUrl": "/face.jpg",
+      "specs": [
+        {
+          "label": "Visor Material",
+          "value": "Polycarbonate 2mm"
+        },
+        {
+          "label": "Visor Height",
+          "value": "200 mm"
+        },
+        {
+          "label": "Headband",
+          "value": "Ratchet adjust"
+        },
+        {
+          "label": "Compatibility",
+          "value": "Use with safety helmet"
+        }
+      ],
+      "featured": false,
+      "inStock": true,
+      "sortOrder": 5
+    },
+    {
+      "slug": "ppe-hr01",
+      "category": "hearing",
+      "name": "Foam Earplugs",
+      "subtitle": "Disposable — SNR 35 dB",
+      "standard": "EN 352-2",
+      "description": "Soft slow-recovery PU foam earplugs providing 35 dB noise reduction. Corded pairs available.",
+      "imageUrl": "https://images.unsplash.com/photo-1633346703386-bf6f1e59ec6f?w=600&q=80",
+      "specs": [
+        {
+          "label": "SNR",
+          "value": "35 dB"
+        },
+        {
+          "label": "Material",
+          "value": "PU Foam"
+        },
+        {
+          "label": "Type",
+          "value": "Disposable"
+        },
+        {
+          "label": "Packaging",
+          "value": "200 pairs / box"
+        }
+      ],
+      "featured": false,
+      "inStock": true,
+      "sortOrder": 6
+    },
+    {
+      "slug": "ppe-hr02",
+      "category": "hearing",
+      "name": "Over-Ear Earmuffs",
+      "subtitle": "SNR 28 dB — Foldable",
+      "standard": "EN 352-1",
+      "description": "Foldable over-ear earmuffs with cushioned seals and adjustable stainless-steel headband.",
+      "imageUrl": "/ear.jpg",
+      "specs": [
+        {
+          "label": "SNR",
+          "value": "28 dB"
+        },
+        {
+          "label": "Cup",
+          "value": "ABS + foam cushion"
+        },
+        {
+          "label": "Headband",
+          "value": "Stainless steel"
+        },
+        {
+          "label": "Foldable",
+          "value": "Yes"
+        }
+      ],
+      "featured": false,
+      "inStock": true,
+      "sortOrder": 7
+    },
+    {
+      "slug": "ppe-r01",
+      "category": "respiratory",
+      "name": "FFP2 Dust Mask",
+      "subtitle": "Disposable — 94% Filtration",
+      "standard": "EN 149 / NIOSH N95",
+      "description": "Foldable flat-fold FFP2 dust mask with adjustable nose clip and 94% particulate filtration.",
+      "imageUrl": "https://images.unsplash.com/photo-1586975949231-9374052a0d63?w=600&q=80",
+      "specs": [
+        {
+          "label": "Class",
+          "value": "FFP2 / N95"
+        },
+        {
+          "label": "Filtration",
+          "value": "≥ 94%"
+        },
+        {
+          "label": "Exhalation",
+          "value": "Valve option"
+        },
+        {
+          "label": "Packaging",
+          "value": "20 masks / box"
+        }
+      ],
+      "featured": true,
+      "inStock": true,
+      "sortOrder": 8
+    },
+    {
+      "slug": "ppe-r02",
+      "category": "respiratory",
+      "name": "Half-Face Respirator",
+      "subtitle": "Reusable — Dual Cartridge",
+      "standard": "EN 140",
+      "description": "Reusable silicone half-face respirator accepting dual P3/A1B1 cartridge combination filters.",
+      "imageUrl": "https://images.unsplash.com/photo-1645947124804-4824d2621a17?w=600&q=80",
+      "specs": [
+        {
+          "label": "Material",
+          "value": "Silicone facepiece"
+        },
+        {
+          "label": "Cartridge",
+          "value": "P3 / A1B1 combo"
+        },
+        {
+          "label": "Sizes",
+          "value": "S / M / L"
+        },
+        {
+          "label": "Seal",
+          "value": "Double-flange"
+        }
+      ],
+      "featured": false,
+      "inStock": true,
+      "sortOrder": 9
+    },
+    {
+      "slug": "ppe-r03",
+      "category": "respiratory",
+      "name": "Full-Face Gas Mask",
+      "subtitle": "CBRN-Ready — Panoramic Visor",
+      "standard": "EN 136",
+      "description": "Full-face panoramic gas mask with wide-vision visor, CBRN-ready filter port, and drinking system.",
+      "imageUrl": "https://images.unsplash.com/photo-1603894963988-9eb3a4577080?w=600&q=80",
+      "specs": [
+        {
+          "label": "Visor",
+          "value": "Panoramic PC"
+        },
+        {
+          "label": "Filter",
+          "value": "CBRN/ABEK P3"
+        },
+        {
+          "label": "Seal",
+          "value": "Silicone inner mask"
+        },
+        {
+          "label": "Sizes",
+          "value": "One size adjustable"
+        }
+      ],
+      "featured": false,
+      "inStock": false,
+      "sortOrder": 10
+    },
+    {
+      "slug": "ppe-ha01",
+      "category": "hand",
+      "name": "Cut-Resistant Gloves",
+      "subtitle": "Level F — HPPE Shell",
+      "standard": "EN 388",
+      "description": "HPPE knit shell with nitrile foam coating for cut level F protection and excellent grip.",
+      "imageUrl": "https://images.unsplash.com/photo-1646898644803-42f361bc95e2?w=600&q=80",
+      "specs": [
+        {
+          "label": "Cut Level",
+          "value": "Level F"
+        },
+        {
+          "label": "Shell",
+          "value": "HPPE knit"
+        },
+        {
+          "label": "Coating",
+          "value": "Nitrile foam"
+        },
+        {
+          "label": "Sizes",
+          "value": "7 to 11"
+        }
+      ],
+      "featured": true,
+      "inStock": true,
+      "sortOrder": 11
+    },
+    {
+      "slug": "ppe-ha02",
+      "category": "hand",
+      "name": "Chemical-Resistant Gloves",
+      "subtitle": "Nitrile — 0.4mm Wall",
+      "standard": "EN 374",
+      "description": "Unsupported nitrile gloves providing broad-spectrum chemical resistance with textured grip.",
+      "imageUrl": "/chem.jpg",
+      "specs": [
+        {
+          "label": "Material",
+          "value": "Nitrile 0.4 mm"
+        },
+        {
+          "label": "Length",
+          "value": "33 cm"
+        },
+        {
+          "label": "Grip",
+          "value": "Textured palm"
+        },
+        {
+          "label": "Sizes",
+          "value": "7 to 10"
+        }
+      ],
+      "featured": false,
+      "inStock": true,
+      "sortOrder": 12
+    },
+    {
+      "slug": "ppe-ha03",
+      "category": "hand",
+      "name": "Heat-Resistant Gloves",
+      "subtitle": "Contact Heat 250°C — Level 3",
+      "standard": "EN 407",
+      "description": "Leather palm gloves with aramid fibre lining providing contact heat protection up to 250°C.",
+      "imageUrl": "/heat.jpg",
+      "specs": [
+        {
+          "label": "Contact Heat",
+          "value": "250°C — Level 3"
+        },
+        {
+          "label": "Palm",
+          "value": "Split leather"
+        },
+        {
+          "label": "Lining",
+          "value": "Aramid fibre"
+        },
+        {
+          "label": "Sizes",
+          "value": "8 to 11"
+        }
+      ],
+      "featured": false,
+      "inStock": true,
+      "sortOrder": 13
+    },
+    {
+      "slug": "ppe-f01",
+      "category": "foot",
+      "name": "S3 Steel-Toe Safety Boot",
+      "subtitle": "200J Toecap — Midsole Plate",
+      "standard": "EN ISO 20345 S3",
+      "description": "Lace-up full-grain leather safety boot with steel toecap, anti-penetration midsole, and SRC slip resistance.",
+      "imageUrl": "https://images.unsplash.com/photo-1613325267798-05214c4d65f1?w=600&q=80",
+      "specs": [
+        {
+          "label": "Toecap",
+          "value": "Steel 200 J"
+        },
+        {
+          "label": "Midsole",
+          "value": "Anti-penetration"
+        },
+        {
+          "label": "Sole",
+          "value": "PU/rubber SRC"
+        },
+        {
+          "label": "Upper",
+          "value": "Full-grain leather"
+        }
+      ],
+      "featured": true,
+      "inStock": true,
+      "sortOrder": 14
+    },
+    {
+      "slug": "ppe-f02",
+      "category": "foot",
+      "name": "Chemical-Resistant PVC Boot",
+      "subtitle": "Full-Length — Acid & Alkali",
+      "standard": "EN ISO 20345 / EN 13832",
+      "description": "Full-length PVC knee boot with steel toecap for chemical splash, acid, and alkali environments.",
+      "imageUrl": "https://images.unsplash.com/photo-1489031394173-5112ea733006?w=600&q=80",
+      "specs": [
+        {
+          "label": "Material",
+          "value": "PVC — full length"
+        },
+        {
+          "label": "Toecap",
+          "value": "Steel 200 J"
+        },
+        {
+          "label": "Resistance",
+          "value": "Acid, alkali, oil"
+        },
+        {
+          "label": "Height",
+          "value": "38 cm shaft"
+        }
+      ],
+      "featured": false,
+      "inStock": true,
+      "sortOrder": 15
+    },
+    {
+      "slug": "ppe-b01",
+      "category": "body",
+      "name": "Class 2 Hi-Vis Vest",
+      "subtitle": "360° Retroreflective Tape",
+      "standard": "EN ISO 20471 Class 2",
+      "description": "Mesh hi-visibility vest with 50mm retroreflective strips offering 360° visibility in low light.",
+      "imageUrl": "/vest.jpg",
+      "specs": [
+        {
+          "label": "Class",
+          "value": "Class 2"
+        },
+        {
+          "label": "Material",
+          "value": "Polyester mesh"
+        },
+        {
+          "label": "Tape",
+          "value": "50 mm retroreflective"
+        },
+        {
+          "label": "Sizes",
+          "value": "S – 4XL"
+        }
+      ],
+      "featured": false,
+      "inStock": true,
+      "sortOrder": 16
+    },
+    {
+      "slug": "ppe-b02",
+      "category": "body",
+      "name": "FR Coverall",
+      "subtitle": "Flame Retardant — Cal 8 Arc Rating",
+      "standard": "EN ISO 11612 / EN 1149",
+      "description": "Single-use flame-retardant coverall with anti-static properties, elasticated wrists and ankles.",
+      "imageUrl": "/all.jpg",
+      "specs": [
+        {
+          "label": "Arc Rating",
+          "value": "Cal 8 (CAT 1)"
+        },
+        {
+          "label": "Standard",
+          "value": "EN ISO 11612 A1B1"
+        },
+        {
+          "label": "Anti-Static",
+          "value": "EN 1149-5"
+        },
+        {
+          "label": "Sizes",
+          "value": "S – 3XL"
+        }
+      ],
+      "featured": true,
+      "inStock": true,
+      "sortOrder": 17
+    },
+    {
+      "slug": "ppe-fp01",
+      "category": "fall",
+      "name": "Full-Body Safety Harness",
+      "subtitle": "Class A — Front & Rear D-Rings",
+      "standard": "EN 361",
+      "description": "Full-body harness with front and dorsal D-rings, padded waist belt, and quick-connect buckles.",
+      "imageUrl": "https://images.unsplash.com/photo-1630432328419-bee5f50d6390?w=600&q=80",
+      "specs": [
+        {
+          "label": "D-Rings",
+          "value": "Front + dorsal"
+        },
+        {
+          "label": "Buckles",
+          "value": "Quick-connect"
+        },
+        {
+          "label": "Padding",
+          "value": "Shoulder + waist"
+        },
+        {
+          "label": "Sizes",
+          "value": "S/M and L/XL"
+        }
+      ],
+      "featured": true,
+      "inStock": true,
+      "sortOrder": 18
+    },
+    {
+      "slug": "ppe-fp02",
+      "category": "fall",
+      "name": "Self-Retracting Lifeline",
+      "subtitle": "6 m Stainless Cable — Auto-Lock",
+      "standard": "EN 360",
+      "description": "Compact SRL with stainless steel cable, swivel snap hook, auto-locking on fall detection.",
+      "imageUrl": "https://images.unsplash.com/photo-1674558346850-7cbd4025ecff?w=600&q=80",
+      "specs": [
+        {
+          "label": "Cable Length",
+          "value": "6 m"
+        },
+        {
+          "label": "Cable",
+          "value": "Stainless steel 3mm"
+        },
+        {
+          "label": "Hook",
+          "value": "Swivel snap — 22 kN"
+        },
+        {
+          "label": "Housing",
+          "value": "ABS — IP65"
+        }
+      ],
+      "featured": false,
+      "inStock": true,
+      "sortOrder": 19
+    }
+  ]
+}

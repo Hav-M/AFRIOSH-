@@ -16,9 +16,15 @@ CREATE TABLE IF NOT EXISTS networking_job_seekers (
   feedback_country VARCHAR(10) NULL,
   feedback_email VARCHAR(255) NULL,
   feedback_phone VARCHAR(40) NULL,
+  status ENUM('new', 'reviewed', 'contacted', 'archived') NOT NULL DEFAULT 'new',
+  admin_notes TEXT NULL,
+  reviewed_by INT UNSIGNED NULL,
+  reviewed_at TIMESTAMP NULL DEFAULT NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   KEY idx_networking_job_seekers_email (email),
+  KEY idx_networking_job_seekers_status (status),
   KEY idx_networking_job_seekers_created (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -34,8 +40,14 @@ CREATE TABLE IF NOT EXISTS networking_recruiters (
   requirement TEXT NOT NULL,
   province_city VARCHAR(150) NOT NULL,
   telephone VARCHAR(40) NOT NULL,
+  status ENUM('new', 'reviewed', 'contacted', 'archived') NOT NULL DEFAULT 'new',
+  admin_notes TEXT NULL,
+  reviewed_by INT UNSIGNED NULL,
+  reviewed_at TIMESTAMP NULL DEFAULT NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   KEY idx_networking_recruiters_email (email),
+  KEY idx_networking_recruiters_status (status),
   KEY idx_networking_recruiters_created (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

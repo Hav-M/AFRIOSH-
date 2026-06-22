@@ -3,18 +3,10 @@ import { GraduationCap, Monitor, Video } from 'lucide-react'
 // Shared constants/helpers for the multi-step enquiry/enrollment drawers
 // (TrainingEnrollmentDrawer + ConsultingEnquiryDrawer), which previously
 // duplicated all of this verbatim. (StepBar lives in StepBar.jsx.)
-
-/* ─── localStorage auth helpers (shared key across both drawers) ─── */
-export const AUTH_STORAGE_KEY = 'afriosh_auth'
-export function saveAuth(user, token) {
-  try { localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ user, token })) } catch { /* ignore */ }
-}
-export function loadAuth() {
-  try { return JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY) ?? 'null') } catch { return null }
-}
-export function clearAuth() {
-  try { localStorage.removeItem(AUTH_STORAGE_KEY) } catch { /* ignore */ }
-}
+//
+// Auth/session is no longer handled here — both drawers use the global
+// AuthContext (single storage namespace) so a drawer sign-in is the same
+// session as the rest of the site.
 
 /* ─── constants ─── */
 export const AUTH_STEP = { id: 0, label: 'Account' }
