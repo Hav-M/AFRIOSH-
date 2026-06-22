@@ -40,11 +40,11 @@ const bottomLinks = [
 // ── Sub-components ─────────────────────────────────────────────────────────────
 
 function NavLink({ to, href, label }) {
-  const cls = 'group inline-flex items-center gap-2 text-[15px] font-medium text-[#060e67]/75 transition hover:text-[#fa7304]'
+  const cls = 'group inline-flex items-center gap-2 text-[15px] font-medium text-navy/75 transition hover:text-accent'
   const chevron = (
     <ChevronRight
       size={14}
-      className="shrink-0 text-[#fa7304]/50 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-[#fa7304]"
+      className="shrink-0 text-accent/50 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-accent"
       aria-hidden
     />
   )
@@ -57,7 +57,7 @@ function SocialIcon({ href, label, children }) {
     <a
       href={href}
       aria-label={label}
-      className="grid size-9 place-items-center rounded-lg bg-[#060e67] text-white transition hover:bg-[#fa7304]"
+      className="grid size-9 place-items-center rounded-lg bg-navy text-white transition hover:bg-accent"
     >
       {children}
     </a>
@@ -85,14 +85,14 @@ export function Footer() {
           }}
         />
         {/* Orange glow */}
-        <div className="pointer-events-none absolute right-0 top-1/2 h-40 w-72 -translate-y-1/2 rounded-full bg-[#fa7304]/10 blur-3xl" aria-hidden />
+        <div className="pointer-events-none absolute right-0 top-1/2 h-40 w-72 -translate-y-1/2 rounded-full bg-accent/10 blur-3xl" aria-hidden />
 
         <div className="relative mx-auto flex max-w-[1420px] flex-col items-start justify-between gap-6 px-6 py-10 sm:flex-row sm:items-center sm:px-10">
           <div>
-            <p className="text-[10px] font-black uppercase tracking-[0.28em] text-[#fa7304]/70">
+            <p className="text-[10px] font-black uppercase tracking-[0.28em] text-accent/70">
               Ready to get started?
             </p>
-            <h2 className="mt-2 font-['Unbounded'] text-[20px] font-bold text-white sm:text-[24px]">
+            <h2 className="mt-2 font-display text-[20px] font-bold text-white sm:text-[24px]">
               Elevate Safety at Your Organisation
             </h2>
             <p className="mt-2 max-w-[480px] text-[13px] leading-relaxed text-white/45">
@@ -119,7 +119,7 @@ export function Footer() {
       </div>
 
       {/* ── Main section ── */}
-      <div className="bg-[#e8f2ff]">
+      <div className="bg-mist">
         <div className="mx-auto max-w-[1420px] px-6 py-14 sm:px-10 lg:py-16">
           <div className="grid gap-12 lg:grid-cols-[minmax(0,1.8fr)_repeat(3,minmax(0,1fr))] lg:gap-10 xl:gap-14">
 
@@ -132,11 +132,11 @@ export function Footer() {
                   className="h-[64px] w-auto max-w-[220px] object-contain object-left"
                 />
               </a>
-              <p className="mt-3 font-['Unbounded'] text-[13px] font-bold text-[#060e67]">
+              <p className="mt-3 font-display text-[13px] font-bold text-navy">
                 Your Safety Partner
               </p>
-              <div className="my-5 h-px w-full max-w-[280px] bg-[#060e67]/12" />
-              <p className="max-w-[290px] text-[14px] leading-relaxed text-[#060e67]/65">
+              <div className="my-5 h-px w-full max-w-[280px] bg-navy/12" />
+              <p className="max-w-[290px] text-[14px] leading-relaxed text-navy/65">
                 Partner with experienced OHS professionals dedicated to protecting your workforce and elevating your safety standards across Africa and beyond.
               </p>
 
@@ -162,8 +162,8 @@ export function Footer() {
 
             {/* Company column */}
             <div>
-              <h3 className="font-['Unbounded'] text-[13px] font-bold text-[#060e67]">Company</h3>
-              <div className="mt-3 h-[2px] w-8 rounded-full bg-[#fa7304]" />
+              <h3 className="font-display text-[13px] font-bold text-navy">Company</h3>
+              <div className="mt-3 h-[2px] w-8 rounded-full bg-accent" />
               <ul className="mt-5 space-y-3">
                 {companyLinks.map((link) => (
                   <li key={link.label}>
@@ -175,8 +175,8 @@ export function Footer() {
 
             {/* Services column */}
             <div>
-              <h3 className="font-['Unbounded'] text-[13px] font-bold text-[#060e67]">Services</h3>
-              <div className="mt-3 h-[2px] w-8 rounded-full bg-[#fa7304]" />
+              <h3 className="font-display text-[13px] font-bold text-navy">Services</h3>
+              <div className="mt-3 h-[2px] w-8 rounded-full bg-accent" />
               <ul className="mt-5 space-y-3">
                 {serviceLinks.map((link) => (
                   <li key={link.label}>
@@ -188,23 +188,23 @@ export function Footer() {
 
             {/* Contact column */}
             <div>
-              <h3 className="font-['Unbounded'] text-[13px] font-bold text-[#060e67]">Contact</h3>
-              <div className="mt-3 h-[2px] w-8 rounded-full bg-[#fa7304]" />
+              <h3 className="font-display text-[13px] font-bold text-navy">Contact</h3>
+              <div className="mt-3 h-[2px] w-8 rounded-full bg-accent" />
               <ul className="mt-5 space-y-4">
                 {contactItems.map(({ icon: Icon, label, lines, href }) => (
                   <li key={label} className="flex items-start gap-3">
-                    <div className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg bg-[#060e67]/8">
-                      <Icon size={13} className="text-[#fa7304]" />
+                    <div className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg bg-navy/8">
+                      <Icon size={13} className="text-accent" />
                     </div>
                     <div>
-                      <p className="text-[10px] font-black uppercase tracking-wider text-[#060e67]/40">{label}</p>
+                      <p className="text-[10px] font-black uppercase tracking-wider text-navy/70">{label}</p>
                       {lines.map((line) =>
                         href ? (
-                          <a key={line} href={href} className="mt-0.5 block text-[13px] font-medium text-[#060e67]/75 transition hover:text-[#fa7304]">
+                          <a key={line} href={href} className="mt-0.5 block text-[13px] font-medium text-navy/75 transition hover:text-accent">
                             {line}
                           </a>
                         ) : (
-                          <p key={line} className="mt-0.5 text-[13px] font-medium text-[#060e67]/75">{line}</p>
+                          <p key={line} className="mt-0.5 text-[13px] font-medium text-navy/75">{line}</p>
                         )
                       )}
                     </div>
@@ -216,19 +216,19 @@ export function Footer() {
           </div>
 
           {/* ── Trust badges row ── */}
-          <div className="mt-14 border-t border-[#060e67]/10 pt-10">
+          <div className="mt-14 border-t border-navy/10 pt-10">
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
               {trustBadges.map(({ icon: Icon, label, sub }) => (
                 <div
                   key={label}
-                  className="flex items-center gap-3 rounded-2xl border border-[#060e67]/8 bg-white/60 px-4 py-3"
+                  className="flex items-center gap-3 rounded-2xl border border-navy/8 bg-white/60 px-4 py-3"
                 >
-                  <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#060e67]/8">
-                    <Icon size={16} className="text-[#fa7304]" />
+                  <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-navy/8">
+                    <Icon size={16} className="text-accent" />
                   </div>
                   <div>
-                    <p className="text-[12px] font-bold text-[#060e67]">{label}</p>
-                    <p className="text-[10px] leading-snug text-[#060e67]/45">{sub}</p>
+                    <p className="text-[12px] font-bold text-navy">{label}</p>
+                    <p className="text-[10px] leading-snug text-navy/45">{sub}</p>
                   </div>
                 </div>
               ))}
@@ -238,25 +238,25 @@ export function Footer() {
       </div>
 
       {/* ── Bottom bar ── */}
-      <div className="bg-[#fa7304]">
+      <div className="bg-accent">
         <div className="mx-auto flex max-w-[1420px] flex-col gap-3 px-6 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-10">
           <nav aria-label="Footer legal links" className="flex flex-wrap items-center gap-x-1 gap-y-2">
             {bottomLinks.map((link, i) => (
               <span key={link.label} className="flex items-center">
-                {i > 0 && <span className="mx-3 hidden h-3.5 w-px bg-[#060e67]/30 sm:inline" aria-hidden />}
+                {i > 0 && <span className="mx-3 hidden h-3.5 w-px bg-navy/30 sm:inline" aria-hidden />}
                 {link.to ? (
-                  <Link to={link.to} className="text-[13px] font-semibold text-[#060e67] hover:underline">
+                  <Link to={link.to} className="text-[13px] font-semibold text-navy hover:underline">
                     {link.label}
                   </Link>
                 ) : (
-                  <a href={link.href} className="text-[13px] font-semibold text-[#060e67] hover:underline">
+                  <a href={link.href} className="text-[13px] font-semibold text-navy hover:underline">
                     {link.label}
                   </a>
                 )}
               </span>
             ))}
           </nav>
-          <p className="text-[13px] font-semibold text-[#060e67]">
+          <p className="text-[13px] font-semibold text-navy">
             © 2025 Afriosh. All rights reserved.
           </p>
         </div>

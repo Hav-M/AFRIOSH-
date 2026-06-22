@@ -93,7 +93,7 @@ export function PPECard({ item, onEnquire }) {
 
           {/* Featured badge */}
           {item.featured && (
-            <div className="absolute right-3 top-3 rounded-full bg-[#fa7304]/90 px-2.5 py-1 text-[9px] font-black uppercase tracking-wider text-white">
+            <div className="absolute right-3 top-3 rounded-full bg-accent/90 px-2.5 py-1 text-[9px] font-black uppercase tracking-wider text-white">
               Featured
             </div>
           )}
@@ -111,12 +111,18 @@ export function PPECard({ item, onEnquire }) {
         {/* Bottom info */}
         <div className="flex flex-1 flex-col justify-between p-4" style={{ background: 'rgba(255,255,255,0.03)' }}>
           <div>
-            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-white/30">{item.subtitle}</p>
-            <h3 className="mt-1 font-['Unbounded'] text-[13px] font-bold leading-snug text-white">
+            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-white/60">{item.subtitle}</p>
+            <h3 className="mt-1 font-display text-[13px] font-bold leading-snug text-white">
               {item.name}
             </h3>
           </div>
-          <p className="mt-1 text-[11px] font-medium text-white/30">Hover to see specs</p>
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); setOpen(true) }}
+            className="mt-2 self-start rounded-full border border-white/25 px-3.5 py-1.5 text-[11px] font-semibold text-white/75 transition hover:border-accent hover:text-white"
+          >
+            View specs
+          </button>
         </div>
       </div>
 
@@ -145,8 +151,8 @@ export function PPECard({ item, onEnquire }) {
               <Icon size={15} className={theme.icon} />
             </div>
             <div>
-              <p className="text-[9px] font-black uppercase tracking-[0.2em] text-white/30">{item.subtitle}</p>
-              <h3 className="font-['Unbounded'] text-[12px] font-bold leading-snug text-white">{item.name}</h3>
+              <p className="text-[9px] font-black uppercase tracking-[0.2em] text-white/60">{item.subtitle}</p>
+              <h3 className="font-display text-[12px] font-bold leading-snug text-white">{item.name}</h3>
             </div>
           </div>
 
@@ -157,8 +163,8 @@ export function PPECard({ item, onEnquire }) {
           <ul className="mt-4 flex-1 space-y-2 overflow-hidden">
             {item.specs.slice(0, 4).map((s) => (
               <li key={s.label} className="flex items-center justify-between gap-2">
-                <span className="flex items-center gap-1.5 text-[10px] text-white/40">
-                  <CheckCircle2 size={9} className="shrink-0 text-[#fa7304]/60" />
+                <span className="flex items-center gap-1.5 text-[10px] text-white/65">
+                  <CheckCircle2 size={9} className="shrink-0 text-accent/60" />
                   {s.label}
                 </span>
                 <span className="text-[10px] font-semibold text-white/70">{s.value}</span>

@@ -36,14 +36,14 @@ function Pill({ label, count, active, onClick }) {
       onClick={onClick}
       className={`flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13px] font-semibold transition-all ${
         active
-          ? 'bg-[#fa7304] text-white shadow-md shadow-[#fa7304]/30'
+          ? 'bg-accent text-white shadow-md shadow-accent/30'
           : 'border border-white/20 text-white/65 hover:border-white/40 hover:text-white'
       }`}
       style={!active ? { background: 'rgba(255,255,255,0.07)' } : undefined}
     >
       {label}
       <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-black leading-none ${
-        active ? 'bg-white/25 text-white' : 'bg-white/10 text-white/40'
+        active ? 'bg-white/25 text-white' : 'bg-white/10 text-white/65'
       }`}>
         {count}
       </span>
@@ -56,14 +56,14 @@ function EmptyState({ onReset }) {
   return (
     <div className="flex flex-col items-center justify-center py-20 text-center">
       <div className="mb-4 flex size-16 items-center justify-center rounded-2xl" style={{ background: 'rgba(255,255,255,0.07)' }}>
-        <Search size={28} className="text-white/25" />
+        <Search size={28} className="text-white/55" />
       </div>
-      <p className="text-lg font-bold text-white/40">No services match this filter</p>
-      <p className="mt-1 text-[13px] text-white/30">Try selecting a different category or delivery type.</p>
+      <p className="text-lg font-bold text-white/65">No services match this filter</p>
+      <p className="mt-1 text-[13px] text-white/60">Try selecting a different category or delivery type.</p>
       <button
         type="button"
         onClick={onReset}
-        className="mt-6 rounded-full bg-[#fa7304] px-6 py-2.5 text-[13px] font-bold text-white transition hover:bg-[#e86600]"
+        className="mt-6 rounded-full bg-accent px-6 py-2.5 text-[13px] font-bold text-white transition hover:bg-accent-hover"
       >
         Show All
       </button>
@@ -91,7 +91,7 @@ export function ConsultingServicesPage() {
   const visible = applyFilters(consultingCatalog, levelFilter, modeFilter)
 
   return (
-    <div className="min-h-screen bg-[#060e67]">
+    <div className="min-h-screen bg-navy">
       <div className="relative w-full">
         <ConsultingPageHero />
         <Navbar variant="overlay" />
@@ -104,13 +104,13 @@ export function ConsultingServicesPage() {
           <div className="pointer-events-none absolute bottom-0 left-0 top-0 w-2.5 bg-[#e2eaf4]" aria-hidden />
           <div className="pointer-events-none absolute bottom-0 right-0 top-0 w-2.5 bg-[#e2eaf4]" aria-hidden />
 
-          <h2 className="font-['Unbounded'] text-[22px] font-bold tracking-wide text-white sm:text-[26px]">
+          <h2 className="font-display text-[22px] font-bold tracking-wide text-white sm:text-[26px]">
             Explore All Consulting Services
           </h2>
-          <p className="mt-3 text-[13px] font-semibold uppercase tracking-[0.16em] text-[#60a5fa]">
+          <p className="mt-3 text-[13px] font-semibold uppercase tracking-[0.16em] text-info">
             Occupational Health &amp; Safety — Expert Advisory
           </p>
-          <div className="mt-7 max-w-none space-y-5 text-[15px] leading-relaxed text-[#c7dbf4]/85">
+          <div className="mt-7 max-w-none space-y-5 text-[15px] leading-relaxed text-sky/85">
             <p>
               Our consulting services are delivered by experienced OH&amp;S specialists who bring
               deep technical expertise and practical field knowledge to every engagement. We help
@@ -129,7 +129,7 @@ export function ConsultingServicesPage() {
         <div className="mt-10 flex flex-col gap-3 px-6 sm:px-10">
           {/* Level / expertise row */}
           <div className="flex flex-wrap items-center gap-2">
-            <span className="mr-1 text-[10px] font-black uppercase tracking-[0.22em] text-white/30">
+            <span className="mr-1 text-[10px] font-black uppercase tracking-[0.22em] text-white/60">
               Level
             </span>
             {LEVEL_FILTERS.map(f => (
@@ -145,7 +145,7 @@ export function ConsultingServicesPage() {
 
           {/* Delivery row */}
           <div className="flex flex-wrap items-center gap-2">
-            <span className="mr-1 text-[10px] font-black uppercase tracking-[0.22em] text-white/30">
+            <span className="mr-1 text-[10px] font-black uppercase tracking-[0.22em] text-white/60">
               Delivery
             </span>
             {MODE_FILTERS.map(f => (

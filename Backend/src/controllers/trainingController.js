@@ -3,6 +3,12 @@ const path = require('path');
 const { pool } = require('../config/db');
 const { generateReferenceCode } = require('../utils/referenceCode');
 const { notifyEnrollmentStatusChange } = require('../services/notifications');
+const { signFileToken } = require('../utils/fileTokens');
+
+// An enrollment holds a seat while in any of these statuses; releasing it
+// (rejected/cancelled) frees the seat. Seats are reserved at submission time.
+const SEAT_OCCUPYING_STATUSES = ['pending', 'payment_verified', 'approved'];
+const occupiesSeat = (status) => SEAT_OCCUPYING_STATUSES.includes(status);
 
 const ENROLLMENT_SELECT = `
   e.id,
@@ -100,69 +106,81 @@ const listPublicCatalog = async (_req, res, next) => {
 };
 
 const createEnrollment = async (req, res, next) => {
+  const {
+    sessionId,
+    firstName,
+    lastName,
+    email,
+    phone,
+    organization,
+    roleTitle,
+    note,
+    paymentMethod,
+    txRef,
+  } = req.body;
+
+  // --- Input validation (no DB work) ---
+  if (!sessionId || !firstName || !lastName || !email || !phone || !paymentMethod) {
+    return res.status(400).json({
+      success: false,
+      message: 'sessionId, firstName, lastName, email, phone, and paymentMethod are required',
+    });
+  }
+
+  const method = paymentMethod;
+  if (!['bank', 'chapa', 'mobile'].includes(method)) {
+    return res.status(400).json({ success: false, message: 'Invalid payment method' });
+  }
+
+  if (method !== 'chapa' && (!txRef || String(txRef).trim().length < 4)) {
+    return res.status(400).json({
+      success: false,
+      message: 'Transaction reference is required for bank and mobile payments',
+    });
+  }
+
+  const proofFilePath = req.file ? path.join('payment-proofs', req.file.filename) : null;
+
+  // --- Transactional seat reservation ---
+  const connection = await pool.getConnection();
   try {
-    const {
-      sessionId,
-      firstName,
-      lastName,
-      email,
-      phone,
-      organization,
-      roleTitle,
-      note,
-      paymentMethod,
-      txRef,
-    } = req.body;
+    await connection.beginTransaction();
 
-    if (!sessionId || !firstName || !lastName || !email || !phone || !paymentMethod) {
-      return res.status(400).json({
-        success: false,
-        message: 'sessionId, firstName, lastName, email, phone, and paymentMethod are required',
-      });
-    }
-
-    const method = paymentMethod;
-    if (!['bank', 'chapa', 'mobile'].includes(method)) {
-      return res.status(400).json({ success: false, message: 'Invalid payment method' });
-    }
-
-    if (method !== 'chapa' && (!txRef || String(txRef).trim().length < 4)) {
-      return res.status(400).json({
-        success: false,
-        message: 'Transaction reference is required for bank and mobile payments',
-      });
-    }
-
-    const [sessionRows] = await pool.query(
+    // Lock the session row so concurrent enrollments can't oversell seats.
+    const [sessionRows] = await connection.query(
       `SELECT s.id, s.course_id AS courseId, s.status, s.max_seats AS maxSeats,
               s.seats_reserved AS seatsReserved, c.title AS courseTitle, c.is_active AS isActive
        FROM training_sessions s
        INNER JOIN training_courses c ON c.id = s.course_id
-       WHERE s.id = ? LIMIT 1`,
+       WHERE s.id = ? FOR UPDATE`,
       [sessionId]
     );
 
     if (sessionRows.length === 0) {
+      await connection.rollback();
       return res.status(404).json({ success: false, message: 'Session not found' });
     }
 
     const session = sessionRows[0];
     if (!session.isActive) {
+      await connection.rollback();
       return res.status(400).json({ success: false, message: 'Course is not available' });
     }
     if (session.status !== 'open') {
+      await connection.rollback();
       return res.status(400).json({ success: false, message: 'Session is not open for enrollment' });
     }
     if (session.seatsReserved >= session.maxSeats) {
+      await connection.rollback();
       return res.status(400).json({ success: false, message: 'Session is full' });
     }
 
-    const proofFilePath = req.file ? path.join('payment-proofs', req.file.filename) : null;
     let referenceCode = generateReferenceCode();
+    let insertId = null;
 
     for (let attempt = 0; attempt < 3; attempt += 1) {
       try {
-        const [result] = await pool.query(
+        const [result] = await connection.query(
           `INSERT INTO training_enrollments (
             reference_code, session_id, course_id,
             first_name, last_name, email, phone,
@@ -185,17 +203,8 @@ const createEnrollment = async (req, res, next) => {
             proofFilePath,
           ]
         );
-
-        return res.status(201).json({
-          success: true,
-          message: 'Enrollment submitted successfully',
-          enrollment: {
-            id: result.insertId,
-            referenceCode,
-            status: 'pending',
-            courseTitle: session.courseTitle,
-          },
-        });
+        insertId = result.insertId;
+        break;
       } catch (err) {
         if (err.code === 'ER_DUP_ENTRY') {
           referenceCode = generateReferenceCode();
@@ -205,9 +214,30 @@ const createEnrollment = async (req, res, next) => {
       }
     }
 
-    return res.status(500).json({ success: false, message: 'Could not create enrollment' });
+    if (insertId === null) {
+      await connection.rollback();
+      return res.status(500).json({ success: false, message: 'Could not create enrollment' });
+    }
+
+    // Reserve the seat now (pending occupies a seat).
+    await adjustSessionSeats(connection, session.id, 1);
+    await connection.commit();
+
+    return res.status(201).json({
+      success: true,
+      message: 'Enrollment submitted successfully',
+      enrollment: {
+        id: insertId,
+        referenceCode,
+        status: 'pending',
+        courseTitle: session.courseTitle,
+      },
+    });
   } catch (error) {
+    await connection.rollback().catch(() => {});
     return next(error);
+  } finally {
+    connection.release();
   }
 };
 
@@ -241,6 +271,17 @@ const listEnrollments = async (req, res, next) => {
 
     const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
 
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const pageSize = Math.min(100, Math.max(1, parseInt(req.query.pageSize, 10) || 25));
+    const offset = (page - 1) * pageSize;
+
+    // Total matching rows (all filter conditions live on `e`, so no joins needed).
+    const [countRows] = await pool.query(
+      `SELECT COUNT(*) AS total FROM training_enrollments e ${where}`,
+      params
+    );
+    const total = Number(countRows[0].total) || 0;
+
     const [rows] = await pool.query(
       `SELECT ${ENROLLMENT_SELECT}
        FROM training_enrollments e
@@ -248,11 +289,11 @@ const listEnrollments = async (req, res, next) => {
        INNER JOIN training_sessions s ON s.id = e.session_id
        ${where}
        ORDER BY e.created_at DESC
-       LIMIT 200`,
+       LIMIT ${pageSize} OFFSET ${offset}`,
       params
     );
 
-    return res.json({ success: true, enrollments: rows });
+    return res.json({ success: true, enrollments: rows, total, page, pageSize });
   } catch (error) {
     return next(error);
   }
@@ -281,21 +322,27 @@ const getEnrollment = async (req, res, next) => {
 };
 
 const adjustSessionSeats = async (connection, sessionId, delta) => {
+  // Adjust the counter first...
+  await connection.query(
+    'UPDATE training_sessions SET seats_reserved = GREATEST(0, seats_reserved + ?) WHERE id = ?',
+    [delta, sessionId]
+  );
+  // ...then reconcile open/full status against the new count (leaves 'cancelled' untouched).
   await connection.query(
     `UPDATE training_sessions
-     SET seats_reserved = GREATEST(0, seats_reserved + ?),
-         status = CASE
-           WHEN seats_reserved + ? >= max_seats THEN 'full'
-           WHEN status = 'full' AND seats_reserved + ? < max_seats THEN 'open'
+     SET status = CASE
+           WHEN status = 'open' AND seats_reserved >= max_seats THEN 'full'
+           WHEN status = 'full' AND seats_reserved <  max_seats THEN 'open'
            ELSE status
          END
      WHERE id = ?`,
-    [delta, delta, delta, sessionId]
+    [sessionId]
   );
 };
 
 const updateEnrollment = async (req, res, next) => {
   const connection = await pool.getConnection();
+  let committed = false;
 
   try {
     const { status, assignedSeat, adminNotes } = req.body;
@@ -320,13 +367,16 @@ const updateEnrollment = async (req, res, next) => {
     const current = rows[0];
     const nextStatus = status || current.status;
 
-    if (nextStatus === 'approved' && current.status !== 'approved') {
+    // Seats are held while occupying; reactivating a released enrollment needs a free seat.
+    const seatDelta = (occupiesSeat(nextStatus) ? 1 : 0) - (occupiesSeat(current.status) ? 1 : 0);
+
+    if (seatDelta > 0) {
       const [sessionRows] = await connection.query(
-        'SELECT max_seats AS maxSeats, seats_reserved AS seatsReserved, status FROM training_sessions WHERE id = ? FOR UPDATE',
+        'SELECT max_seats AS maxSeats, seats_reserved AS seatsReserved FROM training_sessions WHERE id = ? FOR UPDATE',
         [current.sessionId]
       );
       const session = sessionRows[0];
-      if (session.seatsReserved >= session.maxSeats) {
+      if (session.seatsReserved + seatDelta > session.maxSeats) {
         await connection.rollback();
         return res.status(400).json({ success: false, message: 'Session has no seats left' });
       }
@@ -362,16 +412,12 @@ const updateEnrollment = async (req, res, next) => {
     params.push(req.params.id);
     await connection.query(`UPDATE training_enrollments SET ${updates.join(', ')} WHERE id = ?`, params);
 
-    if (status === 'approved' && current.status !== 'approved') {
-      await adjustSessionSeats(connection, current.sessionId, 1);
-    } else if (
-      ['rejected', 'cancelled'].includes(status) &&
-      current.status === 'approved'
-    ) {
-      await adjustSessionSeats(connection, current.sessionId, -1);
+    if (seatDelta !== 0) {
+      await adjustSessionSeats(connection, current.sessionId, seatDelta);
     }
 
     await connection.commit();
+    committed = true;
 
     const [updatedRows] = await pool.query(
       `SELECT ${ENROLLMENT_SELECT}
@@ -384,12 +430,18 @@ const updateEnrollment = async (req, res, next) => {
 
     const enrollment = updatedRows[0];
 
+    // Notification is best-effort: the update is already committed, so a
+    // notification failure must not turn a successful update into a 500.
     if (status && ['payment_verified', 'approved', 'rejected', 'cancelled'].includes(status)) {
-      await pool.query(
-        'UPDATE training_enrollments SET notified_at = CURRENT_TIMESTAMP WHERE id = ?',
-        [req.params.id]
-      );
-      await notifyEnrollmentStatusChange(enrollment, status);
+      try {
+        await pool.query(
+          'UPDATE training_enrollments SET notified_at = CURRENT_TIMESTAMP WHERE id = ?',
+          [req.params.id]
+        );
+        await notifyEnrollmentStatusChange(enrollment, status);
+      } catch (notifyError) {
+        console.error('[notify] enrollment status change failed:', notifyError);
+      }
     }
 
     return res.json({
@@ -398,7 +450,7 @@ const updateEnrollment = async (req, res, next) => {
       enrollment,
     });
   } catch (error) {
-    await connection.rollback();
+    if (!committed) await connection.rollback().catch(() => {});
     return next(error);
   } finally {
     connection.release();
@@ -454,6 +506,28 @@ const getDashboardStats = async (_req, res, next) => {
   }
 };
 
+// Mints a short-lived signed download URL for an enrollment's payment proof.
+// Admin-gated at the route level; the returned token authorizes only that file.
+const getEnrollmentProofUrl = async (req, res, next) => {
+  try {
+    const [rows] = await pool.query(
+      'SELECT proof_file_path AS proofFilePath FROM training_enrollments WHERE id = ? LIMIT 1',
+      [req.params.id]
+    );
+
+    if (rows.length === 0) {
+      return res.status(404).json({ success: false, message: 'Enrollment not found' });
+    }
+    if (!rows[0].proofFilePath) {
+      return res.status(404).json({ success: false, message: 'No proof file for this enrollment' });
+    }
+
+    return res.json({ success: true, token: signFileToken(rows[0].proofFilePath) });
+  } catch (error) {
+    return next(error);
+  }
+};
+
 module.exports = {
   listPublicCatalog,
   createEnrollment,
@@ -461,4 +535,5 @@ module.exports = {
   getEnrollment,
   updateEnrollment,
   getDashboardStats,
+  getEnrollmentProofUrl,
 };

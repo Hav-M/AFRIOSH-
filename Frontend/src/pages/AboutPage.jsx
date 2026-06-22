@@ -77,17 +77,17 @@ function WhoWeAre() {
         {/* Left: text */}
         <div>
           <div className="mb-5 flex items-center gap-3">
-            <div className="h-[2px] w-8 rounded-full bg-[#fa7304]" />
-            <span className="text-[10px] font-black uppercase tracking-[0.3em] text-[#fa7304]">
+            <div className="h-[2px] w-8 rounded-full bg-accent" />
+            <span className="text-[10px] font-black uppercase tracking-[0.3em] text-accent">
               Our Story
             </span>
           </div>
 
-          <h2 className="font-['Unbounded'] text-[26px] font-bold leading-snug text-white sm:text-[32px]">
+          <h2 className="font-display text-[26px] font-bold leading-snug text-white sm:text-[32px]">
             Born From the<br className="hidden sm:block" /> Field, Built for Africa
           </h2>
 
-          <div className="mt-7 space-y-5 text-[15px] leading-relaxed text-[#c7dbf4]/75">
+          <div className="mt-7 space-y-5 text-[15px] leading-relaxed text-sky/75">
             <p>
               <span className="font-semibold text-white">Afriosh</span> was founded by safety
               practitioners who spent years on job sites, in mines, and inside facilities across
@@ -114,8 +114,8 @@ function WhoWeAre() {
                 className="rounded-2xl border border-white/8 p-4 text-center"
                 style={{ background: 'rgba(255,255,255,0.04)' }}
               >
-                <p className="font-['Unbounded'] text-[22px] font-bold text-[#fa7304]">{s.value}</p>
-                <p className="mt-1 text-[10px] font-semibold uppercase tracking-wide text-white/40">{s.label}</p>
+                <p className="font-display text-[22px] font-bold text-accent">{s.value}</p>
+                <p className="mt-1 text-[10px] font-semibold uppercase tracking-wide text-white/65">{s.label}</p>
               </div>
             ))}
           </div>
@@ -193,22 +193,22 @@ function OurJourney() {
           {/* ── Left decorative col (xl only) ── */}
           <div className="hidden xl:flex xl:flex-col xl:items-end xl:pt-[72px]">
             <div className="flex flex-col items-center gap-4">
-              <div className="h-14 w-px bg-gradient-to-b from-transparent to-[#fa7304]/50" />
+              <div className="h-14 w-px bg-gradient-to-b from-transparent to-accent/50" />
               <span
-                className="font-['Unbounded'] text-[10px] font-black uppercase tracking-[0.35em] text-white/20"
+                className="font-display text-[10px] font-black uppercase tracking-[0.35em] text-white/55"
                 style={{ writingMode: 'vertical-lr', transform: 'rotate(180deg)' }}
               >
                 Since 2019
               </span>
-              <div className="h-14 w-px bg-gradient-to-b from-[#fa7304]/50 to-transparent" />
+              <div className="h-14 w-px bg-gradient-to-b from-accent/50 to-transparent" />
               <div
                 className="mt-1 rounded-2xl border border-white/8 px-5 py-4 text-center"
                 style={{ background: 'rgba(255,255,255,0.03)' }}
               >
-                <p className="font-['Unbounded'] text-[28px] font-bold text-[#fa7304]">6</p>
-                <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-white/30">Milestones</p>
+                <p className="font-display text-[28px] font-bold text-accent">6</p>
+                <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-white/60">Milestones</p>
               </div>
-              <div className="h-10 w-px bg-gradient-to-b from-[#fa7304]/25 to-transparent" />
+              <div className="h-10 w-px bg-gradient-to-b from-accent/25 to-transparent" />
             </div>
           </div>
 
@@ -216,10 +216,10 @@ function OurJourney() {
           <div>
             <div className="mb-10 text-center">
               <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-1.5" style={{ background: 'rgba(255,255,255,0.06)' }}>
-                <span className="h-1.5 w-1.5 rounded-full bg-[#fa7304]" />
+                <span className="h-1.5 w-1.5 rounded-full bg-accent" />
                 <span className="text-[10px] font-black uppercase tracking-[0.22em] text-white/55">Our Journey</span>
               </div>
-              <h2 className="font-['Unbounded'] text-[24px] font-bold text-white sm:text-[30px]">
+              <h2 className="font-display text-[24px] font-bold text-white sm:text-[30px]">
                 How We Got Here
               </h2>
               <p className="mx-auto mt-4 max-w-[520px] text-[14px] leading-relaxed text-white/45">
@@ -228,23 +228,23 @@ function OurJourney() {
             </div>
 
             <div className="relative mx-auto max-w-[800px]">
-              <div className="absolute left-[19px] top-0 bottom-0 w-[2px] bg-gradient-to-b from-[#fa7304] via-[#fa7304]/40 to-transparent sm:left-[23px]" />
+              <div className="absolute left-[19px] top-0 bottom-0 w-[2px] bg-gradient-to-b from-accent via-accent/40 to-transparent sm:left-[23px]" />
               <div className="space-y-10">
                 {milestones.map((m, i) => (
                   <div key={m.year} className="relative flex gap-8 sm:gap-10">
                     <div className="relative flex-shrink-0">
                       <div
-                        className="relative z-10 flex size-10 items-center justify-center rounded-full border-2 border-[#fa7304] sm:size-12"
+                        className="relative z-10 flex size-10 items-center justify-center rounded-full border-2 border-accent sm:size-12"
                         style={{ background: '#060e67', boxShadow: '0 0 0 4px rgba(250,115,4,0.15)' }}
                       >
-                        <span className="font-['Unbounded'] text-[9px] font-black text-[#fa7304] sm:text-[10px]">
+                        <span className="font-display text-[9px] font-black text-accent sm:text-[10px]">
                           {m.year}
                         </span>
                       </div>
                     </div>
                     <div
                       className={`flex-1 rounded-2xl border p-5 sm:p-6 transition-all duration-300 hover:border-white/15 ${
-                        i === milestones.length - 1 ? 'border-[#fa7304]/30' : 'border-white/8'
+                        i === milestones.length - 1 ? 'border-accent/30' : 'border-white/8'
                       }`}
                       style={{
                         background: i === milestones.length - 1
@@ -253,11 +253,11 @@ function OurJourney() {
                       }}
                     >
                       <div className="flex items-start justify-between gap-3">
-                        <h3 className="font-['Unbounded'] text-[14px] font-bold text-white sm:text-[15px]">
+                        <h3 className="font-display text-[14px] font-bold text-white sm:text-[15px]">
                           {m.title}
                         </h3>
                         {i === milestones.length - 1 && (
-                          <span className="shrink-0 rounded-full bg-[#fa7304]/20 px-2.5 py-1 text-[9px] font-black uppercase tracking-wider text-[#fa7304]">
+                          <span className="shrink-0 rounded-full bg-accent/20 px-2.5 py-1 text-[9px] font-black uppercase tracking-wider text-accent">
                             Latest
                           </span>
                         )}
@@ -276,17 +276,17 @@ function OurJourney() {
               className="rounded-2xl border border-white/8 p-6"
               style={{ background: 'rgba(255,255,255,0.03)', minWidth: '168px' }}
             >
-              <p className="font-['Unbounded'] text-[22px] font-bold leading-tight text-white">
-                2019<br /><span className="text-[#fa7304]">—</span><br />2024
+              <p className="font-display text-[22px] font-bold leading-tight text-white">
+                2019<br /><span className="text-accent">—</span><br />2024
               </p>
-              <p className="mt-2 text-[11px] font-semibold uppercase tracking-wider text-white/30">
+              <p className="mt-2 text-[11px] font-semibold uppercase tracking-wider text-white/60">
                 Years of Impact
               </p>
               <div className="mt-5 space-y-3">
                 {[
-                  { color: 'bg-[#fa7304]',      label: '1,000+ Trained'    },
-                  { color: 'bg-[#60a5fa]',      label: 'Pan-African Reach' },
-                  { color: 'bg-[#fa7304]/50',   label: 'NEBOSH-Aligned'    },
+                  { color: 'bg-accent',      label: '1,000+ Trained'    },
+                  { color: 'bg-info',      label: 'Pan-African Reach' },
+                  { color: 'bg-accent/50',   label: 'NEBOSH-Aligned'    },
                 ].map(({ color, label }) => (
                   <div key={label} className="flex items-center gap-2">
                     <span className={`size-1.5 shrink-0 rounded-full ${color}`} />
@@ -295,7 +295,7 @@ function OurJourney() {
                 ))}
               </div>
             </div>
-            <div className="ml-3 mt-4 h-12 w-px bg-gradient-to-b from-[#fa7304]/30 to-transparent" />
+            <div className="ml-3 mt-4 h-12 w-px bg-gradient-to-b from-accent/30 to-transparent" />
           </div>
 
         </div>
@@ -309,10 +309,10 @@ function MissionVision() {
     <section className="mx-auto max-w-[1420px] px-6 pt-10 pb-4 sm:px-10 sm:pt-16 sm:pb-6">
       <div className="mb-8 text-center">
         <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-1.5" style={{ background: 'rgba(255,255,255,0.06)' }}>
-          <span className="h-1.5 w-1.5 rounded-full bg-[#60a5fa]" />
+          <span className="h-1.5 w-1.5 rounded-full bg-info" />
           <span className="text-[10px] font-black uppercase tracking-[0.22em] text-white/55">Purpose & Direction</span>
         </div>
-        <h2 className="font-['Unbounded'] text-[24px] font-bold text-white sm:text-[30px]">
+        <h2 className="font-display text-[24px] font-bold text-white sm:text-[30px]">
           What Drives Us
         </h2>
       </div>
@@ -325,20 +325,20 @@ function MissionVision() {
           style={{ background: 'linear-gradient(145deg, rgba(250,115,4,0.08) 0%, rgba(6,14,103,0.6) 60%)' }}
         >
           {/* Watermark */}
-          <span aria-hidden className="pointer-events-none absolute right-6 bottom-4 select-none font-['Unbounded'] text-[120px] font-black leading-none" style={{ color: 'rgba(250,115,4,0.06)' }}>M</span>
+          <span aria-hidden className="pointer-events-none absolute right-6 bottom-4 select-none font-display text-[120px] font-black leading-none" style={{ color: 'rgba(250,115,4,0.06)' }}>M</span>
 
           {/* Top accent */}
-          <div className="absolute left-0 right-0 top-0 h-[3px] rounded-t-3xl bg-gradient-to-r from-[#fa7304] via-[#fa7304]/50 to-transparent" />
+          <div className="absolute left-0 right-0 top-0 h-[3px] rounded-t-3xl bg-gradient-to-r from-accent via-accent/50 to-transparent" />
 
           <div className="relative">
             <div className="mb-6 flex size-11 items-center justify-center rounded-2xl" style={{ background: 'rgba(250,115,4,0.15)' }}>
-              <Target size={20} className="text-[#fa7304]" />
+              <Target size={20} className="text-accent" />
             </div>
-            <p className="mb-2 text-[10px] font-black uppercase tracking-[0.28em] text-[#fa7304]/70">Our Mission</p>
-            <h3 className="font-['Unbounded'] text-[20px] font-bold leading-snug text-white sm:text-[24px]">
+            <p className="mb-2 text-[10px] font-black uppercase tracking-[0.28em] text-accent/70">Our Mission</p>
+            <h3 className="font-display text-[20px] font-bold leading-snug text-white sm:text-[24px]">
               Empowering Safe<br />Workplaces Globally
             </h3>
-            <p className="mt-5 text-[14px] leading-relaxed text-[#c7dbf4]/65">
+            <p className="mt-5 text-[14px] leading-relaxed text-sky/65">
               To provide expert training and consulting services that promote occupational
               health and safety standards. We are dedicated to empowering organizations to
               protect their workforce, reduce risks, and cultivate a culture of safety that
@@ -346,7 +346,7 @@ function MissionVision() {
             </p>
             <div className="mt-8 flex flex-wrap gap-2">
               {['Expert Training', 'Risk Reduction', 'Compliance', 'Safety Culture'].map((tag) => (
-                <span key={tag} className="rounded-full border border-[#fa7304]/25 bg-[#fa7304]/8 px-3.5 py-1.5 text-[11px] font-semibold text-[#fa7304]/75">
+                <span key={tag} className="rounded-full border border-accent/25 bg-accent/8 px-3.5 py-1.5 text-[11px] font-semibold text-accent/75">
                   {tag}
                 </span>
               ))}
@@ -360,26 +360,26 @@ function MissionVision() {
           style={{ background: 'linear-gradient(145deg, rgba(96,165,250,0.1) 0%, rgba(6,14,103,0.6) 60%)' }}
         >
           {/* Watermark */}
-          <span aria-hidden className="pointer-events-none absolute right-6 bottom-4 select-none font-['Unbounded'] text-[120px] font-black leading-none" style={{ color: 'rgba(96,165,250,0.06)' }}>V</span>
+          <span aria-hidden className="pointer-events-none absolute right-6 bottom-4 select-none font-display text-[120px] font-black leading-none" style={{ color: 'rgba(96,165,250,0.06)' }}>V</span>
 
           {/* Top accent */}
-          <div className="absolute left-0 right-0 top-0 h-[3px] rounded-t-3xl bg-gradient-to-r from-[#60a5fa] via-[#60a5fa]/50 to-transparent" />
+          <div className="absolute left-0 right-0 top-0 h-[3px] rounded-t-3xl bg-gradient-to-r from-info via-info/50 to-transparent" />
 
           <div className="relative">
             <div className="mb-6 flex size-11 items-center justify-center rounded-2xl" style={{ background: 'rgba(96,165,250,0.15)' }}>
-              <Eye size={20} className="text-[#60a5fa]" />
+              <Eye size={20} className="text-info" />
             </div>
-            <p className="mb-2 text-[10px] font-black uppercase tracking-[0.28em] text-[#60a5fa]/70">Our Vision</p>
-            <h3 className="font-['Unbounded'] text-[20px] font-bold leading-snug text-white sm:text-[24px]">
+            <p className="mb-2 text-[10px] font-black uppercase tracking-[0.28em] text-info/70">Our Vision</p>
+            <h3 className="font-display text-[20px] font-bold leading-snug text-white sm:text-[24px]">
               A World Where Every<br />Workplace Is Safe
             </h3>
-            <p className="mt-5 text-[14px] leading-relaxed text-[#c7dbf4]/65">
+            <p className="mt-5 text-[14px] leading-relaxed text-sky/65">
               To create a world where every workplace — from factory floors to construction sites,
               from hospitals to corporate offices — is safe, healthy, and fully conducive to the
               long-term wellbeing of every employee.
             </p>
             <div className="mt-8 flex items-center gap-2.5">
-              <span className="size-2 animate-pulse rounded-full bg-[#60a5fa]/70" />
+              <span className="size-2 animate-pulse rounded-full bg-info/70" />
               <p className="text-[12px] font-semibold text-white/45">Zero harm for every worker, everywhere.</p>
             </div>
           </div>
@@ -400,14 +400,14 @@ function CoreValues() {
         <div className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-1.5" style={{ background: 'rgba(255,255,255,0.06)' }}>
-              <span className="h-1.5 w-1.5 rounded-full bg-[#fa7304]" />
+              <span className="h-1.5 w-1.5 rounded-full bg-accent" />
               <span className="text-[10px] font-black uppercase tracking-[0.22em] text-white/55">Core Values</span>
             </div>
-            <h2 className="font-['Unbounded'] text-[24px] font-bold text-white sm:text-[30px]">
+            <h2 className="font-display text-[24px] font-bold text-white sm:text-[30px]">
               What We Stand For
             </h2>
           </div>
-          <p className="max-w-[340px] text-[13px] leading-relaxed text-white/40">
+          <p className="max-w-[340px] text-[13px] leading-relaxed text-white/65">
             Seven principles that guide every training session, every consulting engagement, and every relationship we build.
           </p>
         </div>
@@ -417,12 +417,12 @@ function CoreValues() {
           {values.map(({ icon: Icon, label, desc }, i) => (
             <div
               key={label}
-              className="group relative flex flex-col gap-4 bg-[#060e67] p-6 transition-colors duration-300 hover:bg-[#07117a]"
+              className="group relative flex flex-col gap-4 bg-navy p-6 transition-colors duration-300 hover:bg-[#07117a]"
             >
               {/* Number watermark */}
               <span
                 aria-hidden
-                className="pointer-events-none absolute right-4 top-3 select-none font-['Unbounded'] text-[52px] font-black leading-none transition-opacity duration-300 group-hover:opacity-0"
+                className="pointer-events-none absolute right-4 top-3 select-none font-display text-[52px] font-black leading-none transition-opacity duration-300 group-hover:opacity-0"
                 style={{ color: 'rgba(255,255,255,0.04)' }}
               >
                 {String(i + 1).padStart(2, '0')}
@@ -433,23 +433,23 @@ function CoreValues() {
                 className="relative flex size-10 items-center justify-center rounded-xl transition-all duration-300 group-hover:scale-110"
                 style={{ background: 'rgba(250,115,4,0.12)' }}
               >
-                <Icon size={16} className="text-[#fa7304]" />
+                <Icon size={16} className="text-accent" />
               </div>
 
               <div>
                 <p className="text-[13px] font-bold text-white">{label}</p>
-                <p className="mt-1.5 text-[12px] leading-relaxed text-white/40">{desc}</p>
+                <p className="mt-1.5 text-[12px] leading-relaxed text-white/65">{desc}</p>
               </div>
 
               {/* Bottom orange line — appears on hover */}
-              <div className="absolute bottom-0 left-6 right-6 h-[1.5px] scale-x-0 rounded-full bg-[#fa7304]/50 transition-transform duration-300 origin-left group-hover:scale-x-100" />
+              <div className="absolute bottom-0 left-6 right-6 h-[1.5px] scale-x-0 rounded-full bg-accent/50 transition-transform duration-300 origin-left group-hover:scale-x-100" />
             </div>
           ))}
 
           {/* Filler cell — keeps grid tidy on last row */}
-          <div className="hidden bg-[#060e67] xl:block" style={{ background: 'linear-gradient(135deg, rgba(250,115,4,0.06) 0%, transparent 60%)' }}>
+          <div className="hidden bg-navy xl:block" style={{ background: 'linear-gradient(135deg, rgba(250,115,4,0.06) 0%, transparent 60%)' }}>
             <div className="flex h-full items-center justify-center p-6">
-              <p className="text-center font-['Unbounded'] text-[11px] font-bold uppercase tracking-widest text-white/15">
+              <p className="text-center font-display text-[11px] font-bold uppercase tracking-widest text-white/15">
                 Every Engagement.<br />Every Time.
               </p>
             </div>
@@ -468,16 +468,16 @@ function ServicesCta() {
         style={{ background: 'linear-gradient(135deg, rgba(250,115,4,0.08) 0%, rgba(6,14,103,0.8) 50%, rgba(4,10,82,0.9) 100%)' }}
       >
         {/* Accent bar */}
-        <div className="absolute left-0 right-0 top-0 h-[3px] bg-gradient-to-r from-transparent via-[#fa7304]/60 to-transparent" />
+        <div className="absolute left-0 right-0 top-0 h-[3px] bg-gradient-to-r from-transparent via-accent/60 to-transparent" />
 
         {/* Glow */}
-        <div className="pointer-events-none absolute left-1/2 top-0 h-40 w-96 -translate-x-1/2 rounded-full bg-[#fa7304]/10 blur-3xl" aria-hidden />
+        <div className="pointer-events-none absolute left-1/2 top-0 h-40 w-96 -translate-x-1/2 rounded-full bg-accent/10 blur-3xl" aria-hidden />
 
         <div className="relative">
-          <p className="mb-3 text-[10px] font-black uppercase tracking-[0.25em] text-[#fa7304]/70">
+          <p className="mb-3 text-[10px] font-black uppercase tracking-[0.25em] text-accent/70">
             What We Offer
           </p>
-          <h2 className="font-['Unbounded'] text-[22px] font-bold text-white sm:text-[28px]">
+          <h2 className="font-display text-[22px] font-bold text-white sm:text-[28px]">
             Ready to Work With Us?
           </h2>
           <p className="mx-auto mt-4 max-w-[480px] text-[14px] leading-relaxed text-white/50">
@@ -489,7 +489,7 @@ function ServicesCta() {
               <Link
                 key={link.to}
                 to={link.to}
-                className="inline-flex items-center gap-2 rounded-xl border border-[#fa7304]/40 bg-[#fa7304]/10 px-6 py-3 text-[13px] font-bold text-white transition-all duration-200 hover:border-[#fa7304] hover:bg-[#fa7304] hover:shadow-[0_4px_20px_rgba(250,115,4,0.35)]"
+                className="inline-flex items-center gap-2 rounded-xl border border-accent/40 bg-accent/10 px-6 py-3 text-[13px] font-bold text-white transition-all duration-200 hover:border-accent hover:bg-accent hover:shadow-[0_4px_20px_rgba(250,115,4,0.35)]"
               >
                 {link.label}
                 <ArrowRight size={14} />
@@ -506,7 +506,7 @@ function ServicesCta() {
 
 export function AboutPage() {
   return (
-    <div className="min-h-screen bg-[#060e67]">
+    <div className="min-h-screen bg-navy">
       <div className="relative w-full">
         <AboutPageHero />
         <Navbar variant="overlay" />

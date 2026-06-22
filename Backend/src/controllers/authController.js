@@ -21,6 +21,13 @@ const register = async (req, res, next) => {
       });
     }
 
+    if (String(password).length < 8) {
+      return res.status(400).json({
+        success: false,
+        message: 'Password must be at least 8 characters long',
+      });
+    }
+
     const normalizedEmail = email.trim().toLowerCase();
     const [existingRows] = await pool.query('SELECT id FROM users WHERE email = ?', [normalizedEmail]);
 

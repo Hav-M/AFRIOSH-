@@ -31,6 +31,12 @@ import {
 import { trainingCourses } from '../../constants/trainingCourses.js'
 import { fetchTrainingCatalog, loginUser, registerUser, submitEnrollment, submitConsultingInquiry } from '../../lib/trainingApi.js'
 import { trainingCatalog, consultingCatalog } from '../../constants/serviceCatalog.js'
+import {
+  saveAuth, loadAuth, clearAuth, AUTH_STEP, MODE_SELECTOR_CONFIG,
+  INITIAL_AUTH_FORM, cx,
+} from '../enquiry/enquiryShared.js'
+import { StepBar } from '../enquiry/StepBar.jsx'
+import { useFocusTrap } from '../../hooks/useFocusTrap.js'
 
 const courseImageBySlug = Object.fromEntries(
   trainingCourses.map((c) => [c.id, c.image])
@@ -46,8 +52,6 @@ const consultingModesBySlug = Object.fromEntries(
 
 /* ─────────────── constants ─────────────── */
 
-const AUTH_STEP = { id: 0, label: 'Account' }
-
 const TRAINING_STEPS = [
   { id: 1, label: 'Training' },
   { id: 2, label: 'Details' },
@@ -61,24 +65,6 @@ const CONSULTING_STEPS = [
   { id: 3, label: 'Review' },
 ]
 
-const MODE_SELECTOR_CONFIG = {
-  classroom: {
-    Icon: GraduationCap,
-    activeClass: 'border-[#1a3bcc] bg-[#1a3bcc]/10 text-[#1a3bcc] shadow-sm',
-    inactiveClass: 'border-[#e4eaf5] bg-white text-[#060e67]/55 hover:border-[#1a3bcc]/30 hover:text-[#060e67]',
-  },
-  elearning: {
-    Icon: Monitor,
-    activeClass: 'border-emerald-500 bg-emerald-50 text-emerald-700 shadow-sm',
-    inactiveClass: 'border-[#e4eaf5] bg-white text-[#060e67]/55 hover:border-emerald-300 hover:text-[#060e67]',
-  },
-  webinar: {
-    Icon: Video,
-    activeClass: 'border-violet-500 bg-violet-50 text-violet-700 shadow-sm',
-    inactiveClass: 'border-[#e4eaf5] bg-white text-[#060e67]/55 hover:border-violet-300 hover:text-[#060e67]',
-  },
-}
-
 const PAYMENT_METHODS = [
   { id: 'bank',   label: 'Bank Transfer',  sub: 'CBE · Abyssinia · Dashen',   icon: Banknote,    requiresProof: true,  color: '#1a56db', badge: 'Manual'   },
   { id: 'chapa',  label: 'Chapa',          sub: 'Cards · Telebirr · Mobile',   icon: CreditCard,  requiresProof: false, color: '#fa7304', badge: 'Instant'  },
@@ -89,64 +75,6 @@ const INITIAL_FORM = {
   firstName: '', lastName: '', email: '', phone: '',
   organization: '', role: '', note: '', txRef: '', screenshot: null,
 }
-const INITIAL_AUTH_FORM = {
-  firstName: '', lastName: '', email: '', password: '', confirmPassword: '',
-}
-
-const AUTH_STORAGE_KEY = 'afriosh_auth'
-function saveAuth(user, token) {
-  try { localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ user, token })) } catch {}
-}
-function loadAuth() {
-  try { return JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY) ?? 'null') } catch { return null }
-}
-function clearAuth() {
-  try { localStorage.removeItem(AUTH_STORAGE_KEY) } catch {}
-}
-
-/* ─────────────── helpers ─────────────── */
-function cx(...args) { return args.filter(Boolean).join(' ') }
-
-/* ─────────────── StepBar ─────────────── */
-function StepBar({ current, steps }) {
-  return (
-    <div className="flex items-center gap-0">
-      {steps.map((s, i) => {
-        const done = current > s.id
-        const active = current === s.id
-        return (
-          <div key={s.id} className="flex items-center">
-            <div className="flex flex-col items-center gap-[5px]">
-              <div className={cx(
-                'flex size-[26px] items-center justify-center rounded-full text-[11px] font-bold transition-all duration-300',
-                active && 'bg-[#fa7304] text-white shadow-[0_0_0_3px_rgba(250,115,4,0.22)]',
-                done && 'bg-white/90 text-[#060e67]',
-                !active && !done && 'bg-white/10 text-white/35',
-              )}>
-                {done ? <Check size={10} strokeWidth={3} /> : i + 1}
-              </div>
-              <span className={cx(
-                'text-[10px] font-semibold tracking-wide',
-                active && 'text-[#fa7304]',
-                done && 'text-white/65',
-                !active && !done && 'text-white/28',
-              )}>
-                {s.label}
-              </span>
-            </div>
-            {i < steps.length - 1 && (
-              <div className={cx(
-                'mx-2 mb-4 h-px w-5 shrink-0 transition-all duration-500',
-                done ? 'bg-white/45' : 'bg-white/13',
-              )} />
-            )}
-          </div>
-        )
-      })}
-    </div>
-  )
-}
-
 /* ─────────────── main drawer ─────────────── */
 export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, availableModes = null, defaultServiceId = null }) {
   const [step, setStep] = useState(1)
@@ -175,6 +103,8 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
   const [authUser, setAuthUser] = useState(null)
 
   const fileRef = useRef(null)
+  const panelRef = useRef(null)
+  useFocusTrap(panelRef, open)
 
   // Whether opened without a specific service context (e.g. Navbar "GET CERTIFIED")
   const showAllTypes = !availableModes && !defaultServiceId
@@ -219,10 +149,22 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
 
   useEffect(() => {
     if (!open) return
+    const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-    return () => { document.body.style.overflow = '' }
-  }, [open])
+    const onKey = (e) => { if (e.key === 'Escape') onClose() }
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = prev
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open, onClose])
 
+  // The effects below intentionally synchronise state to this always-mounted
+  // drawer's open/prop lifecycle (catalog fetch on open, initialise on open,
+  // reset on close, keep the delivery mode / selection valid). setState-in-effect
+  // is the correct pattern here — there is no "onOpen" event — so the rule is
+  // scoped off for this block.
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     if (!open) return
     let cancelled = false
@@ -286,6 +228,7 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
     const match = catalog.find((c) => c.slug === defaultServiceId)
     if (match) setSelectedCourseId(match.id)
   }, [open, catalog, defaultServiceId]) // eslint-disable-line
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   // When user switches catalog tabs, clear the other side's selection
   const switchTab = (tab) => {
@@ -408,33 +351,38 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
         aria-hidden={!open}
       >
         <button type="button" aria-label="Close" onClick={onClose}
-          className="absolute inset-0 bg-[#060e67]/65 backdrop-blur-[4px]" />
+          className="absolute inset-0 bg-navy/65 backdrop-blur-[4px]" />
 
         {/* Panel */}
-        <div className={cx(
+        <div
+          ref={panelRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Training enrollment"
+          className={cx(
           'absolute right-0 top-0 flex h-full w-full max-w-[800px] flex-col bg-[#f2f4fb] shadow-[0_0_80px_rgba(6,14,103,0.32)] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]',
           open ? 'translate-x-0' : 'translate-x-full',
         )}>
 
           {/* ── Header ── */}
-          <header className="relative shrink-0 overflow-hidden bg-[#060e67]">
+          <header className="relative shrink-0 overflow-hidden bg-navy">
             <div className="pointer-events-none absolute inset-0">
-              <div className="absolute -right-16 -top-16 size-48 rounded-full bg-[#fa7304]/14 blur-3xl" />
+              <div className="absolute -right-16 -top-16 size-48 rounded-full bg-accent/14 blur-3xl" />
               <div className="absolute -left-8 bottom-0 size-32 rounded-full bg-[#1a3cff]/10 blur-2xl" />
             </div>
             <div className="relative flex items-center justify-between gap-4 px-6 py-4">
               <div className="flex items-center gap-3">
-                <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#fa7304]/18 text-[#fa7304]">
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent/18 text-accent">
                   {step === 0 ? <LogIn size={17} /> : isConsulting ? <Briefcase size={17} /> : <GraduationCap size={17} />}
                 </div>
                 <div>
-                  <p className="text-[9px] font-bold uppercase tracking-[0.26em] text-[#fa7304]/90">
+                  <p className="text-[9px] font-bold uppercase tracking-[0.26em] text-accent/90">
                     {isConsulting ? 'Consulting Service' :
                      deliveryMode === 'elearning' ? 'E-Learning Sign Up' :
                      deliveryMode === 'webinar' ? 'Webinar Sign Up' :
                      'Training Enrollment'}
                   </p>
-                  <h2 className="font-['Unbounded'] text-[15px] font-bold leading-tight text-white">
+                  <h2 className="font-display text-[15px] font-bold leading-tight text-white">
                     {step === 0 ? 'Your Account' : isConsulting ? 'Request a Consultation' : 'Apply & Book'}
                   </h2>
                 </div>
@@ -456,13 +404,13 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
               <div className="px-6 py-6 pb-24">
                 <div className="mb-7">
                   <div className="flex items-center gap-2">
-                    <div className="h-1 w-6 rounded-full bg-[#fa7304]" />
-                    <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#fa7304]">Step 1 of {totalSteps}</p>
+                    <div className="h-1 w-6 rounded-full bg-accent" />
+                    <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-accent">Step 1 of {totalSteps}</p>
                   </div>
-                  <h3 className="mt-2 font-['Unbounded'] text-[18px] font-bold text-[#060e67]">
+                  <h3 className="mt-2 font-display text-[18px] font-bold text-navy">
                     {authUser ? `Welcome, ${authUser.firstName}!` : authMode === 'login' ? 'Welcome back' : 'Create your account'}
                   </h3>
-                  <p className="mt-1 text-[13px] leading-relaxed text-[#060e67]/50">
+                  <p className="mt-1 text-[13px] leading-relaxed text-navy/50">
                     {authUser
                       ? `You're signed in as ${authUser.email}. Click Continue to proceed.`
                       : authMode === 'login'
@@ -473,20 +421,20 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
 
                 {authUser ? (
                   <div className="space-y-4">
-                    <div className="overflow-hidden rounded-2xl bg-white shadow-[0_6px_24px_rgba(6,14,103,0.08)] border border-[#060e67]/5">
+                    <div className="overflow-hidden rounded-2xl bg-white shadow-[0_6px_24px_rgba(6,14,103,0.08)] border border-navy/5">
                       <div className="h-1 w-full bg-gradient-to-r from-emerald-400 to-emerald-500" />
                       <div className="flex items-center gap-4 p-5">
-                        <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-[#060e67] text-white font-['Unbounded'] text-[18px] font-bold shadow-[0_4px_14px_rgba(6,14,103,0.28)]">
+                        <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-navy text-white font-display text-[18px] font-bold shadow-[0_4px_14px_rgba(6,14,103,0.28)]">
                           {authUser.firstName?.[0]?.toUpperCase()}
                         </div>
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
-                            <p className="font-['Unbounded'] text-[14px] font-bold text-[#060e67]">{authUser.firstName} {authUser.lastName}</p>
+                            <p className="font-display text-[14px] font-bold text-navy">{authUser.firstName} {authUser.lastName}</p>
                             <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
                               <Check size={9} strokeWidth={3} /> Verified
                             </span>
                           </div>
-                          <p className="mt-0.5 text-[12px] text-[#060e67]/50">{authUser.email}</p>
+                          <p className="mt-0.5 text-[12px] text-navy/50">{authUser.email}</p>
                         </div>
                       </div>
                     </div>
@@ -496,7 +444,7 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
                       </p>
                     </div>
                     <button type="button" onClick={() => { setAuthUser(null); setAuthForm(INITIAL_AUTH_FORM); clearAuth() }}
-                      className="text-[11px] font-semibold text-[#060e67]/40 hover:text-[#fa7304] transition">
+                      className="text-[11px] font-semibold text-navy/70 hover:text-accent transition">
                       Sign in with a different account
                     </button>
                   </div>
@@ -508,7 +456,7 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
                           onClick={() => { setAuthMode(mode); setAuthError('') }}
                           className={cx(
                             'flex flex-1 items-center justify-center gap-2 rounded-xl py-2.5 text-[12px] font-bold transition-all duration-200',
-                            authMode === mode ? 'bg-white text-[#060e67] shadow-[0_2px_10px_rgba(6,14,103,0.12)]' : 'text-[#060e67]/40 hover:text-[#060e67]/70',
+                            authMode === mode ? 'bg-white text-navy shadow-[0_2px_10px_rgba(6,14,103,0.12)]' : 'text-navy/70 hover:text-navy/70',
                           )}>
                           <Icon size={13} />{label}
                         </button>
@@ -533,7 +481,7 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
 
                     {authMode === 'login' && (
                       <div className="-mt-2 text-right">
-                        <button type="button" className="text-[11px] font-semibold text-[#fa7304] hover:underline">Forgot your password?</button>
+                        <button type="button" className="text-[11px] font-semibold text-accent hover:underline">Forgot your password?</button>
                       </div>
                     )}
                     {authMode === 'signup' && (
@@ -541,7 +489,7 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
                     )}
 
                     <button type="button" onClick={handleAuth} disabled={authLoading}
-                      className="flex w-full items-center justify-center gap-2.5 rounded-xl bg-[#060e67] py-3.5 text-[13px] font-bold text-white shadow-[0_4px_18px_rgba(6,14,103,0.22)] transition hover:bg-[#0c157f] disabled:cursor-not-allowed disabled:opacity-55">
+                      className="flex w-full items-center justify-center gap-2.5 rounded-xl bg-navy py-3.5 text-[13px] font-bold text-white shadow-[0_4px_18px_rgba(6,14,103,0.22)] transition hover:bg-[#0c157f] disabled:cursor-not-allowed disabled:opacity-55">
                       {authLoading
                         ? <><Loader2 size={15} className="animate-spin" /> Please wait…</>
                         : authMode === 'login'
@@ -551,14 +499,14 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
 
                     <div className="flex items-center gap-3 py-1">
                       <div className="h-px flex-1 bg-[#e4eaf5]" />
-                      <span className="text-[11px] font-bold text-[#060e67]/25">OR</span>
+                      <span className="text-[11px] font-bold text-navy/55">OR</span>
                       <div className="h-px flex-1 bg-[#e4eaf5]" />
                     </div>
 
                     <div className="grid grid-cols-2 gap-3">
                       {[{ label: 'Continue with Google', logo: 'G', color: '#ea4335' }, { label: 'Continue with LinkedIn', logo: 'in', color: '#0a66c2' }].map((s) => (
                         <button key={s.label} type="button" disabled title="Coming soon"
-                          className="flex items-center justify-center gap-2.5 rounded-xl border-2 border-[#e4eaf5] bg-white px-3 py-2.5 text-[11px] font-bold text-[#060e67]/40 disabled:cursor-not-allowed">
+                          className="flex items-center justify-center gap-2.5 rounded-xl border-2 border-[#e4eaf5] bg-white px-3 py-2.5 text-[11px] font-bold text-navy/70 disabled:cursor-not-allowed">
                           <span className="flex size-5 items-center justify-center rounded-md text-[11px] font-black text-white" style={{ background: s.color }}>{s.logo}</span>
                           <span className="hidden sm:inline">{s.label}</span>
                           <span className="sm:hidden">{s.logo === 'G' ? 'Google' : 'LinkedIn'}</span>
@@ -566,10 +514,10 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
                       ))}
                     </div>
 
-                    <p className="text-center text-[10px] text-[#060e67]/30">
+                    <p className="text-center text-[10px] text-navy/60">
                       {authMode === 'login' ? "Don't have an account? " : 'Already have an account? '}
                       <button type="button" onClick={() => { setAuthMode(authMode === 'login' ? 'signup' : 'login'); setAuthError('') }}
-                        className="font-bold text-[#fa7304] hover:underline">
+                        className="font-bold text-accent hover:underline">
                         {authMode === 'login' ? 'Create one now' : 'Sign in'}
                       </button>
                     </p>
@@ -582,11 +530,11 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
             {step === 1 && (
               <div className="px-6 py-6">
                 <div className="mb-5">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#fa7304]">Step {stepN} of {totalSteps}</p>
-                  <h3 className="mt-1 font-['Unbounded'] text-[17px] font-bold text-[#060e67]">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-accent">Step {stepN} of {totalSteps}</p>
+                  <h3 className="mt-1 font-display text-[17px] font-bold text-navy">
                     {showAllTypes ? 'Choose your programme' : isConsulting ? 'Choose a consulting service' : 'Choose your program'}
                   </h3>
-                  <p className="mt-1 text-[12px] text-[#060e67]/48">
+                  <p className="mt-1 text-[12px] text-navy/48">
                     {isConsulting ? 'Select the consulting service that fits your needs.' : 'Select a course and an upcoming session.'}
                   </p>
                 </div>
@@ -600,8 +548,8 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
                         className={cx(
                           'flex flex-1 items-center justify-center gap-2 rounded-xl py-2.5 text-[12px] font-bold transition-all duration-200',
                           catalogTab === tab
-                            ? 'bg-white text-[#060e67] shadow-[0_2px_10px_rgba(6,14,103,0.12)]'
-                            : 'text-[#060e67]/40 hover:text-[#060e67]/70',
+                            ? 'bg-white text-navy shadow-[0_2px_10px_rgba(6,14,103,0.12)]'
+                            : 'text-navy/70 hover:text-navy/70',
                         )}
                       >
                         <Icon size={13} />{label}
@@ -613,9 +561,9 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
                 {/* ── Training catalog ── */}
                 {(!showAllTypes || catalogTab === 'training') && (
                   <>
-                    {catalogLoading && <p className="text-sm text-[#060e67]/50">Loading courses…</p>}
+                    {catalogLoading && <p className="text-sm text-navy/50">Loading courses…</p>}
                     {!catalogLoading && catalog.length === 0 && (
-                      <p className="text-sm text-[#060e67]/50">No courses available. Please try again later.</p>
+                      <p className="text-sm text-navy/50">No courses available. Please try again later.</p>
                     )}
                     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                       {catalog.map((c) => {
@@ -630,30 +578,30 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
                             className={cx(
                               'group relative overflow-hidden rounded-2xl text-left transition-all duration-300 focus:outline-none',
                               sel
-                                ? 'shadow-[0_8px_28px_rgba(250,115,4,0.28)] ring-[2.5px] ring-[#fa7304]'
+                                ? 'shadow-[0_8px_28px_rgba(250,115,4,0.28)] ring-[2.5px] ring-accent'
                                 : 'shadow-[0_4px_14px_rgba(6,14,103,0.1)] ring-1 ring-white/0 hover:shadow-[0_8px_22px_rgba(6,14,103,0.16)] hover:ring-white/20',
                             )}
                             style={{ aspectRatio: '3/4' }}
                           >
                             <img src={image} alt={c.title}
                               className={cx('absolute inset-0 h-full w-full object-cover transition-transform duration-500', (sel || hov) ? 'scale-105' : 'scale-100')} />
-                            <div className="absolute inset-0 bg-gradient-to-t from-[#060e67]/95 via-[#060e67]/45 to-transparent" />
+                            <div className="absolute inset-0 bg-gradient-to-t from-navy/95 via-navy/45 to-transparent" />
                             <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-transparent" />
                             {sel && (
-                              <div className="absolute right-2.5 top-2.5 flex size-6 items-center justify-center rounded-full bg-[#fa7304] shadow-lg shadow-[#fa7304]/40">
+                              <div className="absolute right-2.5 top-2.5 flex size-6 items-center justify-center rounded-full bg-accent shadow-lg shadow-accent/40">
                                 <Check size={11} className="text-white" strokeWidth={3} />
                               </div>
                             )}
                             <div className="absolute inset-x-0 bottom-0 p-3.5">
                               {c.category && (
-                                <span className="mb-1.5 inline-block rounded-md bg-[#fa7304]/85 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.16em] text-white">{c.category}</span>
+                                <span className="mb-1.5 inline-block rounded-md bg-accent/85 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.16em] text-white">{c.category}</span>
                               )}
-                              <h4 className="font-['Unbounded'] text-[11px] font-bold leading-snug tracking-wide text-white">{c.title}</h4>
+                              <h4 className="font-display text-[11px] font-bold leading-snug tracking-wide text-white">{c.title}</h4>
                               {c.duration && (
                                 <p className="mt-1 flex items-center gap-1 text-[10px] text-white/55"><Clock size={9} />{c.duration}</p>
                               )}
                               <div className={cx('mt-2.5 inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[10px] font-bold transition-all duration-200',
-                                sel ? 'bg-[#fa7304] text-white' : 'bg-white/15 text-white/70 group-hover:bg-white/25 group-hover:text-white')}>
+                                sel ? 'bg-accent text-white' : 'bg-white/15 text-white/70 group-hover:bg-white/25 group-hover:text-white')}>
                                 {sel ? <><Check size={9} strokeWidth={3} /> Selected</> : 'Select'}
                               </div>
                             </div>
@@ -679,28 +627,28 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
                           className={cx(
                             'group relative overflow-hidden rounded-2xl text-left transition-all duration-300 focus:outline-none',
                             sel
-                              ? 'shadow-[0_8px_28px_rgba(250,115,4,0.28)] ring-[2.5px] ring-[#fa7304]'
+                              ? 'shadow-[0_8px_28px_rgba(250,115,4,0.28)] ring-[2.5px] ring-accent'
                               : 'shadow-[0_4px_14px_rgba(6,14,103,0.1)] ring-1 ring-white/0 hover:shadow-[0_8px_22px_rgba(6,14,103,0.16)]',
                           )}
                           style={{ aspectRatio: '3/4' }}
                         >
                           <img src={c.image} alt={title}
                             className={cx('absolute inset-0 h-full w-full object-cover transition-transform duration-500', (sel || hov) ? 'scale-105' : 'scale-100')} />
-                          <div className="absolute inset-0 bg-gradient-to-t from-[#060e67]/95 via-[#060e67]/45 to-transparent" />
+                          <div className="absolute inset-0 bg-gradient-to-t from-navy/95 via-navy/45 to-transparent" />
                           <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-transparent" />
                           {sel && (
-                            <div className="absolute right-2.5 top-2.5 flex size-6 items-center justify-center rounded-full bg-[#fa7304] shadow-lg shadow-[#fa7304]/40">
+                            <div className="absolute right-2.5 top-2.5 flex size-6 items-center justify-center rounded-full bg-accent shadow-lg shadow-accent/40">
                               <Check size={11} className="text-white" strokeWidth={3} />
                             </div>
                           )}
                           <div className="absolute inset-x-0 bottom-0 p-3.5">
-                            <span className="mb-1.5 inline-block rounded-md bg-[#fa7304]/85 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.16em] text-white">Consulting</span>
-                            <h4 className="font-['Unbounded'] text-[11px] font-bold leading-snug tracking-wide text-white">{title}</h4>
+                            <span className="mb-1.5 inline-block rounded-md bg-accent/85 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.16em] text-white">Consulting</span>
+                            <h4 className="font-display text-[11px] font-bold leading-snug tracking-wide text-white">{title}</h4>
                             {c.duration && (
                               <p className="mt-1 flex items-center gap-1 text-[10px] text-white/55"><Clock size={9} />{c.duration}</p>
                             )}
                             <div className={cx('mt-2.5 inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[10px] font-bold transition-all duration-200',
-                              sel ? 'bg-[#fa7304] text-white' : 'bg-white/15 text-white/70 group-hover:bg-white/25 group-hover:text-white')}>
+                              sel ? 'bg-accent text-white' : 'bg-white/15 text-white/70 group-hover:bg-white/25 group-hover:text-white')}>
                               {sel ? <><Check size={9} strokeWidth={3} /> Selected</> : 'Select'}
                             </div>
                           </div>
@@ -713,7 +661,7 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
                 {/* ── Delivery mode selector ── */}
                 {(course || consultingService) && courseDeliveryModes.length > 0 && (
                   <div className="mt-7">
-                    <h4 className="mb-3 font-['Unbounded'] text-[13px] font-bold text-[#060e67]">Delivery Mode</h4>
+                    <h4 className="mb-3 font-display text-[13px] font-bold text-navy">Delivery Mode</h4>
                     <div className="grid grid-cols-3 gap-2">
                       {courseDeliveryModes.map((dm) => {
                         const cfg = MODE_SELECTOR_CONFIG[dm.mode]
@@ -737,21 +685,21 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
                 {/* ── Session picker (training only) ── */}
                 {!isConsulting && course && course.sessions?.length > 0 && (
                   <div className="mt-8 space-y-3">
-                    <h4 className="font-['Unbounded'] text-[13px] font-bold text-[#060e67]">Select session</h4>
+                    <h4 className="font-display text-[13px] font-bold text-navy">Select session</h4>
                     <div className="space-y-2">
                       {course.sessions.map((s) => {
                         const sel = selectedSessionId === s.id
                         return (
                           <button key={s.id} type="button" onClick={() => setSelectedSessionId(s.id)}
                             className={cx('flex w-full items-center justify-between rounded-xl border-2 px-4 py-3 text-left transition',
-                              sel ? 'border-[#fa7304] bg-[#fa7304]/5' : 'border-[#e4eaf5] bg-white hover:border-[#060e67]/20')}>
+                              sel ? 'border-accent bg-accent/5' : 'border-[#e4eaf5] bg-white hover:border-navy/20')}>
                             <div>
-                              <p className="text-[13px] font-bold text-[#060e67]">
+                              <p className="text-[13px] font-bold text-navy">
                                 {new Date(s.startsAt).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}
                               </p>
-                              <p className="text-[11px] text-[#060e67]/50">{s.location || 'TBA'} · {s.seatsAvailable} seats left</p>
+                              <p className="text-[11px] text-navy/50">{s.location || 'TBA'} · {s.seatsAvailable} seats left</p>
                             </div>
-                            {sel && <Check size={16} className="text-[#fa7304]" strokeWidth={3} />}
+                            {sel && <Check size={16} className="text-accent" strokeWidth={3} />}
                           </button>
                         )
                       })}
@@ -770,19 +718,19 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
               <div className="px-6 py-6 pb-20">
                 <div className="mb-8">
                   <div className="flex items-center gap-2">
-                    <div className="h-1 w-6 rounded-full bg-[#fa7304]" />
-                    <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#fa7304]">Step {stepN} of {totalSteps}</p>
+                    <div className="h-1 w-6 rounded-full bg-accent" />
+                    <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-accent">Step {stepN} of {totalSteps}</p>
                   </div>
-                  <h3 className="mt-2 font-['Unbounded'] text-[18px] font-bold text-[#060e67]">Tell us about you</h3>
-                  <p className="mt-1 text-[13px] leading-relaxed text-[#060e67]/50">
+                  <h3 className="mt-2 font-display text-[18px] font-bold text-navy">Tell us about you</h3>
+                  <p className="mt-1 text-[13px] leading-relaxed text-navy/50">
                     {isConsulting ? 'Provide your details and a brief about your project.' : 'Provide your professional details to personalize your experience.'}
                   </p>
                 </div>
 
                 {/* Selected course/service pill */}
                 {(course || consultingService) && (
-                  <div className="group relative mb-10 overflow-hidden rounded-[24px] bg-white p-4 shadow-[0_10px_30px_-10px_rgba(6,14,103,0.12)] border border-[#060e67]/5">
-                    <div className="absolute right-0 top-0 -mr-4 -mt-4 size-24 rounded-full bg-[#fa7304]/5 blur-2xl" />
+                  <div className="group relative mb-10 overflow-hidden rounded-[24px] bg-white p-4 shadow-[0_10px_30px_-10px_rgba(6,14,103,0.12)] border border-navy/5">
+                    <div className="absolute right-0 top-0 -mr-4 -mt-4 size-24 rounded-full bg-accent/5 blur-2xl" />
                     <div className="flex items-center gap-4">
                       <div className="relative size-14 shrink-0 overflow-hidden rounded-2xl shadow-sm">
                         <img
@@ -793,26 +741,26 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
                         <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
                       </div>
                       <div className="min-w-0">
-                        <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#fa7304]">
+                        <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-accent">
                           {isConsulting ? 'Selected Service' : 'Reserved Course'}
                         </p>
-                        <h4 className="mt-1 truncate font-['Unbounded'] text-[14px] font-bold text-[#060e67]">
+                        <h4 className="mt-1 truncate font-display text-[14px] font-bold text-navy">
                           {isConsulting ? consultingTitle : course?.title}
                         </h4>
                         <div className="mt-1.5 flex flex-wrap items-center gap-3">
-                          <span className="flex items-center gap-1 text-[11px] font-medium text-[#060e67]/40">
-                            <Clock size={11} className="text-[#fa7304]" />
+                          <span className="flex items-center gap-1 text-[11px] font-medium text-navy/70">
+                            <Clock size={11} className="text-accent" />
                             {isConsulting ? consultingService.duration : course?.duration || 'Flexible'}
                           </span>
-                          <span className="h-3 w-px bg-[#060e67]/10" />
-                          <span className="flex items-center gap-1 text-[11px] font-medium text-[#060e67]/40">
+                          <span className="h-3 w-px bg-navy/10" />
+                          <span className="flex items-center gap-1 text-[11px] font-medium text-navy/70">
                             {deliveryMode === 'elearning' ? <Monitor size={11} className="text-emerald-500" />
                               : deliveryMode === 'webinar' ? <Video size={11} className="text-violet-500" />
-                              : <GraduationCap size={11} className="text-[#1a3bcc]" />}
+                              : <GraduationCap size={11} className="text-royal" />}
                             {deliveryMode === 'elearning' ? 'E-Learning' : deliveryMode === 'webinar' ? 'Webinar' : isConsulting ? 'On-Site' : 'Classroom'}
                           </span>
-                          <span className="h-3 w-px bg-[#060e67]/10" />
-                          <span className="flex items-center gap-1 text-[11px] font-medium text-[#060e67]/40">
+                          <span className="h-3 w-px bg-navy/10" />
+                          <span className="flex items-center gap-1 text-[11px] font-medium text-navy/70">
                             <Shield size={11} className="text-emerald-500" />{isConsulting ? 'Expert Team' : 'Secure Seat'}
                           </span>
                         </div>
@@ -825,11 +773,11 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
                   {/* Personal Info */}
                   <div className="relative">
                     <div className="mb-6 flex items-center gap-3">
-                      <div className="flex size-8 items-center justify-center rounded-lg bg-[#060e67] text-white shadow-[0_4px_12px_rgba(6,14,103,0.2)]">
+                      <div className="flex size-8 items-center justify-center rounded-lg bg-navy text-white shadow-[0_4px_12px_rgba(6,14,103,0.2)]">
                         <User size={14} />
                       </div>
-                      <h4 className="font-['Unbounded'] text-[12px] font-bold uppercase tracking-wider text-[#060e67]">Identity Profile</h4>
-                      <div className="h-px flex-1 bg-gradient-to-r from-[#060e67]/10 to-transparent" />
+                      <h4 className="font-display text-[12px] font-bold uppercase tracking-wider text-navy">Identity Profile</h4>
+                      <div className="h-px flex-1 bg-gradient-to-r from-navy/10 to-transparent" />
                     </div>
                     <div className="grid gap-x-5 gap-y-7 sm:grid-cols-2">
                       <ModernField label="First Name" value={form.firstName} onChange={set('firstName')} placeholder="e.g. Abebe" icon={User} required />
@@ -842,13 +790,13 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
                   {/* Career & Org */}
                   <div className="relative">
                     <div className="mb-6 flex items-center gap-3">
-                      <div className="flex size-8 items-center justify-center rounded-lg bg-[#fa7304] text-white shadow-[0_4px_12px_rgba(250,115,4,0.2)]">
+                      <div className="flex size-8 items-center justify-center rounded-lg bg-accent text-white shadow-[0_4px_12px_rgba(250,115,4,0.2)]">
                         {isConsulting ? <Briefcase size={14} /> : <GraduationCap size={14} />}
                       </div>
-                      <h4 className="font-['Unbounded'] text-[12px] font-bold uppercase tracking-wider text-[#060e67]">
+                      <h4 className="font-display text-[12px] font-bold uppercase tracking-wider text-navy">
                         {isConsulting ? 'Organisation' : 'Professional Context'}
                       </h4>
-                      <div className="h-px flex-1 bg-gradient-to-r from-[#fa7304]/10 to-transparent" />
+                      <div className="h-px flex-1 bg-gradient-to-r from-accent/10 to-transparent" />
                     </div>
                     <div className="grid gap-x-5 gap-y-7 sm:grid-cols-2">
                       <ModernField label="Organisation" value={form.organization} onChange={set('organization')} placeholder="Company, NGO or Self" icon={FileText} />
@@ -857,10 +805,10 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
                   </div>
 
                   {/* Notes / Project brief */}
-                  <div className="rounded-2xl bg-white p-5 border border-[#060e67]/5">
+                  <div className="rounded-2xl bg-white p-5 border border-navy/5">
                     <div className="mb-4 flex items-center gap-2">
-                      <MessageSquare size={13} className="text-[#fa7304]" />
-                      <label className="text-[11px] font-bold uppercase tracking-wider text-[#060e67]/60">
+                      <MessageSquare size={13} className="text-accent" />
+                      <label className="text-[11px] font-bold uppercase tracking-wider text-navy/60">
                         {isConsulting ? 'Project Description (Optional)' : 'Additional Notes (Optional)'}
                       </label>
                     </div>
@@ -871,7 +819,7 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
                       placeholder={isConsulting
                         ? 'Describe the scope, goals, or any specific requirements for your consulting project…'
                         : 'Any specific goals or requirements for this training?'}
-                      className="w-full resize-none rounded-xl border-2 border-[#f0f2f8] bg-[#f8faff] p-4 text-[13px] font-medium text-[#060e67] outline-none transition-all placeholder:text-[#060e67]/20 focus:border-[#fa7304]/30 focus:bg-white"
+                      className="w-full resize-none rounded-xl border-2 border-[#f0f2f8] bg-surface p-4 text-[13px] font-medium text-navy outline-none transition-all placeholder:text-navy/55 focus:border-accent/30 focus:bg-white"
                     />
                   </div>
                 </div>
@@ -882,9 +830,9 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
             {step === 3 && !isConsulting && (
               <div className="px-6 py-6 space-y-6">
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#fa7304]">Step {stepN} of {totalSteps}</p>
-                  <h3 className="mt-1 font-['Unbounded'] text-[17px] font-bold text-[#060e67]">How would you like to pay?</h3>
-                  <p className="mt-1 text-[12px] text-[#060e67]/48">Choose your preferred payment method.</p>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-accent">Step {stepN} of {totalSteps}</p>
+                  <h3 className="mt-1 font-display text-[17px] font-bold text-navy">How would you like to pay?</h3>
+                  <p className="mt-1 text-[12px] text-navy/48">Choose your preferred payment method.</p>
                 </div>
 
                 <div className="grid gap-3 sm:grid-cols-3">
@@ -894,21 +842,21 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
                     return (
                       <button key={m.id} type="button" onClick={() => setPaymentMethod(m.id)}
                         className={cx('group relative overflow-hidden rounded-2xl border-2 p-4 text-left transition-all duration-250',
-                          active ? 'border-[#060e67] bg-[#060e67] shadow-[0_8px_28px_rgba(6,14,103,0.22)]' : 'border-[#e4eaf5] bg-white hover:border-[#060e67]/25 hover:shadow-md')}>
+                          active ? 'border-navy bg-navy shadow-[0_8px_28px_rgba(6,14,103,0.22)]' : 'border-[#e4eaf5] bg-white hover:border-navy/25 hover:shadow-md')}>
                         {active && <div className="pointer-events-none absolute -right-6 -top-6 size-24 rounded-full opacity-20 blur-2xl" style={{ background: m.color }} />}
                         <div className="relative space-y-3">
-                          <div className={cx('flex size-10 items-center justify-center rounded-xl transition-all', active ? 'bg-white/15 text-white' : 'bg-[#060e67]/7 text-[#060e67]')}>
+                          <div className={cx('flex size-10 items-center justify-center rounded-xl transition-all', active ? 'bg-white/15 text-white' : 'bg-navy/7 text-navy')}>
                             <Icon size={18} />
                           </div>
                           <div>
                             <div className="flex items-center gap-2">
-                              <p className={cx('text-[13px] font-bold', active ? 'text-white' : 'text-[#060e67]')}>{m.label}</p>
+                              <p className={cx('text-[13px] font-bold', active ? 'text-white' : 'text-navy')}>{m.label}</p>
                               <span className={cx('rounded-md px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide',
-                                active ? 'bg-white/18 text-white/80' : 'bg-[#060e67]/8 text-[#060e67]/50')}>{m.badge}</span>
+                                active ? 'bg-white/18 text-white/80' : 'bg-navy/8 text-navy/50')}>{m.badge}</span>
                             </div>
-                            <p className={cx('mt-0.5 text-[11px]', active ? 'text-white/55' : 'text-[#060e67]/42')}>{m.sub}</p>
+                            <p className={cx('mt-0.5 text-[11px]', active ? 'text-white/55' : 'text-navy/42')}>{m.sub}</p>
                           </div>
-                          <div className={cx('flex size-4 items-center justify-center rounded-full border-2 transition-all', active ? 'border-[#fa7304] bg-[#fa7304]' : 'border-[#d5dff0]')}>
+                          <div className={cx('flex size-4 items-center justify-center rounded-full border-2 transition-all', active ? 'border-accent bg-accent' : 'border-[#d5dff0]')}>
                             {active && <Check size={7} className="text-white" strokeWidth={3} />}
                           </div>
                         </div>
@@ -921,13 +869,13 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
                   <div className="overflow-hidden rounded-2xl bg-white shadow-[0_6px_24px_rgba(6,14,103,0.07)]">
                     <div className="h-1 w-full" style={{ background: 'linear-gradient(90deg, #fa7304, #ffa04d)' }} />
                     <div className="flex items-start gap-5 p-5">
-                      <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[#fa7304]/10 text-[#fa7304]"><Zap size={20} /></div>
+                      <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-accent/10 text-accent"><Zap size={20} /></div>
                       <div>
-                        <p className="font-['Unbounded'] text-[13px] font-bold text-[#060e67]">Redirect to Chapa</p>
-                        <p className="mt-1.5 text-[12px] leading-relaxed text-[#060e67]/55">After confirming, you'll be securely redirected to Chapa's checkout.</p>
+                        <p className="font-display text-[13px] font-bold text-navy">Redirect to Chapa</p>
+                        <p className="mt-1.5 text-[12px] leading-relaxed text-navy/55">After confirming, you'll be securely redirected to Chapa's checkout.</p>
                         <div className="mt-3 flex flex-wrap gap-2">
                           {['Telebirr', 'CBE Birr', 'Bank Cards', 'Hello Cash'].map((t) => (
-                            <span key={t} className="rounded-full bg-[#f4f6fc] px-2.5 py-1 text-[10px] font-semibold text-[#060e67]/60">{t}</span>
+                            <span key={t} className="rounded-full bg-[#f4f6fc] px-2.5 py-1 text-[10px] font-semibold text-navy/60">{t}</span>
                           ))}
                         </div>
                         <div className="mt-3 flex items-center gap-1.5 text-[11px] font-semibold text-emerald-600"><Shield size={11} /> Instant confirmation after payment</div>
@@ -941,12 +889,12 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
                     <div className="overflow-hidden rounded-2xl bg-white shadow-[0_6px_24px_rgba(6,14,103,0.07)]">
                       <div className="h-1 w-full bg-[#1a56db]" />
                       <div className="p-5">
-                        <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.18em] text-[#060e67]/35">Transfer funds to</p>
+                        <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.18em] text-navy/65">Transfer funds to</p>
                         <div className="space-y-3">
                           {[{ k: 'Bank', v: 'Commercial Bank of Ethiopia' }, { k: 'Account name', v: 'Africon Training Center' }, { k: 'Account number', v: '1000XXXXXXXXXX' }].map(({ k, v }) => (
                             <div key={k} className="flex items-center justify-between gap-4 border-b border-[#f0f3fa] pb-2.5 last:border-0 last:pb-0">
-                              <span className="text-[12px] text-[#060e67]/40">{k}</span>
-                              <span className="text-[13px] font-bold text-[#060e67]">{v}</span>
+                              <span className="text-[12px] text-navy/70">{k}</span>
+                              <span className="text-[13px] font-bold text-navy">{v}</span>
                             </div>
                           ))}
                         </div>
@@ -961,13 +909,13 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
                     <div className="overflow-hidden rounded-2xl bg-white shadow-[0_6px_24px_rgba(6,14,103,0.07)]">
                       <div className="h-1 w-full bg-[#059669]" />
                       <div className="p-5">
-                        <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.18em] text-[#060e67]/35">Send to wallet number</p>
+                        <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.18em] text-navy/65">Send to wallet number</p>
                         <div className="grid gap-3 sm:grid-cols-3">
                           {[{ name: 'Telebirr', num: '+251 9XX XXX XXX', icon: '📱' }, { name: 'M-Pesa', num: '+251 9XX XXX XXX', icon: '💚' }, { name: 'Hello Cash', num: '+251 9XX XXX XXX', icon: '💛' }].map((w) => (
                             <div key={w.name} className="rounded-xl bg-[#f4f6fc] p-3 text-center">
                               <p className="text-lg">{w.icon}</p>
-                              <p className="mt-1 text-[12px] font-bold text-[#060e67]">{w.name}</p>
-                              <p className="mt-0.5 text-[10px] text-[#060e67]/45">{w.num}</p>
+                              <p className="mt-1 text-[12px] font-bold text-navy">{w.name}</p>
+                              <p className="mt-0.5 text-[10px] text-navy/45">{w.num}</p>
                             </div>
                           ))}
                         </div>
@@ -984,26 +932,26 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
               <div className="space-y-7 px-6 py-6 pb-20">
                 <div className="mb-4">
                   <div className="flex items-center gap-2">
-                    <div className="h-1 w-6 rounded-full bg-[#fa7304]" />
-                    <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#fa7304]">Step {stepN} of {totalSteps}</p>
+                    <div className="h-1 w-6 rounded-full bg-accent" />
+                    <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-accent">Step {stepN} of {totalSteps}</p>
                   </div>
-                  <h3 className="mt-2 font-['Unbounded'] text-[18px] font-bold text-[#060e67]">Review & Submit</h3>
-                  <p className="mt-1 text-[13px] leading-relaxed text-[#060e67]/50">Confirm your details before sending the inquiry to our team.</p>
+                  <h3 className="mt-2 font-display text-[18px] font-bold text-navy">Review & Submit</h3>
+                  <p className="mt-1 text-[13px] leading-relaxed text-navy/50">Confirm your details before sending the inquiry to our team.</p>
                 </div>
 
                 {consultingService && (
-                  <div className="group relative overflow-hidden rounded-[24px] bg-[#060e67] p-5 shadow-[0_12px_40px_-8px_rgba(6,14,103,0.3)]">
+                  <div className="group relative overflow-hidden rounded-[24px] bg-navy p-5 shadow-[0_12px_40px_-8px_rgba(6,14,103,0.3)]">
                     <img src={consultingService.image} alt="" className="absolute inset-0 h-full w-full object-cover opacity-25 mix-blend-overlay transition-transform duration-700 group-hover:scale-105" />
-                    <div className="absolute inset-0 bg-gradient-to-r from-[#060e67] via-[#060e67]/80 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-r from-navy via-navy/80 to-transparent" />
                     <div className="relative z-10">
-                      <div className="flex items-center gap-2 text-[#fa7304]">
-                        <div className="size-1.5 animate-pulse rounded-full bg-[#fa7304]" />
+                      <div className="flex items-center gap-2 text-accent">
+                        <div className="size-1.5 animate-pulse rounded-full bg-accent" />
                         <span className="text-[9px] font-black uppercase tracking-[0.2em]">Requesting</span>
                       </div>
-                      <h4 className="mt-2 max-w-[80%] font-['Unbounded'] text-[15px] font-bold leading-tight text-white">{consultingTitle}</h4>
+                      <h4 className="mt-2 max-w-[80%] font-display text-[15px] font-bold leading-tight text-white">{consultingTitle}</h4>
                       <div className="mt-4 flex flex-wrap items-center gap-3">
                         <div className="flex items-center gap-2 rounded-lg bg-white/10 px-3 py-1.5 backdrop-blur-md">
-                          <Clock size={12} className="text-[#fa7304]" />
+                          <Clock size={12} className="text-accent" />
                           <span className="text-[11px] font-bold text-white/90">{consultingService.duration}</span>
                         </div>
                         <div className="flex items-center gap-2 rounded-lg bg-white/10 px-3 py-1.5 backdrop-blur-md">
@@ -1016,10 +964,10 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
                 )}
 
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="rounded-[20px] border border-[#060e67]/5 bg-white p-5 shadow-sm">
+                  <div className="rounded-[20px] border border-navy/5 bg-white p-5 shadow-sm">
                     <div className="mb-4 flex items-center gap-2">
-                      <User size={12} className="text-[#fa7304]" />
-                      <span className="text-[10px] font-black uppercase tracking-widest text-[#060e67]/30">Contact</span>
+                      <User size={12} className="text-accent" />
+                      <span className="text-[10px] font-black uppercase tracking-widest text-navy/60">Contact</span>
                     </div>
                     <div className="space-y-3">
                       <ReviewRow label="Full Name" value={fullName} />
@@ -1029,22 +977,22 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
                       {form.role && <ReviewRow label="Role" value={form.role} />}
                     </div>
                   </div>
-                  <div className="rounded-[20px] border border-[#060e67]/5 bg-white p-5 shadow-sm">
+                  <div className="rounded-[20px] border border-navy/5 bg-white p-5 shadow-sm">
                     <div className="mb-4 flex items-center gap-2">
-                      <Briefcase size={12} className="text-[#fa7304]" />
-                      <span className="text-[10px] font-black uppercase tracking-widest text-[#060e67]/30">Project</span>
+                      <Briefcase size={12} className="text-accent" />
+                      <span className="text-[10px] font-black uppercase tracking-widest text-navy/60">Project</span>
                     </div>
                     {form.note ? (
-                      <p className="text-[11px] font-semibold leading-relaxed text-[#060e67]">{form.note}</p>
+                      <p className="text-[11px] font-semibold leading-relaxed text-navy">{form.note}</p>
                     ) : (
-                      <p className="text-[12px] text-[#060e67]/30">No project description added</p>
+                      <p className="text-[12px] text-navy/60">No project description added</p>
                     )}
                   </div>
                 </div>
 
                 <div className="rounded-2xl border border-amber-100/50 bg-amber-50/50 p-4">
-                  <p className="text-[11px] leading-relaxed text-[#060e67]/60">
-                    By submitting, you agree that the above details are accurate. A member of our consulting team will contact you at <span className="font-bold text-[#060e67]">{form.email}</span> within 2 business days with a tailored proposal.
+                  <p className="text-[11px] leading-relaxed text-navy/60">
+                    By submitting, you agree that the above details are accurate. A member of our consulting team will contact you at <span className="font-bold text-navy">{form.email}</span> within 2 business days with a tailored proposal.
                   </p>
                 </div>
               </div>
@@ -1055,26 +1003,26 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
               <div className="px-6 py-6 pb-20 space-y-7">
                 <div className="mb-4">
                   <div className="flex items-center gap-2">
-                    <div className="h-1 w-6 rounded-full bg-[#fa7304]" />
-                    <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#fa7304]">Step {stepN} of {totalSteps}</p>
+                    <div className="h-1 w-6 rounded-full bg-accent" />
+                    <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-accent">Step {stepN} of {totalSteps}</p>
                   </div>
-                  <h3 className="mt-2 font-['Unbounded'] text-[18px] font-bold text-[#060e67]">Review Details</h3>
-                  <p className="mt-1 text-[13px] leading-relaxed text-[#060e67]/50">Verify everything is correct before final submission.</p>
+                  <h3 className="mt-2 font-display text-[18px] font-bold text-navy">Review Details</h3>
+                  <p className="mt-1 text-[13px] leading-relaxed text-navy/50">Verify everything is correct before final submission.</p>
                 </div>
 
                 {course && (
-                  <div className="group relative overflow-hidden rounded-[24px] bg-[#060e67] p-5 shadow-[0_12px_40px_-8px_rgba(6,14,103,0.3)]">
+                  <div className="group relative overflow-hidden rounded-[24px] bg-navy p-5 shadow-[0_12px_40px_-8px_rgba(6,14,103,0.3)]">
                     <img src={course.imageUrl || courseImageBySlug[course.slug]} alt="" className="absolute inset-0 h-full w-full object-cover opacity-25 mix-blend-overlay transition-transform duration-700 group-hover:scale-105" />
-                    <div className="absolute inset-0 bg-gradient-to-r from-[#060e67] via-[#060e67]/80 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-r from-navy via-navy/80 to-transparent" />
                     <div className="relative z-10">
-                      <div className="flex items-center gap-2 text-[#fa7304]">
-                        <div className="size-1.5 rounded-full bg-[#fa7304] animate-pulse" />
+                      <div className="flex items-center gap-2 text-accent">
+                        <div className="size-1.5 rounded-full bg-accent animate-pulse" />
                         <span className="text-[9px] font-black uppercase tracking-[0.2em]">Enrolling In</span>
                       </div>
-                      <h4 className="mt-2 max-w-[80%] font-['Unbounded'] text-[15px] font-bold leading-tight text-white">{course.title}</h4>
+                      <h4 className="mt-2 max-w-[80%] font-display text-[15px] font-bold leading-tight text-white">{course.title}</h4>
                       <div className="mt-4 flex flex-wrap items-center gap-3">
                         <div className="flex items-center gap-2 rounded-lg bg-white/10 px-3 py-1.5 backdrop-blur-md">
-                          <Clock size={12} className="text-[#fa7304]" />
+                          <Clock size={12} className="text-accent" />
                           <span className="text-[11px] font-bold text-white/90">{course.duration}</span>
                         </div>
                         <div className="flex items-center gap-2 rounded-lg bg-white/10 px-3 py-1.5 backdrop-blur-md">
@@ -1085,17 +1033,17 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
                             {deliveryMode === 'elearning' ? 'E-Learning' : deliveryMode === 'webinar' ? 'Webinar' : 'Classroom'}
                           </span>
                         </div>
-                        {course.price && <div className="text-white/40 font-bold text-[11px] uppercase tracking-widest">{course.price}</div>}
+                        {course.price && <div className="text-white/65 font-bold text-[11px] uppercase tracking-widest">{course.price}</div>}
                       </div>
                     </div>
                   </div>
                 )}
 
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="rounded-[20px] bg-white p-5 border border-[#060e67]/5 shadow-sm">
+                  <div className="rounded-[20px] bg-white p-5 border border-navy/5 shadow-sm">
                     <div className="mb-4 flex items-center gap-2">
-                      <User size={12} className="text-[#fa7304]" />
-                      <span className="text-[10px] font-black uppercase tracking-widest text-[#060e67]/30">Identity</span>
+                      <User size={12} className="text-accent" />
+                      <span className="text-[10px] font-black uppercase tracking-widest text-navy/60">Identity</span>
                     </div>
                     <div className="space-y-3">
                       <ReviewRow label="Full Name" value={fullName} />
@@ -1103,10 +1051,10 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
                       <ReviewRow label="Phone" value={form.phone} />
                     </div>
                   </div>
-                  <div className="rounded-[20px] bg-white p-5 border border-[#060e67]/5 shadow-sm">
+                  <div className="rounded-[20px] bg-white p-5 border border-navy/5 shadow-sm">
                     <div className="mb-4 flex items-center gap-2">
-                      <Banknote size={12} className="text-[#fa7304]" />
-                      <span className="text-[10px] font-black uppercase tracking-widest text-[#060e67]/30">Payment</span>
+                      <Banknote size={12} className="text-accent" />
+                      <span className="text-[10px] font-black uppercase tracking-widest text-navy/60">Payment</span>
                     </div>
                     <div className="space-y-3">
                       <ReviewRow label="Method" value={pmLabel} accent />
@@ -1120,8 +1068,8 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
                 </div>
 
                 <div className="rounded-2xl bg-amber-50/50 p-4 border border-amber-100/50">
-                  <p className="text-[11px] leading-relaxed text-[#060e67]/60">
-                    By confirming, you agree that your details are accurate. A confirmation SMS will be sent to <span className="text-[#060e67] font-bold">{form.phone}</span> once our team verifies your payment within 24 hours.
+                  <p className="text-[11px] leading-relaxed text-navy/60">
+                    By confirming, you agree that your details are accurate. A confirmation SMS will be sent to <span className="text-navy font-bold">{form.phone}</span> once our team verifies your payment within 24 hours.
                   </p>
                 </div>
               </div>
@@ -1137,12 +1085,12 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
             <div className="flex items-center justify-between gap-3">
               {step > startStep ? (
                 <button type="button" onClick={() => setStep((s) => s - 1)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#e4eaf5] px-4 py-2 text-[12px] font-bold text-[#060e67]/55 transition hover:border-[#fa7304]/25 hover:text-[#fa7304]">
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#e4eaf5] px-4 py-2 text-[12px] font-bold text-navy/55 transition hover:border-accent/25 hover:text-accent">
                   <ChevronLeft size={13} /> Back
                 </button>
               ) : (
                 <button type="button" onClick={onClose}
-                  className="rounded-xl border border-[#e4eaf5] px-4 py-2 text-[12px] font-bold text-[#060e67]/40 transition hover:text-[#060e67]">
+                  className="rounded-xl border border-[#e4eaf5] px-4 py-2 text-[12px] font-bold text-navy/70 transition hover:text-navy">
                   Cancel
                 </button>
               )}
@@ -1150,7 +1098,7 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
                 type="button"
                 onClick={step === maxStep ? handleConfirm : () => setStep((s) => s + 1)}
                 disabled={!canContinue || submitting}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#fa7304] px-5 py-2.5 text-[12px] font-bold text-white shadow-[0_4px_14px_rgba(250,115,4,0.30)] transition hover:bg-[#e56800] hover:shadow-[0_6px_18px_rgba(250,115,4,0.38)] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
+                className="inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-[12px] font-bold text-white shadow-[0_4px_14px_rgba(250,115,4,0.30)] transition hover:bg-accent-dark hover:shadow-[0_6px_18px_rgba(250,115,4,0.38)] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
               >
                 {footerBtnLabel}{' '}<ArrowRight size={13} />
               </button>
@@ -1180,9 +1128,9 @@ function ModernField({ label, icon: Icon, required, ...props }) {
   const [focused, setFocused] = useState(false)
   return (
     <div className="group relative">
-      <label className="flex items-center gap-1.5 px-0.5 text-[10px] font-[900] uppercase tracking-[0.18em] text-[#060e67]/35 transition-colors group-focus-within:text-[#fa7304]">
-        {Icon && <Icon size={10} className={cx('transition-colors', focused ? 'text-[#fa7304]' : 'text-[#060e67]/25')} />}
-        {label}{required && <span className="text-[#fa7304]">*</span>}
+      <label className="flex items-center gap-1.5 px-0.5 text-[10px] font-[900] uppercase tracking-[0.18em] text-navy/65 transition-colors group-focus-within:text-accent">
+        {Icon && <Icon size={10} className={cx('transition-colors', focused ? 'text-accent' : 'text-navy/55')} />}
+        {label}{required && <span className="text-accent">*</span>}
       </label>
       <div className="relative mt-2">
         <input
@@ -1190,12 +1138,12 @@ function ModernField({ label, icon: Icon, required, ...props }) {
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           className={cx(
-            'h-12 w-full rounded-xl border-2 bg-white px-4 text-[13px] font-semibold text-[#060e67] outline-none transition-all duration-250',
-            focused ? 'border-[#fa7304]/40 shadow-[0_4px_16px_rgba(250,115,4,0.08)]' : 'border-[#f0f2f8] group-hover:border-[#e2e8f5]',
+            'h-12 w-full rounded-xl border-2 bg-white px-4 text-[13px] font-semibold text-navy outline-none transition-all duration-250',
+            focused ? 'border-accent/40 shadow-[0_4px_16px_rgba(250,115,4,0.08)]' : 'border-[#f0f2f8] group-hover:border-[#e2e8f5]',
           )}
         />
         <div className={cx(
-          'absolute inset-x-4 bottom-0 h-[2px] bg-gradient-to-r from-transparent via-[#fa7304] to-transparent opacity-0 blur-[2px] transition-all duration-500',
+          'absolute inset-x-4 bottom-0 h-[2px] bg-gradient-to-r from-transparent via-accent to-transparent opacity-0 blur-[2px] transition-all duration-500',
           focused && 'opacity-60 scale-x-100', !focused && 'scale-x-0',
         )} />
       </div>
@@ -1209,9 +1157,9 @@ function PasswordField({ label, value, onChange, placeholder }) {
   const [focused, setFocused] = useState(false)
   return (
     <div className="group relative">
-      <label className="flex items-center gap-1.5 px-0.5 text-[10px] font-[900] uppercase tracking-[0.18em] text-[#060e67]/35 transition-colors group-focus-within:text-[#fa7304]">
-        <Lock size={10} className={cx('transition-colors', focused ? 'text-[#fa7304]' : 'text-[#060e67]/25')} />
-        {label}<span className="text-[#fa7304]">*</span>
+      <label className="flex items-center gap-1.5 px-0.5 text-[10px] font-[900] uppercase tracking-[0.18em] text-navy/65 transition-colors group-focus-within:text-accent">
+        <Lock size={10} className={cx('transition-colors', focused ? 'text-accent' : 'text-navy/55')} />
+        {label}<span className="text-accent">*</span>
       </label>
       <div className="relative mt-2">
         <input
@@ -1222,12 +1170,12 @@ function PasswordField({ label, value, onChange, placeholder }) {
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           className={cx(
-            'h-12 w-full rounded-xl border-2 bg-white pl-4 pr-12 text-[13px] font-semibold text-[#060e67] outline-none transition-all duration-250',
-            focused ? 'border-[#fa7304]/40 shadow-[0_4px_16px_rgba(250,115,4,0.08)]' : 'border-[#f0f2f8] group-hover:border-[#e2e8f5]',
+            'h-12 w-full rounded-xl border-2 bg-white pl-4 pr-12 text-[13px] font-semibold text-navy outline-none transition-all duration-250',
+            focused ? 'border-accent/40 shadow-[0_4px_16px_rgba(250,115,4,0.08)]' : 'border-[#f0f2f8] group-hover:border-[#e2e8f5]',
           )}
         />
         <button type="button" tabIndex={-1} onClick={() => setShow((v) => !v)}
-          className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#060e67]/30 transition hover:text-[#060e67]/60">
+          className="absolute right-3.5 top-1/2 -translate-y-1/2 text-navy/60 transition hover:text-navy/60">
           {show ? <EyeOff size={15} /> : <Eye size={15} />}
         </button>
       </div>
@@ -1239,11 +1187,11 @@ function PasswordField({ label, value, onChange, placeholder }) {
 function OpenField({ label, icon: Icon, ...props }) {
   return (
     <label className="block space-y-2">
-      <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#060e67]/32">
+      <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-navy/32">
         {Icon && <Icon size={10} />}{label}
       </span>
       <input {...props}
-        className="h-10 w-full border-0 border-b-2 border-[#e0e6f5] bg-transparent px-0 text-[14px] font-medium text-[#060e67] outline-none transition-all placeholder:text-[#060e67]/22 focus:border-[#fa7304]" />
+        className="h-10 w-full border-0 border-b-2 border-[#e0e6f5] bg-transparent px-0 text-[14px] font-medium text-navy outline-none transition-all placeholder:text-navy/22 focus:border-accent" />
     </label>
   )
 }
@@ -1255,7 +1203,7 @@ function ProofUploadSection({ label, placeholder, form, set, handleFile, fileRef
       <div className="p-5 space-y-4">
         <OpenField label={label} icon={FileText} value={form.txRef} onChange={set('txRef')} placeholder={placeholder} />
         <div className="space-y-1.5">
-          <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#060e67]/32">
+          <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-navy/32">
             <Upload size={10} /> Payment screenshot
           </span>
           <input ref={fileRef} type="file" accept="image/*" onChange={handleFile} className="hidden" />
@@ -1268,7 +1216,7 @@ function ProofUploadSection({ label, placeholder, form, set, handleFile, fileRef
             </div>
           ) : (
             <button type="button" onClick={() => fileRef.current?.click()}
-              className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#d5dff0] bg-[#f7f9fd] py-5 text-[12px] font-semibold text-[#060e67]/40 transition hover:border-[#fa7304]/40 hover:text-[#fa7304]">
+              className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#d5dff0] bg-[#f7f9fd] py-5 text-[12px] font-semibold text-navy/70 transition hover:border-accent/40 hover:text-accent">
               <Upload size={15} /> Upload screenshot
             </button>
           )}
@@ -1282,8 +1230,8 @@ function ProofUploadSection({ label, placeholder, form, set, handleFile, fileRef
 function ReviewRow({ label, value, accent }) {
   return (
     <div className="flex items-start justify-between gap-4 border-b border-[#f2f4fb] py-2 last:border-0">
-      <span className="text-[11px] text-[#060e67]/40 shrink-0">{label}</span>
-      <span className={cx('text-[12px] font-semibold text-right leading-snug', accent ? 'text-[#fa7304]' : 'text-[#060e67]')}>
+      <span className="text-[11px] text-navy/70 shrink-0">{label}</span>
+      <span className={cx('text-[12px] font-semibold text-right leading-snug', accent ? 'text-accent' : 'text-navy')}>
         {value || '—'}
       </span>
     </div>
@@ -1294,19 +1242,19 @@ function ReviewRow({ label, value, accent }) {
 function ConfirmationModal({ onClose, phone, email, referenceCode, isConsulting, consultingTitle }) {
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-5">
-      <div className="absolute inset-0 bg-[#060e67]/65 backdrop-blur-[5px]" />
+      <div className="absolute inset-0 bg-navy/65 backdrop-blur-[5px]" />
       <div className="relative z-10 w-full max-w-[420px] overflow-hidden rounded-3xl bg-white shadow-[0_24px_70px_rgba(6,14,103,0.28)]">
         <div className="h-1.5 w-full" style={{ background: 'linear-gradient(90deg, #fa7304 0%, #ffc17a 100%)' }} />
         <div className="px-7 pb-7 pt-6 text-center">
-          <div className={cx('mx-auto flex size-16 items-center justify-center rounded-full', isConsulting ? 'bg-orange-50 text-[#fa7304]' : 'bg-amber-50 text-amber-500')}>
+          <div className={cx('mx-auto flex size-16 items-center justify-center rounded-full', isConsulting ? 'bg-orange-50 text-accent' : 'bg-amber-50 text-amber-500')}>
             {isConsulting ? <Briefcase size={28} /> : <Clock size={28} />}
           </div>
-          <h3 className="mt-4 font-['Unbounded'] text-[16px] font-bold text-[#060e67]">
+          <h3 className="mt-4 font-display text-[16px] font-bold text-navy">
             {isConsulting ? 'Inquiry received!' : 'Booking received!'}
           </h3>
-          {referenceCode && <p className="mt-2 font-mono text-sm font-bold text-[#fa7304]">{referenceCode}</p>}
-          {isConsulting && consultingTitle && <p className="mt-1 text-[12px] font-semibold text-[#060e67]/60">{consultingTitle}</p>}
-          <p className="mt-2 text-[13px] leading-relaxed text-[#060e67]/50">
+          {referenceCode && <p className="mt-2 font-mono text-sm font-bold text-accent">{referenceCode}</p>}
+          {isConsulting && consultingTitle && <p className="mt-1 text-[12px] font-semibold text-navy/60">{consultingTitle}</p>}
+          <p className="mt-2 text-[13px] leading-relaxed text-navy/50">
             {isConsulting
               ? 'Our consulting team has received your request and will review it promptly.'
               : 'Your application is submitted. Our team is now reviewing your payment — this usually takes less than 24 hours.'}
@@ -1317,19 +1265,19 @@ function ConfirmationModal({ onClose, phone, email, referenceCode, isConsulting,
             {isConsulting ? 'Under review' : 'Payment under review'}
           </div>
           <div className="mt-5 rounded-2xl bg-[#f4f6fc] p-4 text-left space-y-3">
-            <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#060e67]/32">What happens next</p>
+            <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-navy/32">What happens next</p>
             {(isConsulting
               ? ['Our team reviews your inquiry (within 2 business days)', `We'll reach out to ${email || 'your email'} with a tailored proposal`, 'A dedicated consultant is assigned to your project']
               : ['Our team verifies your payment (within 24 hrs)', `You'll receive an SMS confirmation to ${phone || 'your number'}`, 'Your seat is officially reserved after SMS']
             ).map((item, i) => (
               <div key={i} className="flex items-start gap-3">
-                <div className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-[#060e67] text-white text-[9px] font-bold">{i + 1}</div>
-                <p className="text-[12px] leading-relaxed text-[#060e67]/58">{item}</p>
+                <div className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-navy text-white text-[9px] font-bold">{i + 1}</div>
+                <p className="text-[12px] leading-relaxed text-navy/58">{item}</p>
               </div>
             ))}
           </div>
           <button type="button" onClick={onClose}
-            className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#060e67] py-3 text-[13px] font-bold text-white transition hover:bg-[#0c157f]">
+            className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-navy py-3 text-[13px] font-bold text-white transition hover:bg-[#0c157f]">
             Got it — close <ArrowRight size={13} />
           </button>
         </div>

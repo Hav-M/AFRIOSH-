@@ -27,7 +27,7 @@ export function PageHero({ title, subtitle, imageSrc, imageClassName = 'object-[
           alt=""
           className={`absolute inset-0 h-full w-full object-cover ${imageClassName}`}
         />
-        <div className="absolute inset-0 bg-[#c7dbf4]/50" />
+        <div className="absolute inset-0 bg-sky/50" />
 
         <DotPattern
           patternId={`${patternId}-left`}
@@ -39,11 +39,11 @@ export function PageHero({ title, subtitle, imageSrc, imageClassName = 'object-[
         />
 
         <div className="relative z-10 mx-auto flex min-h-[488px] max-w-[920px] flex-col items-center justify-end px-6 pb-14 pt-[200px] text-center sm:pt-[210px]">
-          <h1 className="font-['Unbounded'] text-[28px] font-bold leading-tight tracking-wide text-[#060e67] sm:text-[36px] lg:text-[40px]">
+          <h1 className="font-display text-[28px] font-bold leading-tight tracking-wide text-navy sm:text-[36px] lg:text-[40px]">
             {title}
           </h1>
           {subtitle && (
-            <p className="mt-4 text-lg text-[#060e67] sm:text-[26px]">{subtitle}</p>
+            <p className="mt-4 text-lg text-navy sm:text-[26px]">{subtitle}</p>
           )}
         </div>
       </div>

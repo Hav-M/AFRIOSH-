@@ -60,7 +60,7 @@ function TeamMember({ member, index }) {
 
         {/* Offset decorative border */}
         <div
-          className={`pointer-events-none absolute inset-0 rounded-[28px] border border-[#fa7304]/20 transition-transform duration-500 ${
+          className={`pointer-events-none absolute inset-0 rounded-[28px] border border-accent/20 transition-transform duration-500 ${
             imageLeft ? 'translate-x-4 translate-y-4' : '-translate-x-4 translate-y-4'
           }`}
         />
@@ -74,28 +74,28 @@ function TeamMember({ member, index }) {
           />
 
           {/* Bottom gradient overlay */}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#02041e] via-[#060e67]/35 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#02041e] via-navy/35 to-transparent" />
 
           {/* Number badge — top left */}
-          <div className="absolute left-5 top-5 flex size-10 items-center justify-center rounded-xl bg-[#fa7304] shadow-[0_4px_14px_rgba(250,115,4,0.5)]">
-            <span className="font-['Unbounded'] text-[12px] font-black text-white">{num}</span>
+          <div className="absolute left-5 top-5 flex size-10 items-center justify-center rounded-xl bg-accent shadow-[0_4px_14px_rgba(250,115,4,0.5)]">
+            <span className="font-display text-[12px] font-black text-white">{num}</span>
           </div>
 
           {/* Cert count — top right */}
           <div className="absolute right-5 top-5 flex items-center gap-1.5 rounded-full border border-white/15 bg-black/35 px-3 py-1.5 backdrop-blur-sm">
-            <span className="text-[10px] font-bold text-[#fa7304]">{member.credentials.length}</span>
+            <span className="text-[10px] font-bold text-accent">{member.credentials.length}</span>
             <span className="text-[10px] text-white/50">Certs</span>
           </div>
 
           {/* Name plate */}
           <div className="absolute bottom-0 left-0 right-0 p-7">
             <div className="mb-2 flex items-center gap-2.5">
-              <div className="h-[1.5px] w-5 bg-[#fa7304]" />
-              <span className="text-[9px] font-black uppercase tracking-[0.28em] text-[#fa7304]">
+              <div className="h-[1.5px] w-5 bg-accent" />
+              <span className="text-[9px] font-black uppercase tracking-[0.28em] text-accent">
                 {member.roles[0]}
               </span>
             </div>
-            <h3 className="font-['Unbounded'] text-[22px] font-bold leading-tight text-white">
+            <h3 className="font-display text-[22px] font-bold leading-tight text-white">
               {member.name}
             </h3>
           </div>
@@ -108,7 +108,7 @@ function TeamMember({ member, index }) {
         {/* Background watermark number */}
         <span
           aria-hidden
-          className="pointer-events-none absolute -right-4 -top-8 select-none font-['Unbounded'] text-[130px] font-black leading-none"
+          className="pointer-events-none absolute -right-4 -top-8 select-none font-display text-[130px] font-black leading-none"
           style={{ color: 'rgba(255,255,255,0.03)' }}
         >
           {num}
@@ -119,7 +119,7 @@ function TeamMember({ member, index }) {
           {member.roles.map((role) => (
             <span
               key={role}
-              className="rounded-full border border-[#fa7304]/30 bg-[#fa7304]/10 px-4 py-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-[#fa7304]"
+              className="rounded-full border border-accent/30 bg-accent/10 px-4 py-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-accent"
             >
               {role}
             </span>
@@ -134,13 +134,13 @@ function TeamMember({ member, index }) {
         {/* Thin divider */}
         <div className="flex items-center gap-3">
           <div className="h-px flex-1 bg-white/8" />
-          <div className="size-1 rounded-full bg-[#fa7304]/50" />
+          <div className="size-1 rounded-full bg-accent/50" />
           <div className="h-px w-6 bg-white/8" />
         </div>
 
         {/* Credentials */}
         <div>
-          <p className="mb-3 text-[9px] font-black uppercase tracking-[0.24em] text-white/25">
+          <p className="mb-3 text-[9px] font-black uppercase tracking-[0.24em] text-white/55">
             Credentials &amp; Certifications
           </p>
           <div className="flex flex-wrap gap-2">
@@ -156,11 +156,11 @@ function TeamMember({ member, index }) {
         </div>
 
         {/* Experience block */}
-        <div className="rounded-2xl border-l-2 border-[#fa7304]/55 bg-white/[0.025] p-6">
-          <h4 className="font-['Unbounded'] text-[12px] font-bold text-[#fa7304]">
+        <div className="rounded-2xl border-l-2 border-accent/55 bg-white/[0.025] p-6">
+          <h4 className="font-display text-[12px] font-bold text-accent">
             {member.experienceTitle}
           </h4>
-          <p className="mt-3 text-[13px] leading-relaxed text-[#c7dbf4]/65">
+          <p className="mt-3 text-[13px] leading-relaxed text-sky/65">
             {member.experienceText}
           </p>
         </div>
@@ -172,7 +172,7 @@ function TeamMember({ member, index }) {
               key={label}
               href="#"
               aria-label={label}
-              className="flex size-10 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.04] text-white/35 transition-all duration-300 hover:border-[#fa7304]/50 hover:bg-[#fa7304]/15 hover:text-[#fa7304]"
+              className="flex size-10 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.04] text-white/60 transition-all duration-300 hover:border-accent/50 hover:bg-accent/15 hover:text-accent"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -200,15 +200,15 @@ export function TeamSection({ showBanner = true }) {
   return (
     <section
       id="team"
-      className="relative w-full overflow-hidden bg-[#060e67]"
+      className="relative w-full overflow-hidden bg-navy"
       style={{
         backgroundImage: 'radial-gradient(rgba(255,255,255,0.022) 1px, transparent 1px)',
         backgroundSize: '28px 28px',
       }}
     >
       {/* Ambient glows */}
-      <div className="pointer-events-none absolute -top-40 left-1/4 h-[500px] w-[500px] rounded-full bg-[#fa7304]/[0.06] blur-[150px]" />
-      <div className="pointer-events-none absolute -bottom-40 right-1/4 h-[500px] w-[500px] rounded-full bg-[#fa7304]/[0.04] blur-[150px]" />
+      <div className="pointer-events-none absolute -top-40 left-1/4 h-[500px] w-[500px] rounded-full bg-accent/[0.06] blur-[150px]" />
+      <div className="pointer-events-none absolute -bottom-40 right-1/4 h-[500px] w-[500px] rounded-full bg-accent/[0.04] blur-[150px]" />
 
       {showBanner && (
         <SectionBanner
@@ -233,9 +233,9 @@ export function TeamSection({ showBanner = true }) {
                 <div className="mb-20 flex items-center gap-4 lg:mb-28">
                   <div className="h-px flex-1 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
                   <div className="flex items-center gap-2">
-                    <div className="size-1 rounded-full bg-[#fa7304]/30" />
-                    <div className="size-1.5 rounded-full bg-[#fa7304]/60" />
-                    <div className="size-1 rounded-full bg-[#fa7304]/30" />
+                    <div className="size-1 rounded-full bg-accent/30" />
+                    <div className="size-1.5 rounded-full bg-accent/60" />
+                    <div className="size-1 rounded-full bg-accent/30" />
                   </div>
                   <div className="h-px flex-1 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
                 </div>

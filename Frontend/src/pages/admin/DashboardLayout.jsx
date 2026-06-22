@@ -8,11 +8,11 @@ export function DashboardLayout() {
   const [isCollapsed, setIsCollapsed] = useState(false)
 
   return (
-    <div className="flex min-h-screen bg-[#f4f7fc]">
+    <div className="flex min-h-screen bg-surface-alt">
       {/* Background decoration for that high-end feel */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute -top-[10%] -left-[10%] w-[40%] h-[40%] bg-[#fa7304]/5 rounded-full blur-[120px]" />
-        <div className="absolute -bottom-[10%] -right-[10%] w-[40%] h-[40%] bg-[#060e67]/5 rounded-full blur-[120px]" />
+        <div className="absolute -top-[10%] -left-[10%] w-[40%] h-[40%] bg-accent/5 rounded-full blur-[120px]" />
+        <div className="absolute -bottom-[10%] -right-[10%] w-[40%] h-[40%] bg-navy/5 rounded-full blur-[120px]" />
       </div>
 
       <DashboardSidebar 
@@ -29,7 +29,7 @@ export function DashboardLayout() {
         ].join(' ')}
       >
         <div className="flex-1 flex flex-col py-4 lg:pr-4">
-          <div className="flex-1 flex flex-col bg-white/40 backdrop-blur-md rounded-[2.5rem] border border-white/60 shadow-xl shadow-[#060e67]/5 overflow-hidden ring-1 ring-[#060e67]/5">
+          <div className="flex-1 flex flex-col bg-white/40 backdrop-blur-md rounded-[2.5rem] border border-white/60 shadow-xl shadow-navy/5 overflow-hidden ring-1 ring-navy/5">
             <DashboardHeader onMenuClick={() => setSidebarOpen(true)} isCollapsed={isCollapsed} />
             <main className="flex-1 overflow-y-auto overflow-x-hidden p-6 lg:p-10">
               <div className="max-w-7xl mx-auto">
@@ -44,7 +44,7 @@ export function DashboardLayout() {
         <button
           type="button"
           aria-label="Close menu"
-          className="fixed inset-0 z-30 bg-[#060e67]/40 backdrop-blur-sm lg:hidden transition-opacity duration-300"
+          className="fixed inset-0 z-30 bg-navy/40 backdrop-blur-sm lg:hidden transition-opacity duration-300"
           onClick={() => setSidebarOpen(false)}
         />
       )}
