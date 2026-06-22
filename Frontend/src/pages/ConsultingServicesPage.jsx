@@ -1,29 +1,36 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Search } from 'lucide-react'
 import { Navbar } from '../components/Navbar.jsx'
 import { Footer } from '../components/Footer.jsx'
 import { ServiceCard } from '../components/ui/ServiceCard.jsx'
 import { ConsultingEnquiryDrawer } from '../components/consulting/ConsultingEnquiryDrawer.jsx'
 import { ConsultingPageHero } from '../components/consulting/ConsultingPageHero.jsx'
-import { consultingCatalog } from '../constants/serviceCatalog.js'
+import { useCatalog } from '../context/CatalogContext.jsx'
 
-// ── Filter definitions ────────────────────────────────────────────────────────
-const LEVEL_FILTERS = [
-  { id: 'all',         label: 'All',         count: consultingCatalog.length },
-  { id: 'expert',      label: 'Expert',      count: consultingCatalog.filter(c => c.level.toLowerCase() === 'expert').length },
-  { id: 'all sectors', label: 'All Sectors', count: consultingCatalog.filter(c => c.level.toLowerCase() === 'all sectors').length },
-]
+// ── Filter definitions (counts derived from the live catalog) ──────────────────
+const lvl = (list, level) => list.filter(c => (c.level || '').toLowerCase() === level).length
+const mode = (list, m) => list.filter(c => (c.deliveryModes || []).some(d => d.mode === m)).length
 
-const MODE_FILTERS = [
-  { id: 'all',       label: 'All',            count: consultingCatalog.length },
-  { id: 'classroom', label: 'On-Site',        count: consultingCatalog.filter(c => c.deliveryModes.some(d => d.mode === 'classroom')).length },
-  { id: 'webinar',   label: 'Remote / Online', count: consultingCatalog.filter(c => c.deliveryModes.some(d => d.mode === 'webinar')).length },
-]
+function buildLevelFilters(list) {
+  return [
+    { id: 'all',         label: 'All',         count: list.length },
+    { id: 'expert',      label: 'Expert',      count: lvl(list, 'expert') },
+    { id: 'all sectors', label: 'All Sectors', count: lvl(list, 'all sectors') },
+  ]
+}
 
-function applyFilters(services, level, mode) {
+function buildModeFilters(list) {
+  return [
+    { id: 'all',       label: 'All',             count: list.length },
+    { id: 'classroom', label: 'On-Site',         count: mode(list, 'classroom') },
+    { id: 'webinar',   label: 'Remote / Online', count: mode(list, 'webinar') },
+  ]
+}
+
+function applyFilters(services, level, modeId) {
   return services.filter(s => {
-    const levelOk = level === 'all' || s.level.toLowerCase() === level
-    const modeOk  = mode  === 'all' || s.deliveryModes.some(d => d.mode === mode)
+    const levelOk = level === 'all' || (s.level || '').toLowerCase() === level
+    const modeOk  = modeId === 'all' || (s.deliveryModes || []).some(d => d.mode === modeId)
     return levelOk && modeOk
   })
 }
@@ -81,6 +88,10 @@ export function ConsultingServicesPage() {
   const [drawerModes,     setDrawerModes]     = useState(null)
   const [drawerServiceId, setDrawerServiceId] = useState(null)
 
+  const { consulting: services } = useCatalog()
+  const LEVEL_FILTERS = useMemo(() => buildLevelFilters(services), [services])
+  const MODE_FILTERS = useMemo(() => buildModeFilters(services), [services])
+
   function openDrawer(mode = null, modes = null, serviceId = null) {
     setDrawerMode(mode)
     setDrawerModes(modes)
@@ -88,7 +99,7 @@ export function ConsultingServicesPage() {
     setDrawerOpen(true)
   }
 
-  const visible = applyFilters(consultingCatalog, levelFilter, modeFilter)
+  const visible = applyFilters(services, levelFilter, modeFilter)
 
   return (
     <div className="min-h-screen bg-navy">

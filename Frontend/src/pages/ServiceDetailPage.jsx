@@ -29,7 +29,7 @@ import { Navbar } from '../components/Navbar.jsx'
 import { Footer } from '../components/Footer.jsx'
 import { TrainingEnrollmentDrawer } from '../components/training/TrainingEnrollmentDrawer.jsx'
 import { ConsultingEnquiryDrawer } from '../components/consulting/ConsultingEnquiryDrawer.jsx'
-import { getService } from '../constants/serviceCatalog.js'
+import { useCatalog } from '../context/CatalogContext.jsx'
 
 // ── Delivery mode display config ──────────────────────────────────────────────
 const MODE_UI = {
@@ -89,16 +89,18 @@ export function ServiceDetailPage({ type }) {
   const navigate = useNavigate()
   const [drawerOpen, setDrawerOpen] = useState(false)
 
+  // Live (admin-managed) record from the catalog context, with constant fallback.
+  const { getService } = useCatalog()
   const service = getService(type, id)
-
   const firstMode = service?.deliveryModes?.[0]?.mode ?? null
+
   const [activeMode, setActiveMode] = useState(firstMode)
 
-  // Reset active tab when navigating between detail pages (intentional route-change sync).
+  // Sync the active delivery-mode tab on route change and once live data loads.
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
-    setActiveMode(service?.deliveryModes?.[0]?.mode ?? null)
-  }, [id, type]) // eslint-disable-line react-hooks/exhaustive-deps
+    setActiveMode(firstMode)
+  }, [id, type, firstMode])
   /* eslint-enable react-hooks/set-state-in-effect */
 
   if (!service) {

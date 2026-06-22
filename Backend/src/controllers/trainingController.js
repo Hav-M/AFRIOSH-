@@ -182,12 +182,13 @@ const createEnrollment = async (req, res, next) => {
       try {
         const [result] = await connection.query(
           `INSERT INTO training_enrollments (
-            reference_code, session_id, course_id,
+            user_id, reference_code, session_id, course_id,
             first_name, last_name, email, phone,
             organization, role_title, note,
             status, payment_method, tx_ref, proof_file_path
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?)`,
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?)`,
           [
+            req.user?.sub ?? null,
             referenceCode,
             session.id,
             session.courseId,

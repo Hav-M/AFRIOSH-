@@ -1,6 +1,7 @@
 const path = require('path');
 
 const { pool } = require('../config/db');
+const { signFileToken } = require('../utils/fileTokens');
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_RE = /^\+?[0-9]{6,15}$/;
@@ -52,11 +53,12 @@ const createJobSeeker = async (req, res, next) => {
 
     const [result] = await pool.query(
       `INSERT INTO networking_job_seekers (
-        given_name, citizenship, authorized_countries, email, telephone, hse_experience,
+        user_id, given_name, citizenship, authorized_countries, email, telephone, hse_experience,
         cv_file_path, credentials_file_path, advertise_text,
         feedback_text, feedback_name, feedback_country, feedback_email, feedback_phone
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
+        req.user?.sub ?? null,
         givenName,
         citizenship,
         authorizedCountries,
@@ -129,10 +131,11 @@ const createRecruiter = async (req, res, next) => {
 
     const [result] = await pool.query(
       `INSERT INTO networking_recruiters (
-        company_name, contact_person, job_position, duration, email,
+        user_id, company_name, contact_person, job_position, duration, email,
         job_description, job_location, requirement, province_city, telephone
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
+        req.user?.sub ?? null,
         fields.companyName,
         fields.contactPerson,
         fields.jobPosition,
@@ -156,7 +159,29 @@ const createRecruiter = async (req, res, next) => {
   }
 };
 
+// Mints a short-lived signed download URL for a job-seeker's CV or credentials
+// file (admin-gated at the route). kind is chosen from a fixed column set.
+const getJobSeekerFileUrl = async (req, res, next) => {
+  try {
+    const column = req.query.kind === 'credentials' ? 'credentials_file_path' : 'cv_file_path';
+    const [rows] = await pool.query(
+      `SELECT ${column} AS filePath FROM networking_job_seekers WHERE id = ? LIMIT 1`,
+      [req.params.id]
+    );
+    if (rows.length === 0) {
+      return res.status(404).json({ success: false, message: 'Job seeker not found' });
+    }
+    if (!rows[0].filePath) {
+      return res.status(404).json({ success: false, message: 'File not found' });
+    }
+    return res.json({ success: true, token: signFileToken(rows[0].filePath) });
+  } catch (error) {
+    return next(error);
+  }
+};
+
 module.exports = {
   createJobSeeker,
   createRecruiter,
+  getJobSeekerFileUrl,
 };
