@@ -16,27 +16,8 @@ async function adminFetch(path, token, options = {}) {
   return data;
 }
 
-export async function loginUser(email, password) {
-  const response = await fetch(`${API_BASE}/auth/login`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, password }),
-  })
-  const data = await response.json().catch(() => ({}))
-  if (!response.ok) throw new ApiError(data.message || 'Login failed', response.status)
-  return data
-}
-
-export async function registerUser(firstName, lastName, email, password) {
-  const response = await fetch(`${API_BASE}/auth/register`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ firstName, lastName, email, password }),
-  })
-  const data = await response.json().catch(() => ({}))
-  if (!response.ok) throw new ApiError(data.message || 'Registration failed', response.status)
-  return data
-}
+// Public auth now flows through AuthContext (login/register) so the drawer
+// session is unified with the rest of the site; see context/AuthContext.jsx.
 
 export async function fetchTrainingCatalog() {
   const response = await fetch(`${API_BASE}/training/catalog`);
@@ -47,9 +28,12 @@ export async function fetchTrainingCatalog() {
   return data.courses ?? [];
 }
 
-export async function submitEnrollment(formData) {
+// `token` is optional: when the visitor is signed in we forward it so the
+// backend links the submission to their account; guests submit without it.
+export async function submitEnrollment(formData, token) {
   const response = await fetch(`${API_BASE}/training/enrollments`, {
     method: 'POST',
+    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
     body: formData,
   });
   const data = await response.json().catch(() => ({}));
@@ -59,9 +43,10 @@ export async function submitEnrollment(formData) {
   return data;
 }
 
-export async function submitConsultingInquiry(formData) {
+export async function submitConsultingInquiry(formData, token) {
   const response = await fetch(`${API_BASE}/consulting/inquiries`, {
     method: 'POST',
+    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
     body: formData,
   });
   const data = await response.json().catch(() => ({}));

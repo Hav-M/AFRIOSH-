@@ -22,10 +22,11 @@ import {
   Video,
   X,
 } from 'lucide-react'
-import { consultingCatalog } from '../../constants/serviceCatalog.js'
-import { loginUser, registerUser, submitConsultingInquiry } from '../../lib/trainingApi.js'
+import { useCatalog } from '../../context/CatalogContext.jsx'
+import { useAuth } from '../../context/AuthContext.jsx'
+import { submitConsultingInquiry } from '../../lib/trainingApi.js'
 import {
-  saveAuth, loadAuth, clearAuth, AUTH_STEP, MODE_SELECTOR_CONFIG,
+  AUTH_STEP, MODE_SELECTOR_CONFIG,
   INITIAL_AUTH_FORM, cx,
 } from '../enquiry/enquiryShared.js'
 import { StepBar } from '../enquiry/StepBar.jsx'
@@ -51,6 +52,8 @@ export function ConsultingEnquiryDrawer({
   availableModes = null,
   defaultServiceId = null,
 }) {
+  const { consulting: consultingCatalog } = useCatalog()
+  const { user: authUser, token, login, register, logout } = useAuth()
   const [step, setStep] = useState(1)
   const [selectedServiceId, setSelectedServiceId] = useState(null)
   const [deliveryMode, setDeliveryMode] = useState(defaultMode ?? 'classroom')
@@ -64,13 +67,12 @@ export function ConsultingEnquiryDrawer({
   const [authForm, setAuthForm] = useState(INITIAL_AUTH_FORM)
   const [authError, setAuthError] = useState('')
   const [authLoading, setAuthLoading] = useState(false)
-  const [authUser, setAuthUser] = useState(null)
   const panelRef = useRef(null)
   useFocusTrap(panelRef, open)
 
   const service = useMemo(
     () => consultingCatalog.find((c) => c.id === selectedServiceId) ?? null,
-    [selectedServiceId],
+    [selectedServiceId, consultingCatalog],
   )
 
   // Delivery modes: always follow the selected service's own modes; fall back to
@@ -107,24 +109,23 @@ export function ConsultingEnquiryDrawer({
     if (open) {
       const mode = defaultMode ?? 'classroom'
       setDeliveryMode(mode)
-      const stored = loadAuth()
-      if (stored?.user) {
-        setAuthUser(stored.user)
+      // Prefill from the unified (global) session if already signed in.
+      if (authUser) {
         setForm((f) => ({
           ...f,
-          firstName: stored.user.firstName || f.firstName,
-          lastName: stored.user.lastName || f.lastName,
-          email: stored.user.email || f.email,
+          firstName: authUser.firstName || f.firstName,
+          lastName: authUser.lastName || f.lastName,
+          email: authUser.email || f.email,
         }))
       }
       const isNeedsAuth = Boolean(availableModes) && (mode === 'elearning' || mode === 'webinar')
-      setStep(isNeedsAuth && !stored?.user ? 0 : 1)
+      setStep(isNeedsAuth && !authUser ? 0 : 1)
       return
     }
     setStep(1); setSelectedServiceId(null); setDeliveryMode(defaultMode ?? 'classroom')
     setForm(INITIAL_FORM); setSubmitting(false); setSubmitError(''); setShowModal(false)
     setReferenceCode(''); setHoveredId(null)
-    setAuthMode('login'); setAuthForm(INITIAL_AUTH_FORM); setAuthError(''); setAuthUser(null)
+    setAuthMode('login'); setAuthForm(INITIAL_AUTH_FORM); setAuthError('')
   }, [open]) // eslint-disable-line
 
   // When service changes, keep current mode if valid, else reset to first.
@@ -161,16 +162,15 @@ export function ConsultingEnquiryDrawer({
     }
     setAuthLoading(true)
     try {
-      const data = authMode === 'signup'
-        ? await registerUser(authForm.firstName, authForm.lastName, authForm.email, authForm.password)
-        : await loginUser(authForm.email, authForm.password)
-      setAuthUser(data.user)
-      saveAuth(data.user, data.token)
+      // Unified auth: persists into the global session (header reflects it too).
+      const user = authMode === 'signup'
+        ? await register(authForm.firstName, authForm.lastName, authForm.email, authForm.password)
+        : await login(authForm.email, authForm.password)
       setForm((f) => ({
         ...f,
-        firstName: data.user.firstName || f.firstName,
-        lastName: data.user.lastName || f.lastName,
-        email: data.user.email || f.email,
+        firstName: user.firstName || f.firstName,
+        lastName: user.lastName || f.lastName,
+        email: user.email || f.email,
       }))
     } catch (err) {
       setAuthError(err.message || 'Authentication failed. Please try again.')
@@ -201,7 +201,7 @@ export function ConsultingEnquiryDrawer({
       if (form.role) body.append('roleTitle', form.role)
       if (form.projectDescription) body.append('projectDescription', form.projectDescription)
       if (form.timeline) body.append('preferredTimeline', form.timeline)
-      const data = await submitConsultingInquiry(body)
+      const data = await submitConsultingInquiry(body, token)
       setReferenceCode(data.inquiry?.referenceCode || '')
       setShowModal(true)
     } catch (err) {
@@ -324,7 +324,7 @@ export function ConsultingEnquiryDrawer({
                     </div>
                     <button
                       type="button"
-                      onClick={() => { setAuthUser(null); setAuthForm(INITIAL_AUTH_FORM); clearAuth() }}
+                      onClick={() => { logout(); setAuthForm(INITIAL_AUTH_FORM) }}
                       className="text-[11px] font-semibold text-navy/70 transition hover:text-accent"
                     >
                       Sign in with a different account
@@ -386,24 +386,6 @@ export function ConsultingEnquiryDrawer({
                         ? <><LogIn size={15} /> Sign In to Afriosh</>
                         : <><UserPlus size={15} /> Create My Account</>}
                     </button>
-
-                    <div className="flex items-center gap-3 py-1">
-                      <div className="h-px flex-1 bg-[#e4eaf5]" />
-                      <span className="text-[11px] font-bold text-navy/55">OR</span>
-                      <div className="h-px flex-1 bg-[#e4eaf5]" />
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-3">
-                      {[{ label: 'Continue with Google', logo: 'G', color: '#ea4335' }, { label: 'Continue with LinkedIn', logo: 'in', color: '#0a66c2' }].map((s) => (
-                        <button key={s.label} type="button" disabled title="Coming soon"
-                          className="flex items-center justify-center gap-2.5 rounded-xl border-2 border-[#e4eaf5] bg-white px-3 py-2.5 text-[11px] font-bold text-navy/70 disabled:cursor-not-allowed"
-                        >
-                          <span className="flex size-5 items-center justify-center rounded-md text-[11px] font-black text-white" style={{ background: s.color }}>{s.logo}</span>
-                          <span className="hidden sm:inline">{s.label}</span>
-                          <span className="sm:hidden">{s.logo === 'G' ? 'Google' : 'LinkedIn'}</span>
-                        </button>
-                      ))}
-                    </div>
 
                     <p className="text-center text-[10px] text-navy/60">
                       {authMode === 'login' ? "Don't have an account? " : 'Already have an account? '}

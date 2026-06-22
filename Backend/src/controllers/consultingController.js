@@ -29,10 +29,11 @@ const createConsultingInquiry = async (req, res, next) => {
 
     const [result] = await pool.query(
       `INSERT INTO consulting_inquiries (
-        service_id, delivery_mode, first_name, last_name, email, phone,
+        user_id, service_id, delivery_mode, first_name, last_name, email, phone,
         organization, role_title, project_description, preferred_timeline
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
+        req.user?.sub ?? null,
         clean(req.body.serviceId) || null,
         clean(req.body.deliveryMode) || null,
         firstName,

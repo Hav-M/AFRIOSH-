@@ -11,6 +11,14 @@ import {
   Calendar,
   ClipboardList,
   Wallet,
+  Mail,
+  Briefcase,
+  HardHat,
+  UserSearch,
+  Building2,
+  PackageOpen,
+  ShieldCheck,
+  Users,
 } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext.jsx'
 
@@ -24,7 +32,19 @@ const navItems = [
     { to: '/dashboard/training/enrollments', label: 'Enrollments', icon: ClipboardList },
     { to: '/dashboard/training/payments', label: 'Payments', icon: Wallet },
   ]},
+  { group: 'Catalog', items: [
+    { to: '/dashboard/catalog/services', label: 'Services', icon: PackageOpen },
+    { to: '/dashboard/catalog/ppe', label: 'PPE Products', icon: ShieldCheck },
+  ]},
+  { group: 'Submissions', items: [
+    { to: '/dashboard/submissions/contact', label: 'Contact', icon: Mail },
+    { to: '/dashboard/submissions/consulting', label: 'Consulting', icon: Briefcase },
+    { to: '/dashboard/submissions/ppe', label: 'PPE Enquiries', icon: HardHat },
+    { to: '/dashboard/submissions/job-seekers', label: 'Job Seekers', icon: UserSearch },
+    { to: '/dashboard/submissions/recruiters', label: 'Recruiters', icon: Building2 },
+  ]},
   { group: 'System', items: [
+    { to: '/dashboard/users', label: 'Users', icon: Users },
     { to: '/dashboard/settings', label: 'Settings', icon: Settings },
   ]},
 ]
