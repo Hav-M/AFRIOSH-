@@ -1,18 +1,84 @@
 import { useState } from 'react'
-import { SlidersHorizontal } from 'lucide-react'
+import { Search } from 'lucide-react'
 import { Navbar } from '../components/Navbar.jsx'
 import { Footer } from '../components/Footer.jsx'
-import { PageHero } from '../components/ui/PageHero.jsx'
 import { ServiceCard } from '../components/ui/ServiceCard.jsx'
 import { ConsultingEnquiryDrawer } from '../components/consulting/ConsultingEnquiryDrawer.jsx'
-import { assets } from '../constants/figmaAssets.js'
+import { ConsultingPageHero } from '../components/consulting/ConsultingPageHero.jsx'
 import { consultingCatalog } from '../constants/serviceCatalog.js'
 
+// ── Filter definitions ────────────────────────────────────────────────────────
+const LEVEL_FILTERS = [
+  { id: 'all',         label: 'All',         count: consultingCatalog.length },
+  { id: 'expert',      label: 'Expert',      count: consultingCatalog.filter(c => c.level.toLowerCase() === 'expert').length },
+  { id: 'all sectors', label: 'All Sectors', count: consultingCatalog.filter(c => c.level.toLowerCase() === 'all sectors').length },
+]
+
+const MODE_FILTERS = [
+  { id: 'all',       label: 'All',            count: consultingCatalog.length },
+  { id: 'classroom', label: 'On-Site',        count: consultingCatalog.filter(c => c.deliveryModes.some(d => d.mode === 'classroom')).length },
+  { id: 'webinar',   label: 'Remote / Online', count: consultingCatalog.filter(c => c.deliveryModes.some(d => d.mode === 'webinar')).length },
+]
+
+function applyFilters(services, level, mode) {
+  return services.filter(s => {
+    const levelOk = level === 'all' || s.level.toLowerCase() === level
+    const modeOk  = mode  === 'all' || s.deliveryModes.some(d => d.mode === mode)
+    return levelOk && modeOk
+  })
+}
+
+// ── Shared pill ───────────────────────────────────────────────────────────────
+function Pill({ label, count, active, onClick }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13px] font-semibold transition-all ${
+        active
+          ? 'bg-[#fa7304] text-white shadow-md shadow-[#fa7304]/30'
+          : 'border border-white/20 text-white/65 hover:border-white/40 hover:text-white'
+      }`}
+      style={!active ? { background: 'rgba(255,255,255,0.07)' } : undefined}
+    >
+      {label}
+      <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-black leading-none ${
+        active ? 'bg-white/25 text-white' : 'bg-white/10 text-white/40'
+      }`}>
+        {count}
+      </span>
+    </button>
+  )
+}
+
+// ── Empty state ───────────────────────────────────────────────────────────────
+function EmptyState({ onReset }) {
+  return (
+    <div className="flex flex-col items-center justify-center py-20 text-center">
+      <div className="mb-4 flex size-16 items-center justify-center rounded-2xl" style={{ background: 'rgba(255,255,255,0.07)' }}>
+        <Search size={28} className="text-white/25" />
+      </div>
+      <p className="text-lg font-bold text-white/40">No services match this filter</p>
+      <p className="mt-1 text-[13px] text-white/30">Try selecting a different category or delivery type.</p>
+      <button
+        type="button"
+        onClick={onReset}
+        className="mt-6 rounded-full bg-[#fa7304] px-6 py-2.5 text-[13px] font-bold text-white transition hover:bg-[#e86600]"
+      >
+        Show All
+      </button>
+    </div>
+  )
+}
+
+// ── Page ──────────────────────────────────────────────────────────────────────
 export function ConsultingServicesPage() {
-  const [showFilter, setShowFilter] = useState(false)
-  const [drawerOpen, setDrawerOpen] = useState(false)
-  const [drawerMode, setDrawerMode] = useState(null)
-  const [drawerModes, setDrawerModes] = useState(null)
+  const [levelFilter, setLevelFilter] = useState('all')
+  const [modeFilter,  setModeFilter]  = useState('all')
+
+  const [drawerOpen,      setDrawerOpen]      = useState(false)
+  const [drawerMode,      setDrawerMode]      = useState(null)
+  const [drawerModes,     setDrawerModes]     = useState(null)
   const [drawerServiceId, setDrawerServiceId] = useState(null)
 
   function openDrawer(mode = null, modes = null, serviceId = null) {
@@ -22,83 +88,106 @@ export function ConsultingServicesPage() {
     setDrawerOpen(true)
   }
 
+  const visible = applyFilters(consultingCatalog, levelFilter, modeFilter)
+
   return (
     <div className="min-h-screen bg-[#060e67]">
       <div className="relative w-full">
-        <PageHero
-          title="Consulting Services"
-          subtitle="Get to know about who we are and what we do"
-          imageSrc={assets.consultingHero}
-          imageClassName="object-[center_5%]"
-        />
+        <ConsultingPageHero />
         <Navbar variant="overlay" />
       </div>
 
       <section className="mx-auto max-w-[1420px] px-4 py-12 sm:px-8 sm:py-16 lg:px-10">
-        <div className="relative px-6 sm:px-10">
-          <div
-            className="pointer-events-none absolute bottom-0 left-0 top-0 w-2.5 bg-[#e2eaf4]"
-            aria-hidden
-          />
-          <div
-            className="pointer-events-none absolute bottom-0 right-0 top-0 w-2.5 bg-[#e2eaf4]"
-            aria-hidden
-          />
 
-          <h2 className="text-center font-['Unbounded'] text-[25px] font-bold tracking-wide text-white">
-            Explore all our consulting services
+        {/* ── Section header ── */}
+        <div className="relative px-6 sm:px-10">
+          <div className="pointer-events-none absolute bottom-0 left-0 top-0 w-2.5 bg-[#e2eaf4]" aria-hidden />
+          <div className="pointer-events-none absolute bottom-0 right-0 top-0 w-2.5 bg-[#e2eaf4]" aria-hidden />
+
+          <h2 className="font-['Unbounded'] text-[22px] font-bold tracking-wide text-white sm:text-[26px]">
+            Explore All Consulting Services
           </h2>
-          <div className="mx-auto mt-8 max-w-4xl space-y-6 text-base leading-relaxed text-[#c7dbf4]">
+          <p className="mt-3 text-[13px] font-semibold uppercase tracking-[0.16em] text-[#60a5fa]">
+            Occupational Health &amp; Safety — Expert Advisory
+          </p>
+          <div className="mt-7 max-w-none space-y-5 text-[15px] leading-relaxed text-[#c7dbf4]/85">
             <p>
-              We advance occupational safety and health standards by supporting organizations,
-              workers, and institutions to prevent injuries, protect wellbeing, and build safer
-              workplaces across Africa.
+              Our consulting services are delivered by experienced OH&amp;S specialists who bring
+              deep technical expertise and practical field knowledge to every engagement. We help
+              organizations assess their current risk exposure, close compliance gaps, and build
+              management systems that hold up under audit and in practice.
             </p>
             <p>
-              Our consulting team delivers practical audits, risk assessments, and management
-              systems support — from HAZOP studies and health &amp; safety management to fire risk
-              reviews and equipment inspection programs tailored to your operations.
+              Browse our service offerings below — covering HAZOP studies, safety audits, fire
+              risk assessments, equipment inspection programs, and more — and reach out to our
+              team to discuss a consulting engagement tailored to your operations.
             </p>
           </div>
         </div>
 
-        <div className="mt-10 px-6 sm:px-10">
-          <button
-            type="button"
-            onClick={() => setShowFilter((v) => !v)}
-            className="inline-flex h-[38px] items-center gap-3 rounded-[18px] bg-[#0d277d] pl-3 pr-5 text-base text-white transition hover:bg-[#0d277d]/90"
-          >
-            <span className="grid size-10 place-items-center">
-              <SlidersHorizontal size={20} />
+        {/* ── Filters ── */}
+        <div className="mt-10 flex flex-col gap-3 px-6 sm:px-10">
+          {/* Level / expertise row */}
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="mr-1 text-[10px] font-black uppercase tracking-[0.22em] text-white/30">
+              Level
             </span>
-            Filter
-          </button>
-          {showFilter && (
-            <p className="mt-3 text-sm text-[#c7dbf4]">Filter options coming soon.</p>
-          )}
+            {LEVEL_FILTERS.map(f => (
+              <Pill
+                key={f.id}
+                label={f.label}
+                count={f.count}
+                active={levelFilter === f.id}
+                onClick={() => setLevelFilter(f.id)}
+              />
+            ))}
+          </div>
+
+          {/* Delivery row */}
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="mr-1 text-[10px] font-black uppercase tracking-[0.22em] text-white/30">
+              Delivery
+            </span>
+            {MODE_FILTERS.map(f => (
+              <Pill
+                key={f.id}
+                label={f.label}
+                count={f.count}
+                active={modeFilter === f.id}
+                onClick={() => setModeFilter(f.id)}
+              />
+            ))}
+          </div>
         </div>
 
-        <div className="mt-10 grid gap-6 px-6 sm:grid-cols-2 sm:px-10 xl:grid-cols-4">
-          {consultingCatalog.map((service) => (
-            <ServiceCard
-              key={service.id}
-              id={service.id}
-              type="consulting"
-              title={service.title}
-              titleLines={service.titleLines}
-              image={service.image}
-              showHazardIcon={service.showHazardIcon}
-              overlayOpacity={service.overlayOpacity}
-              onRegister={openDrawer}
-              detail={{
-                duration: service.duration,
-                level: service.level,
-                keyPoints: service.keyPoints,
-                deliveryModes: service.deliveryModes,
-              }}
-            />
-          ))}
-        </div>
+        {/* ── Cards / empty state ── */}
+        {visible.length === 0 ? (
+          <div className="px-6 sm:px-10">
+            <EmptyState onReset={() => { setLevelFilter('all'); setModeFilter('all') }} />
+          </div>
+        ) : (
+          <div className="mt-10 grid gap-6 px-6 sm:grid-cols-2 sm:px-10 xl:grid-cols-4">
+            {visible.map(service => (
+              <ServiceCard
+                key={service.id}
+                id={service.id}
+                type="consulting"
+                title={service.title}
+                titleLines={service.titleLines}
+                image={service.image}
+                showHazardIcon={service.showHazardIcon}
+                overlayOpacity={service.overlayOpacity}
+                onRegister={openDrawer}
+                detail={{
+                  duration: service.duration,
+                  level: service.level,
+                  keyPoints: service.keyPoints,
+                  deliveryModes: service.deliveryModes,
+                }}
+              />
+            ))}
+          </div>
+        )}
       </section>
 
       <Footer />
