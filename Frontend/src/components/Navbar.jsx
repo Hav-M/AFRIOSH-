@@ -1,10 +1,11 @@
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   Mail, Phone, Search, ChevronDown, Clock,
-  BookOpen, Briefcase, ArrowRight, Zap,
+  BookOpen, Briefcase, ArrowRight, Zap, Menu, X,
 } from 'lucide-react'
 import { trainingCatalog, consultingCatalog } from '../constants/serviceCatalog.js'
+import { useFocusTrap } from '../hooks/useFocusTrap.js'
 
 // ─── catalog helpers ──────────────────────────────────────────────────────────
 const ALL_ITEMS = [
@@ -71,14 +72,10 @@ function SearchBar() {
 
   const [catalogOpen, setCatalogOpen] = useState(false)
   const [query, setQuery] = useState('')
-  const [suggestions, setSuggestions] = useState([])
   const [activeIdx, setActiveIdx] = useState(-1)
 
-  // update suggestions on query change
-  useEffect(() => {
-    setSuggestions(searchItems(query))
-    setActiveIdx(-1)
-  }, [query])
+  // Derived during render (no effect-syncing). activeIdx is reset in onChange.
+  const suggestions = useMemo(() => searchItems(query), [query])
 
   // close panels when clicking outside
   useEffect(() => {
@@ -134,7 +131,7 @@ function SearchBar() {
     <div ref={containerRef} className="relative hidden w-full lg:block">
 
       {/* ── pill ── */}
-      <div className="flex items-center overflow-hidden rounded-[999px] bg-[#060e67] ring-1 ring-white/10 transition-all focus-within:ring-[#fa7304]/60">
+      <div className="flex items-center overflow-hidden rounded-[999px] bg-navy ring-1 ring-white/10 transition-all focus-within:ring-accent/60">
 
         {/* Left — catalog toggle */}
         <button
@@ -162,11 +159,12 @@ function SearchBar() {
           value={query}
           onChange={(e) => {
             setQuery(e.target.value)
+            setActiveIdx(-1)
             if (e.target.value) setCatalogOpen(false)
           }}
           onKeyDown={handleKeyDown}
           placeholder="Search trainings & services…"
-          className="min-w-0 flex-1 bg-transparent px-4 text-[13px] italic text-white/80 outline-none placeholder:text-white/35"
+          className="min-w-0 flex-1 bg-transparent px-4 text-[13px] italic text-white/80 outline-none placeholder:text-white/60"
           autoComplete="off"
         />
 
@@ -175,7 +173,7 @@ function SearchBar() {
           type="button"
           onClick={handleSearch}
           aria-label="Search"
-          className="flex shrink-0 items-center justify-center px-4 py-2.5 text-white/50 transition hover:bg-white/[0.08] hover:text-[#fa7304]"
+          className="flex shrink-0 items-center justify-center px-4 py-2.5 text-white/50 transition hover:bg-white/[0.08] hover:text-accent"
         >
           <Search size={15} />
         </button>
@@ -192,13 +190,13 @@ function SearchBar() {
           {/* header */}
           <div className="flex items-center justify-between border-b border-white/[0.09] px-6 py-4">
             <div className="flex items-center gap-2">
-              <Zap size={13} className="text-[#fa7304]" />
-              <span className="text-[11px] font-black uppercase tracking-[0.28em] text-white/35">
+              <Zap size={13} className="text-accent" />
+              <span className="text-[11px] font-black uppercase tracking-[0.28em] text-white/60">
                 Browse Programs
               </span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="rounded-full bg-[#fa7304]/20 px-3 py-0.5 text-[10px] font-bold text-[#fa7304]">
+              <span className="rounded-full bg-accent/20 px-3 py-0.5 text-[10px] font-bold text-accent">
                 {trainingCatalog.length} Trainings
               </span>
               <span className="rounded-full bg-white/10 px-3 py-0.5 text-[10px] font-bold text-white/45">
@@ -214,10 +212,10 @@ function SearchBar() {
             <div className="flex flex-col p-3">
               {/* column header */}
               <div className="mb-2 flex items-center gap-2 px-3 py-1">
-                <div className="flex size-5 items-center justify-center rounded-md bg-[#fa7304]/20">
-                  <BookOpen size={10} className="text-[#fa7304]" />
+                <div className="flex size-5 items-center justify-center rounded-md bg-accent/20">
+                  <BookOpen size={10} className="text-accent" />
                 </div>
-                <span className="text-[10px] font-black uppercase tracking-[0.22em] text-[#fa7304]/80">
+                <span className="text-[10px] font-black uppercase tracking-[0.22em] text-accent/80">
                   Training Services
                 </span>
               </div>
@@ -231,16 +229,16 @@ function SearchBar() {
                       className="group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-all hover:bg-white/[0.08]"
                     >
                       {/* orange accent dot */}
-                      <span className="mt-px size-1.5 shrink-0 rounded-full bg-[#fa7304]/50 transition-colors group-hover:bg-[#fa7304]" />
+                      <span className="mt-px size-1.5 shrink-0 rounded-full bg-accent/50 transition-colors group-hover:bg-accent" />
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-[12px] font-semibold leading-tight text-white/80 group-hover:text-white">
                           {item.title}
                         </p>
-                        <p className="mt-0.5 text-[10px] text-white/30">{item.duration}</p>
+                        <p className="mt-0.5 text-[10px] text-white/60">{item.duration}</p>
                       </div>
                       <ArrowRight
                         size={11}
-                        className="shrink-0 text-transparent transition-colors group-hover:text-[#fa7304]"
+                        className="shrink-0 text-transparent transition-colors group-hover:text-accent"
                       />
                     </button>
                   </li>
@@ -251,7 +249,7 @@ function SearchBar() {
               <Link
                 to="/training-services"
                 onClick={() => setCatalogOpen(false)}
-                className="mt-3 flex items-center gap-1.5 rounded-xl border border-[#fa7304]/20 px-3 py-2 text-[10px] font-bold text-[#fa7304]/60 transition hover:border-[#fa7304]/50 hover:bg-[#fa7304]/10 hover:text-[#fa7304]"
+                className="mt-3 flex items-center gap-1.5 rounded-xl border border-accent/20 px-3 py-2 text-[10px] font-bold text-accent/60 transition hover:border-accent/50 hover:bg-accent/10 hover:text-accent"
               >
                 <ArrowRight size={10} />
                 View all training services
@@ -262,10 +260,10 @@ function SearchBar() {
             <div className="flex flex-col p-3">
               {/* column header */}
               <div className="mb-2 flex items-center gap-2 px-3 py-1">
-                <div className="flex size-5 items-center justify-center rounded-md bg-[#a8c0e8]/15">
-                  <Briefcase size={10} className="text-[#a8c0e8]" />
+                <div className="flex size-5 items-center justify-center rounded-md bg-steel/15">
+                  <Briefcase size={10} className="text-steel" />
                 </div>
-                <span className="text-[10px] font-black uppercase tracking-[0.22em] text-[#a8c0e8]/80">
+                <span className="text-[10px] font-black uppercase tracking-[0.22em] text-steel/80">
                   Consulting Services
                 </span>
               </div>
@@ -279,16 +277,16 @@ function SearchBar() {
                       className="group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-all hover:bg-white/[0.08]"
                     >
                       {/* blue accent dot */}
-                      <span className="mt-px size-1.5 shrink-0 rounded-full bg-[#a8c0e8]/40 transition-colors group-hover:bg-[#a8c0e8]" />
+                      <span className="mt-px size-1.5 shrink-0 rounded-full bg-steel/40 transition-colors group-hover:bg-steel" />
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-[12px] font-semibold leading-tight text-white/80 group-hover:text-white">
                           {item.title}
                         </p>
-                        <p className="mt-0.5 text-[10px] text-white/30">{item.duration}</p>
+                        <p className="mt-0.5 text-[10px] text-white/60">{item.duration}</p>
                       </div>
                       <ArrowRight
                         size={11}
-                        className="shrink-0 text-transparent transition-colors group-hover:text-[#a8c0e8]"
+                        className="shrink-0 text-transparent transition-colors group-hover:text-steel"
                       />
                     </button>
                   </li>
@@ -299,7 +297,7 @@ function SearchBar() {
               <Link
                 to="/consulting-services"
                 onClick={() => setCatalogOpen(false)}
-                className="mt-3 flex items-center gap-1.5 rounded-xl border border-[#a8c0e8]/20 px-3 py-2 text-[10px] font-bold text-[#a8c0e8]/50 transition hover:border-[#a8c0e8]/40 hover:bg-[#a8c0e8]/10 hover:text-[#a8c0e8]"
+                className="mt-3 flex items-center gap-1.5 rounded-xl border border-steel/20 px-3 py-2 text-[10px] font-bold text-steel/50 transition hover:border-steel/40 hover:bg-steel/10 hover:text-steel"
               >
                 <ArrowRight size={10} />
                 View all consulting services
@@ -317,17 +315,17 @@ function SearchBar() {
         >
           {/* count header */}
           <div className="flex items-center justify-between border-b border-white/[0.09] px-5 py-3">
-            <span className="text-[10px] font-black uppercase tracking-[0.25em] text-white/30">
+            <span className="text-[10px] font-black uppercase tracking-[0.25em] text-white/60">
               {suggestions.length} result{suggestions.length !== 1 ? 's' : ''} for &ldquo;{query}&rdquo;
             </span>
             <div className="flex gap-1.5">
               {suggestions.some((s) => s.type === 'training') && (
-                <span className="rounded-full bg-[#fa7304]/20 px-2 py-0.5 text-[9px] font-bold text-[#fa7304]">
+                <span className="rounded-full bg-accent/20 px-2 py-0.5 text-[9px] font-bold text-accent">
                   Training
                 </span>
               )}
               {suggestions.some((s) => s.type === 'consulting') && (
-                <span className="rounded-full bg-[#a8c0e8]/20 px-2 py-0.5 text-[9px] font-bold text-[#a8c0e8]">
+                <span className="rounded-full bg-steel/20 px-2 py-0.5 text-[9px] font-bold text-steel">
                   Consulting
                 </span>
               )}
@@ -351,8 +349,8 @@ function SearchBar() {
                   <span
                     className={`shrink-0 rounded-lg px-2.5 py-1 text-[9px] font-black uppercase tracking-wider ${
                       item.type === 'training'
-                        ? 'bg-[#fa7304]/20 text-[#fa7304]'
-                        : 'bg-[#a8c0e8]/15 text-[#a8c0e8]'
+                        ? 'bg-accent/20 text-accent'
+                        : 'bg-steel/15 text-steel'
                     }`}
                   >
                     {item.type}
@@ -364,13 +362,13 @@ function SearchBar() {
                       {item.title}
                     </p>
                     {item.tagline && (
-                      <p className="mt-0.5 truncate text-[11px] text-white/35">{item.tagline}</p>
+                      <p className="mt-0.5 truncate text-[11px] text-white/60">{item.tagline}</p>
                     )}
                   </div>
 
                   {/* duration badge */}
                   {item.duration && (
-                    <span className="shrink-0 text-[10px] font-semibold text-white/25 group-hover:text-white/40">
+                    <span className="shrink-0 text-[10px] font-semibold text-white/55 group-hover:text-white/65">
                       {item.duration}
                     </span>
                   )}
@@ -379,8 +377,8 @@ function SearchBar() {
                     size={14}
                     className={`shrink-0 transition-colors ${
                       item.type === 'training'
-                        ? 'text-transparent group-hover:text-[#fa7304]'
-                        : 'text-transparent group-hover:text-[#a8c0e8]'
+                        ? 'text-transparent group-hover:text-accent'
+                        : 'text-transparent group-hover:text-steel'
                     }`}
                   />
                 </button>
@@ -393,7 +391,7 @@ function SearchBar() {
             <button
               type="button"
               onClick={handleSearch}
-              className="flex items-center gap-2 text-[11px] font-semibold text-white/30 transition hover:text-white/60"
+              className="flex items-center gap-2 text-[11px] font-semibold text-white/60 transition hover:text-white/60"
             >
               <Search size={11} />
               Press Enter to go to the best match
@@ -408,10 +406,10 @@ function SearchBar() {
           className="absolute left-0 top-[calc(100%+12px)] z-[60] w-full overflow-hidden rounded-2xl px-6 py-5 shadow-[0_24px_64px_rgba(0,0,0,0.5)] ring-1 ring-white/10"
           style={{ background: 'linear-gradient(145deg,#060e67 0%,#0a1480 100%)' }}
         >
-          <p className="text-[13px] font-semibold text-white/40">
+          <p className="text-[13px] font-semibold text-white/65">
             No results for &ldquo;{query}&rdquo;
           </p>
-          <p className="mt-1 text-[11px] text-white/25">
+          <p className="mt-1 text-[11px] text-white/55">
             Try a keyword like "fire", "hazard" or "confined".
           </p>
         </div>
@@ -421,8 +419,8 @@ function SearchBar() {
 }
 
 // ─── NavbarContent ────────────────────────────────────────────────────────────
-function NavbarContent({ pathname, isOverlay, onGetCertified }) {
-  const bg = isOverlay ? 'bg-[#e8f2ff]/20 backdrop-blur-md' : 'bg-[#e8f2ff]'
+function NavbarContent({ pathname, isOverlay, onGetCertified, onMenuToggle }) {
+  const bg = isOverlay ? 'bg-mist/20 backdrop-blur-md' : 'bg-mist'
 
   return (
     <div className="w-full">
@@ -431,26 +429,26 @@ function NavbarContent({ pathname, isOverlay, onGetCertified }) {
       <div className={`border-b border-[#c8d8ee] py-1.5 ${bg}`}>
         <div className="mx-auto flex max-w-[1420px] items-center justify-between px-6 lg:px-10">
           <div className="hidden items-center gap-1.5 lg:flex">
-            <Clock size={11} className="shrink-0 text-[#060e67]/40" />
-            <span className="text-[11px] font-medium text-[#060e67]/50">
+            <Clock size={11} className="shrink-0 text-navy/70" />
+            <span className="text-[11px] font-medium text-navy/50">
               Mon – Fri &nbsp;·&nbsp; 8:00 AM – 5:00 PM EAT
             </span>
           </div>
           <div className="flex flex-1 items-center justify-center gap-3">
-            <div className="hidden h-px w-14 bg-[#060e67]/12 lg:block" />
-            <p className="text-center text-[12px] italic text-[#060e67]/55">
+            <div className="hidden h-px w-14 bg-navy/12 lg:block" />
+            <p className="text-center text-[12px] italic text-navy/55">
               Trusted by industries, institutions, and safety professionals across Africa
             </p>
-            <div className="hidden h-px w-14 bg-[#060e67]/12 lg:block" />
+            <div className="hidden h-px w-14 bg-navy/12 lg:block" />
           </div>
           <div className="hidden items-center gap-2.5 lg:flex">
-            <span className="text-[9px] font-black uppercase tracking-[0.22em] text-[#060e67]/30">Follow</span>
+            <span className="text-[9px] font-black uppercase tracking-[0.22em] text-navy/60">Follow</span>
             {SOCIALS.map(({ label, svg }) => (
               <a
                 key={label}
                 href="#"
                 aria-label={label}
-                className="text-[#060e67]/35 transition-colors hover:text-[#fa7304]"
+                className="text-navy/65 transition-colors hover:text-accent"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -476,6 +474,18 @@ function NavbarContent({ pathname, isOverlay, onGetCertified }) {
         <div className="mx-auto max-w-[1420px] px-6 lg:px-10">
           <div className="flex items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:gap-8">
 
+            {/* Mobile hamburger (hidden on desktop) */}
+            <button
+              type="button"
+              onClick={onMenuToggle}
+              aria-label="Open menu"
+              className={`grid size-10 shrink-0 place-items-center rounded-lg transition lg:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                isOverlay ? 'text-white hover:bg-white/15' : 'text-navy hover:bg-navy/[0.06]'
+              }`}
+            >
+              <Menu size={22} />
+            </button>
+
             {/* Col 1 — functional search bar */}
             <SearchBar />
 
@@ -487,25 +497,25 @@ function NavbarContent({ pathname, isOverlay, onGetCertified }) {
             {/* Col 3 — Contact info */}
             <div className="hidden items-center justify-end gap-0 lg:flex">
               <div className="flex items-center gap-3 pr-5">
-                <div className="flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-[#060e67]/20 text-[#060e67]">
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-navy/20 text-navy">
                   <Phone size={17} />
                 </div>
                 <div className="leading-snug">
-                  <p className="text-[9px] font-black uppercase tracking-[0.2em] text-[#060e67]/45">Call us now:</p>
-                  <p className="text-[13px] font-bold text-[#fa7304]">+251 98 784 5020</p>
-                  <p className="text-[13px] font-bold text-[#fa7304]">+251 90 176 7779</p>
+                  <p className="text-[9px] font-black uppercase tracking-[0.2em] text-navy/45">Call us now:</p>
+                  <p className="text-[13px] font-bold text-accent">+251 98 784 5020</p>
+                  <p className="text-[13px] font-bold text-accent">+251 90 176 7779</p>
                 </div>
               </div>
-              <div className="mx-1 h-10 w-px bg-[#060e67]/10" />
+              <div className="mx-1 h-10 w-px bg-navy/10" />
               <div className="flex items-center gap-3 pl-5">
-                <div className="flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-[#060e67]/20 text-[#060e67]">
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-navy/20 text-navy">
                   <Mail size={17} />
                 </div>
                 <div className="leading-snug">
-                  <p className="text-[9px] font-black uppercase tracking-[0.2em] text-[#060e67]/45">Email us:</p>
+                  <p className="text-[9px] font-black uppercase tracking-[0.2em] text-navy/45">Email us:</p>
                   <a
                     href="mailto:info@afriosh.com"
-                    className="text-[13px] font-bold text-[#fa7304] transition hover:underline"
+                    className="text-[13px] font-bold text-accent transition hover:underline"
                   >
                     info@afriosh.com
                   </a>
@@ -520,19 +530,19 @@ function NavbarContent({ pathname, isOverlay, onGetCertified }) {
       {/* ── Row 3: Main nav + cert badges + CTA ── */}
       <div className={`py-2.5 ${bg}`}>
         <div className="mx-auto flex max-w-[1420px] items-center px-6 lg:px-10">
-          <nav aria-label="Main navigation" className="flex flex-1 flex-wrap items-center gap-x-0.5 gap-y-1 text-sm">
+          <nav aria-label="Main navigation" className="hidden flex-1 flex-wrap items-center gap-x-0.5 gap-y-1 text-sm lg:flex">
             {mainLinks.map((link) => {
               const active = isLinkActive(pathname, link)
               return (
                 <Link
                   key={link.label}
                   to={link.path}
-                  className={`relative rounded-md px-3 py-1.5 text-sm font-medium transition-all hover:bg-[#060e67]/[0.06] hover:text-[#fa7304] ${
+                  className={`relative rounded-md px-3 py-1.5 text-sm font-medium transition-all hover:bg-navy/[0.06] hover:text-accent ${
                     active
-                      ? "bg-[#fa7304]/10 text-[#fa7304] after:absolute after:bottom-0.5 after:left-3 after:right-3 after:h-[2px] after:rounded-full after:bg-[#fa7304] after:content-['']"
+                      ? "bg-accent/10 text-accent after:absolute after:bottom-0.5 after:left-3 after:right-3 after:h-[2px] after:rounded-full after:bg-accent after:content-['']"
                       : isOverlay
                       ? 'text-white/90'
-                      : 'text-[#060e67]'
+                      : 'text-navy'
                   }`}
                 >
                   {link.label}
@@ -541,22 +551,22 @@ function NavbarContent({ pathname, isOverlay, onGetCertified }) {
             })}
           </nav>
 
-          <div className="flex shrink-0 items-center gap-4">
-            <div className="hidden items-center divide-x divide-[#060e67]/[0.08] xl:flex">
+          <div className="ml-auto flex shrink-0 items-center gap-4">
+            <div className="hidden items-center divide-x divide-navy/[0.08] xl:flex">
               {CERT_BADGES.map((b) => (
                 <span
                   key={b}
-                  className="px-3 text-[10px] font-black uppercase tracking-wider text-[#060e67]/40 first:pl-0 last:pr-3"
+                  className="px-3 text-[10px] font-black uppercase tracking-wider text-navy/70 first:pl-0 last:pr-3"
                 >
                   {b}
                 </span>
               ))}
             </div>
-            <div className="hidden h-6 w-px bg-[#060e67]/15 xl:block" />
+            <div className="hidden h-6 w-px bg-navy/15 xl:block" />
             <button
               type="button"
               onClick={onGetCertified}
-              className="shrink-0 rounded-lg bg-[#fa7304] px-7 py-2.5 text-sm font-bold text-white transition hover:bg-[#e86600] active:scale-[0.98]"
+              className="shrink-0 rounded-lg bg-accent px-7 py-2.5 text-sm font-bold text-white transition hover:bg-accent-hover active:scale-[0.98]"
             >
               GET CERTIFIED
             </button>
@@ -568,11 +578,158 @@ function NavbarContent({ pathname, isOverlay, onGetCertified }) {
   )
 }
 
+// ─── MobileMenu ───────────────────────────────────────────────────────────────
+function MobileMenu({ open, onClose, pathname, onGetCertified }) {
+  const navigate = useNavigate()
+  const [q, setQ] = useState('')
+  const panelRef = useRef(null)
+  useFocusTrap(panelRef, open)
+
+  // Lock scroll + close on Escape while the menu is open.
+  useEffect(() => {
+    if (!open) return
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKey = (e) => { if (e.key === 'Escape') onClose() }
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = prev
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open, onClose])
+
+  if (!open) return null
+
+  const results = searchItems(q)
+  const hrefOf = (item) =>
+    item.href ?? (item.type === 'training' ? `/training/${item.id}` : `/consulting/${item.id}`)
+  const go = (item) => { navigate(hrefOf(item)); onClose() }
+
+  return (
+    <div className="fixed inset-0 z-[100] lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
+      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} aria-hidden />
+
+      <div
+        ref={panelRef}
+        className="absolute right-0 top-0 flex h-full w-[86%] max-w-[360px] flex-col overflow-y-auto"
+        style={{ background: 'linear-gradient(160deg,#060e67 0%,#0a1480 100%)' }}
+      >
+        {/* header */}
+        <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
+          <div className="rounded-lg px-2.5 py-1" style={{ background: 'rgba(232,242,255,0.92)' }}>
+            <img src="/afriosh.png" alt="Afriosh" className="h-6 w-auto object-contain" />
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close menu"
+            className="grid size-9 place-items-center rounded-lg text-white/70 transition hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            <X size={18} />
+          </button>
+        </div>
+
+        {/* search */}
+        <div className="px-5 py-4">
+          <div className="flex items-center gap-2 rounded-xl bg-white/[0.08] px-3 ring-1 ring-white/10 transition focus-within:ring-accent/50">
+            <Search size={15} className="shrink-0 text-white/65" />
+            <input
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter' && results.length) go(results[0]) }}
+              placeholder="Search trainings & services…"
+              className="h-11 min-w-0 flex-1 bg-transparent text-[14px] text-white outline-none placeholder:text-white/60"
+              autoComplete="off"
+            />
+          </div>
+          {q.length > 0 && (
+            <ul className="mt-2 space-y-1">
+              {results.length === 0 ? (
+                <li className="px-3 py-2 text-[12px] text-white/60">No results for &ldquo;{q}&rdquo;</li>
+              ) : (
+                results.map((item) => (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      onClick={() => go(item)}
+                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-[13px] text-white/80 transition hover:bg-white/[0.08]"
+                    >
+                      <span
+                        className={`shrink-0 rounded px-1.5 py-0.5 text-[8px] font-black uppercase ${
+                          item.type === 'training' ? 'bg-accent/20 text-accent' : 'bg-steel/15 text-steel'
+                        }`}
+                      >
+                        {item.type}
+                      </span>
+                      <span className="truncate">{item.title}</span>
+                    </button>
+                  </li>
+                ))
+              )}
+            </ul>
+          )}
+        </div>
+
+        {/* nav links */}
+        <nav aria-label="Mobile navigation" className="flex flex-col gap-1 px-3 pb-2">
+          {mainLinks.map((link) => {
+            const active = isLinkActive(pathname, link)
+            return (
+              <Link
+                key={link.label}
+                to={link.path}
+                onClick={onClose}
+                className={`rounded-xl px-4 py-3 text-[15px] font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                  active ? 'bg-accent/15 text-accent' : 'text-white/85 hover:bg-white/[0.08]'
+                }`}
+              >
+                {link.label}
+              </Link>
+            )
+          })}
+        </nav>
+
+        {/* CTA */}
+        <div className="px-5 py-4">
+          <button
+            type="button"
+            onClick={() => { onClose(); onGetCertified() }}
+            className="w-full rounded-xl bg-accent py-3.5 text-[14px] font-bold text-white transition hover:bg-accent-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          >
+            GET CERTIFIED
+          </button>
+        </div>
+
+        {/* contact + socials */}
+        <div className="mt-auto space-y-3 border-t border-white/10 px-5 py-5">
+          <a href="tel:+251987845020" className="flex items-center gap-3 text-[13px] font-semibold text-white/80">
+            <Phone size={15} className="text-accent" /> +251 98 784 5020
+          </a>
+          <a href="mailto:info@afriosh.com" className="flex items-center gap-3 text-[13px] font-semibold text-white/80">
+            <Mail size={15} className="text-accent" /> info@afriosh.com
+          </a>
+          <div className="flex items-center gap-3 pt-1">
+            {SOCIALS.map(({ label, svg }) => (
+              <a key={label} href="#" aria-label={label} className="text-white/65 transition hover:text-accent">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  {svg}
+                </svg>
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 // ─── Navbar (exported) ────────────────────────────────────────────────────────
 export function Navbar({ variant = 'default', onGetCertified }) {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const [scrolled, setScrolled] = useState(false)
+  const [mobileOpen, setMobileOpen] = useState(false)
   const isOverlay = variant === 'overlay'
   const handleGetCertified =
     onGetCertified ?? (() => navigate('/', { state: { openTrainingDrawer: true } }))
@@ -587,11 +744,11 @@ export function Navbar({ variant = 'default', onGetCertified }) {
     <>
       {isOverlay ? (
         <header className="absolute inset-x-0 top-0 z-40 w-full px-4 pt-3">
-          <NavbarContent pathname={pathname} isOverlay onGetCertified={handleGetCertified} />
+          <NavbarContent pathname={pathname} isOverlay onGetCertified={handleGetCertified} onMenuToggle={() => setMobileOpen(true)} />
         </header>
       ) : (
         <header className="relative z-30 w-full px-4 pt-3 shadow-sm">
-          <NavbarContent pathname={pathname} isOverlay={false} onGetCertified={handleGetCertified} />
+          <NavbarContent pathname={pathname} isOverlay={false} onGetCertified={handleGetCertified} onMenuToggle={() => setMobileOpen(true)} />
         </header>
       )}
 
@@ -616,7 +773,16 @@ export function Navbar({ variant = 'default', onGetCertified }) {
               <img src="/afriosh.png" alt="Afriosh" className="h-6 w-auto object-contain" />
             </div>
           </Link>
-          <div className="h-6 w-px shrink-0 bg-white/20" />
+          <div className="hidden h-6 w-px shrink-0 bg-white/20 md:block" />
+          {/* Mobile hamburger inside the sticky bar */}
+          <button
+            type="button"
+            onClick={() => setMobileOpen(true)}
+            aria-label="Open menu"
+            className="ml-auto grid size-9 shrink-0 place-items-center rounded-lg text-white/85 transition hover:bg-white/10 hover:text-white md:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            <Menu size={20} />
+          </button>
           <nav className="hidden flex-1 items-center justify-center gap-6 text-sm font-medium md:flex">
             {mainLinks.map((link) => {
               const active = isLinkActive(pathname, link)
@@ -626,7 +792,7 @@ export function Navbar({ variant = 'default', onGetCertified }) {
                   to={link.path}
                   className={`relative transition-colors duration-200 ${
                     active
-                      ? "text-[#fa7304] after:absolute after:-bottom-1 after:left-0 after:h-0.5 after:w-full after:rounded-full after:bg-[#fa7304] after:content-['']"
+                      ? "text-accent after:absolute after:-bottom-1 after:left-0 after:h-0.5 after:w-full after:rounded-full after:bg-accent after:content-['']"
                       : 'text-white/85 hover:text-white'
                   }`}
                 >
@@ -639,12 +805,20 @@ export function Navbar({ variant = 'default', onGetCertified }) {
           <button
             type="button"
             onClick={handleGetCertified}
-            className="shrink-0 rounded-full bg-[#fa7304] px-6 py-2 text-sm font-semibold text-white transition-all duration-200 hover:bg-[#e86600] hover:shadow-[0_0_20px_rgba(250,115,4,0.45)]"
+            className="shrink-0 rounded-full bg-accent px-6 py-2 text-sm font-semibold text-white transition-all duration-200 hover:bg-accent-hover hover:shadow-[0_0_20px_rgba(250,115,4,0.45)]"
           >
             GET CERTIFIED
           </button>
         </div>
       </div>
+
+      {/* Mobile slide-in menu */}
+      <MobileMenu
+        open={mobileOpen}
+        onClose={() => setMobileOpen(false)}
+        pathname={pathname}
+        onGetCertified={handleGetCertified}
+      />
     </>
   )
 }

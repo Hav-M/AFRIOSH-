@@ -3,18 +3,18 @@ import {
   User, Building2, Shield, ChevronDown, CheckCircle2, AlertCircle,
   Megaphone, MessageSquare, Upload, Briefcase,
 } from 'lucide-react'
-import { FormField } from './FormField.jsx'
-import { FormActions } from './FormActions.jsx'
-import { FileUploadField } from './FileUploadField.jsx'
+import { FormField } from '../ui/FormField.jsx'
+import { FormActions } from '../ui/FormActions.jsx'
+import { FileUploadField } from '../ui/FileUploadField.jsx'
 import { recruiterFields, jobSeekerFields } from '../../constants/networkingForms.js'
-import { validateFields, validateOptionalContact } from '../../constants/networkingValidation.js'
+import { validateFields, validateOptionalContact } from '../../constants/formValidation.js'
 import { submitJobSeeker, submitRecruiter } from '../../lib/networkingApi.js'
 import { COUNTRY_CODES } from '../../constants/countryCodes.js'
 
 // ── Shared style tokens ───────────────────────────────────────────────────────
 const inputCls =
   'w-full rounded-xl border border-white/15 px-4 text-[14px] text-white outline-none transition ' +
-  'placeholder:text-white/25 focus:border-[#fa7304]/50 focus:ring-1 focus:ring-[#fa7304]/15'
+  'placeholder:text-white/55 focus:border-accent/50 focus:ring-1 focus:ring-accent/15'
 const inputStyle = { background: 'rgba(255,255,255,0.07)' }
 
 // ── Privacy notice ────────────────────────────────────────────────────────────
@@ -29,7 +29,7 @@ function PrivacyNotice() {
           className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-xl"
           style={{ background: 'rgba(96,165,250,0.18)' }}
         >
-          <Shield size={16} className="text-[#60a5fa]" />
+          <Shield size={16} className="text-info" />
         </div>
         <div>
           <p className="text-[13px] font-semibold text-white/85">Your information is secure</p>
@@ -58,7 +58,7 @@ function InfoSidebar({ icon: Icon, title, subtitle, children }) {
         >
           <Icon size={22} className="text-white" />
         </div>
-        <h3 className="font-['Unbounded'] text-[17px] font-bold leading-snug text-white">
+        <h3 className="font-display text-[17px] font-bold leading-snug text-white">
           {title}
         </h3>
         <p className="mt-2.5 text-[13px] leading-relaxed text-white/50">{subtitle}</p>
@@ -82,11 +82,11 @@ function SectionDivider({ icon: Icon = User, title, orange = false }) {
           background:   orange ? 'rgba(250,115,4,0.12)' : 'rgba(255,255,255,0.08)',
         }}
       >
-        <Icon size={14} className={orange ? 'text-[#fa7304]' : 'text-white/55'} />
+        <Icon size={14} className={orange ? 'text-accent' : 'text-white/55'} />
       </div>
       <p
         className={`shrink-0 text-[11px] font-black uppercase tracking-[0.16em] ${
-          orange ? 'text-[#fa7304]/80' : 'text-white/60'
+          orange ? 'text-accent/80' : 'text-white/60'
         }`}
       >
         {title}
@@ -110,7 +110,7 @@ function SubPanel({ children }) {
 
 function OptionalLabel({ children }) {
   return (
-    <label className="text-[11px] font-bold uppercase tracking-[0.12em] text-white/40">
+    <label className="text-[11px] font-bold uppercase tracking-[0.12em] text-white/65">
       {children}
       <span className="ml-1 font-normal normal-case text-white/22">(Optional)</span>
     </label>
@@ -296,7 +296,7 @@ function JobSeekerFormBlock() {
           }}
         >
           {/* Top accent bar */}
-          <div className="absolute left-0 right-0 top-0 h-[3px] rounded-t-2xl bg-gradient-to-r from-[#fa7304] via-[#fa7304]/50 to-transparent" />
+          <div className="absolute left-0 right-0 top-0 h-[3px] rounded-t-2xl bg-gradient-to-r from-accent via-accent/50 to-transparent" />
 
           <form onSubmit={handleSubmit} noValidate>
 
@@ -355,7 +355,7 @@ function JobSeekerFormBlock() {
                 className={`${inputCls} resize-y py-4`}
                 style={inputStyle}
               />
-              <span className="absolute bottom-3 right-4 text-[11px] text-white/25 pointer-events-none">
+              <span className="absolute bottom-3 right-4 text-[11px] text-white/55 pointer-events-none">
                 {advertiseText.length}/500
               </span>
             </div>
@@ -378,7 +378,7 @@ function JobSeekerFormBlock() {
                   className={`${inputCls} resize-y py-4`}
                   style={inputStyle}
                 />
-                <span className="absolute bottom-3 right-4 text-[11px] text-white/25 pointer-events-none">
+                <span className="absolute bottom-3 right-4 text-[11px] text-white/55 pointer-events-none">
                   {feedbackText.length}/500
                 </span>
               </div>
@@ -530,7 +530,7 @@ function RecruiterFormBlock() {
             boxShadow: '0 24px 64px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.08)',
           }}
         >
-          <div className="absolute left-0 right-0 top-0 h-[3px] rounded-t-2xl bg-gradient-to-r from-[#fa7304] via-[#fa7304]/50 to-transparent" />
+          <div className="absolute left-0 right-0 top-0 h-[3px] rounded-t-2xl bg-gradient-to-r from-accent via-accent/50 to-transparent" />
 
           <form onSubmit={handleSubmit} noValidate>
             {submitted && (
@@ -579,7 +579,7 @@ function RecruiterCallout({ open, onToggle }) {
             boxShadow: open ? '0 8px 32px rgba(250,115,4,0.12)' : 'none',
           }}
         >
-          <div className="absolute bottom-0 left-0 top-0 w-[3px] rounded-l-2xl bg-gradient-to-b from-[#fa7304] to-[#fa7304]/20" />
+          <div className="absolute bottom-0 left-0 top-0 w-[3px] rounded-l-2xl bg-gradient-to-b from-accent to-accent/20" />
 
           <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-5">
@@ -590,13 +590,13 @@ function RecruiterCallout({ open, onToggle }) {
                   boxShadow: open ? '0 4px 16px rgba(250,115,4,0.3)' : 'none',
                 }}
               >
-                <Building2 size={26} className="text-[#fa7304]" />
+                <Building2 size={26} className="text-accent" />
               </div>
               <div>
-                <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#fa7304]/75">
+                <p className="text-[10px] font-black uppercase tracking-[0.22em] text-accent/75">
                   For Employers
                 </p>
-                <h3 className="mt-1.5 font-['Unbounded'] text-[19px] font-bold leading-snug text-white sm:text-[22px]">
+                <h3 className="mt-1.5 font-display text-[19px] font-bold leading-snug text-white sm:text-[22px]">
                   Are You Recruiting HSE Talent?
                 </h3>
                 <p className="mt-2 max-w-[500px] text-[13px] leading-relaxed text-white/50">
@@ -606,7 +606,7 @@ function RecruiterCallout({ open, onToggle }) {
                 <ul className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-x-6 sm:gap-y-2">
                   {RECRUITER_PERKS.map((perk) => (
                     <li key={perk} className="flex items-center gap-2 text-[12px] text-white/50">
-                      <CheckCircle2 size={13} className="shrink-0 text-[#fa7304]/70" />
+                      <CheckCircle2 size={13} className="shrink-0 text-accent/70" />
                       {perk}
                     </li>
                   ))}
@@ -620,7 +620,7 @@ function RecruiterCallout({ open, onToggle }) {
               className={`flex shrink-0 items-center gap-2.5 rounded-xl px-7 py-3.5 text-[13px] font-bold text-white transition-all duration-300 ${
                 open
                   ? 'bg-white/15 hover:bg-white/22 shadow-none'
-                  : 'bg-[#fa7304] hover:bg-[#e86600] shadow-[0_4px_20px_rgba(250,115,4,0.4)]'
+                  : 'bg-accent hover:bg-accent-hover shadow-[0_4px_20px_rgba(250,115,4,0.4)]'
               }`}
             >
               {open ? 'Close Recruiter Form' : 'Post a Job Opening'}

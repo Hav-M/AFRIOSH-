@@ -50,10 +50,13 @@ function OfferSearchBar() {
   const [suggestions, setSuggestions] = useState([])
   const [activeIdx, setActiveIdx] = useState(-1)
 
+  // Suggestions are derived from the query; reset highlight when it changes.
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     setSuggestions(searchItems(query))
     setActiveIdx(-1)
   }, [query])
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   useEffect(() => {
     function onDown(e) {
@@ -108,10 +111,10 @@ function OfferSearchBar() {
       {/* ── pill ── */}
       <div className={`flex h-[51px] items-center gap-3 rounded-[24px] border bg-white px-4 shadow-sm transition-all ${
         showSuggestions || showEmpty
-          ? 'border-[#060e67]/30 shadow-md ring-2 ring-[#060e67]/10'
+          ? 'border-navy/30 shadow-md ring-2 ring-navy/10'
           : 'border-[#c8d8ee]'
       }`}>
-        <Search size={20} className="shrink-0 text-[#060e67]/35" />
+        <Search size={20} className="shrink-0 text-navy/65" />
         <input
           ref={inputRef}
           type="text"
@@ -119,14 +122,14 @@ function OfferSearchBar() {
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder="Search trainings & consulting services…"
-          className="min-w-0 flex-1 bg-transparent text-[15px] italic text-[#060e67] outline-none placeholder:text-[#a9b4c2]/80"
+          className="min-w-0 flex-1 bg-transparent text-[15px] italic text-navy outline-none placeholder:text-[#a9b4c2]/80"
           autoComplete="off"
         />
         {query && (
           <button
             type="button"
             onClick={() => { setQuery(''); setSuggestions([]); inputRef.current?.focus() }}
-            className="shrink-0 text-[#060e67]/30 hover:text-[#060e67]/60 transition-colors"
+            className="shrink-0 text-navy/60 hover:text-navy/60 transition-colors"
           >
             <X size={14} />
           </button>
@@ -135,7 +138,7 @@ function OfferSearchBar() {
         <button
           type="button"
           onClick={handleSearch}
-          className="shrink-0 text-[14px] font-bold tracking-wide text-[#060e67]/55 transition hover:text-[#fa7304]"
+          className="shrink-0 text-[14px] font-bold tracking-wide text-navy/55 transition hover:text-accent"
         >
           SEARCH
         </button>
@@ -143,21 +146,21 @@ function OfferSearchBar() {
 
       {/* ── Suggestions dropdown (light theme) ── */}
       {showSuggestions && (
-        <div className="absolute left-0 top-[calc(100%+8px)] z-50 w-full overflow-hidden rounded-2xl bg-white shadow-[0_16px_48px_rgba(6,14,103,0.15)] ring-1 ring-[#060e67]/8">
+        <div className="absolute left-0 top-[calc(100%+8px)] z-50 w-full overflow-hidden rounded-2xl bg-white shadow-[0_16px_48px_rgba(6,14,103,0.15)] ring-1 ring-navy/8">
 
           {/* header */}
-          <div className="flex items-center justify-between border-b border-[#e8f2ff] px-5 py-3">
-            <span className="text-[10px] font-black uppercase tracking-[0.25em] text-[#060e67]/35">
+          <div className="flex items-center justify-between border-b border-mist px-5 py-3">
+            <span className="text-[10px] font-black uppercase tracking-[0.25em] text-navy/65">
               {suggestions.length} result{suggestions.length !== 1 ? 's' : ''} for &ldquo;{query}&rdquo;
             </span>
             <div className="flex gap-1.5">
               {suggestions.some((s) => s.type === 'training') && (
-                <span className="rounded-full bg-[#fa7304]/10 px-2 py-0.5 text-[9px] font-bold text-[#fa7304]">
+                <span className="rounded-full bg-accent/10 px-2 py-0.5 text-[9px] font-bold text-accent">
                   Training
                 </span>
               )}
               {suggestions.some((s) => s.type === 'consulting') && (
-                <span className="rounded-full bg-[#060e67]/8 px-2 py-0.5 text-[9px] font-bold text-[#060e67]/60">
+                <span className="rounded-full bg-navy/8 px-2 py-0.5 text-[9px] font-bold text-navy/60">
                   Consulting
                 </span>
               )}
@@ -173,15 +176,15 @@ function OfferSearchBar() {
                   onClick={() => goTo(item)}
                   className={`group flex w-full items-center gap-4 rounded-xl px-4 py-3 text-left transition-all ${
                     idx === activeIdx
-                      ? 'bg-[#e8f2ff] ring-1 ring-[#060e67]/10'
+                      ? 'bg-mist ring-1 ring-navy/10'
                       : 'hover:bg-[#f4f8ff]'
                   }`}
                 >
                   {/* type icon */}
                   <div className={`flex size-8 shrink-0 items-center justify-center rounded-lg ${
                     item.type === 'training'
-                      ? 'bg-[#fa7304]/10 text-[#fa7304]'
-                      : 'bg-[#060e67]/8 text-[#060e67]/60'
+                      ? 'bg-accent/10 text-accent'
+                      : 'bg-navy/8 text-navy/60'
                   }`}>
                     {item.type === 'training'
                       ? <BookOpen size={14} />
@@ -191,11 +194,11 @@ function OfferSearchBar() {
 
                   {/* text */}
                   <div className="min-w-0 flex-1">
-                    <p className="text-[13px] font-semibold leading-tight text-[#060e67] group-hover:text-[#060e67]">
+                    <p className="text-[13px] font-semibold leading-tight text-navy group-hover:text-navy">
                       {item.title}
                     </p>
                     {item.tagline && (
-                      <p className="mt-0.5 truncate text-[11px] text-[#060e67]/45">{item.tagline}</p>
+                      <p className="mt-0.5 truncate text-[11px] text-navy/45">{item.tagline}</p>
                     )}
                   </div>
 
@@ -203,19 +206,19 @@ function OfferSearchBar() {
                   <div className="flex shrink-0 flex-col items-end gap-1">
                     <span className={`rounded-md px-2 py-0.5 text-[9px] font-black uppercase tracking-wider ${
                       item.type === 'training'
-                        ? 'bg-[#fa7304]/10 text-[#fa7304]'
-                        : 'bg-[#060e67]/8 text-[#060e67]/50'
+                        ? 'bg-accent/10 text-accent'
+                        : 'bg-navy/8 text-navy/50'
                     }`}>
                       {item.type}
                     </span>
                     {item.duration && (
-                      <span className="text-[10px] text-[#060e67]/30">{item.duration}</span>
+                      <span className="text-[10px] text-navy/60">{item.duration}</span>
                     )}
                   </div>
 
                   <ArrowRight
                     size={14}
-                    className="shrink-0 text-[#060e67]/15 transition-colors group-hover:text-[#fa7304]"
+                    className="shrink-0 text-navy/15 transition-colors group-hover:text-accent"
                   />
                 </button>
               </li>
@@ -223,11 +226,11 @@ function OfferSearchBar() {
           </ul>
 
           {/* footer */}
-          <div className="border-t border-[#e8f2ff] px-5 py-3">
+          <div className="border-t border-mist px-5 py-3">
             <button
               type="button"
               onClick={handleSearch}
-              className="flex items-center gap-2 text-[11px] font-semibold text-[#060e67]/30 transition hover:text-[#060e67]/70"
+              className="flex items-center gap-2 text-[11px] font-semibold text-navy/60 transition hover:text-navy/70"
             >
               <Search size={11} />
               Press Enter to go to the best match
@@ -238,11 +241,11 @@ function OfferSearchBar() {
 
       {/* ── No results ── */}
       {showEmpty && (
-        <div className="absolute left-0 top-[calc(100%+8px)] z-50 w-full overflow-hidden rounded-2xl bg-white px-6 py-5 shadow-[0_16px_48px_rgba(6,14,103,0.15)] ring-1 ring-[#060e67]/8">
-          <p className="text-[13px] font-semibold text-[#060e67]/50">
+        <div className="absolute left-0 top-[calc(100%+8px)] z-50 w-full overflow-hidden rounded-2xl bg-white px-6 py-5 shadow-[0_16px_48px_rgba(6,14,103,0.15)] ring-1 ring-navy/8">
+          <p className="text-[13px] font-semibold text-navy/50">
             No results for &ldquo;{query}&rdquo;
           </p>
-          <p className="mt-1 text-[11px] text-[#060e67]/30">
+          <p className="mt-1 text-[11px] text-navy/60">
             Try a keyword like "fire", "hazard" or "confined".
           </p>
         </div>
@@ -260,7 +263,7 @@ function FilterPills({ active, onSelect }) {
     <div className="flex flex-col gap-2">
       {/* Row 1 — type */}
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[10px] font-black uppercase tracking-[0.22em] text-[#060e67]/30">
+        <span className="text-[10px] font-black uppercase tracking-[0.22em] text-navy/60">
           Type
         </span>
         {typeFilters.map((f) => (
@@ -270,7 +273,7 @@ function FilterPills({ active, onSelect }) {
 
       {/* Row 2 — level */}
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[10px] font-black uppercase tracking-[0.22em] text-[#060e67]/30">
+        <span className="text-[10px] font-black uppercase tracking-[0.22em] text-navy/60">
           Level
         </span>
         {levelFilters.map((f) => (
@@ -288,13 +291,13 @@ function FilterPill({ filter, active, onSelect }) {
       onClick={() => onSelect(filter.id)}
       className={`flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13px] font-semibold transition-all ${
         active
-          ? 'bg-[#fa7304] text-white shadow-md shadow-[#fa7304]/25'
-          : 'bg-white text-[#060e67]/65 ring-1 ring-[#c8d8ee] hover:bg-[#e8f2ff] hover:text-[#060e67] hover:ring-[#060e67]/25'
+          ? 'bg-accent text-white shadow-md shadow-accent/25'
+          : 'bg-white text-navy/65 ring-1 ring-[#c8d8ee] hover:bg-mist hover:text-navy hover:ring-navy/25'
       }`}
     >
       {filter.label}
       <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-black leading-none ${
-        active ? 'bg-white/25 text-white' : 'bg-[#060e67]/8 text-[#060e67]/40'
+        active ? 'bg-white/25 text-white' : 'bg-navy/8 text-navy/70'
       }`}>
         {filter.count}
       </span>
@@ -306,10 +309,10 @@ function FilterPill({ filter, active, onSelect }) {
 function SectionTitle({ children }) {
   return (
     <div className="mb-8 flex items-center gap-6">
-      <h3 className="shrink-0 font-['Unbounded'] text-xl font-medium tracking-wide text-[#060e67] sm:text-[25px]">
+      <h2 className="shrink-0 font-display text-xl font-medium tracking-wide text-navy sm:text-[25px]">
         {children}
-      </h3>
-      <div className="h-px flex-1 bg-[#060e67]/12" />
+      </h2>
+      <div className="h-px flex-1 bg-navy/12" />
     </div>
   )
 }
@@ -318,15 +321,15 @@ function SectionTitle({ children }) {
 function EmptyState({ onReset }) {
   return (
     <div className="flex flex-col items-center justify-center py-20 text-center">
-      <div className="mb-4 flex size-16 items-center justify-center rounded-2xl bg-[#060e67]/6">
-        <Search size={28} className="text-[#060e67]/25" />
+      <div className="mb-4 flex size-16 items-center justify-center rounded-2xl bg-navy/6">
+        <Search size={28} className="text-navy/55" />
       </div>
-      <p className="text-lg font-bold text-[#060e67]/40">No services match this filter</p>
-      <p className="mt-1 text-[13px] text-[#060e67]/30">Try selecting a different category or level.</p>
+      <p className="text-lg font-bold text-navy/70">No services match this filter</p>
+      <p className="mt-1 text-[13px] text-navy/60">Try selecting a different category or level.</p>
       <button
         type="button"
         onClick={onReset}
-        className="mt-6 rounded-full bg-[#fa7304] px-6 py-2.5 text-[13px] font-bold text-white transition hover:bg-[#e86600]"
+        className="mt-6 rounded-full bg-accent px-6 py-2.5 text-[13px] font-bold text-white transition hover:bg-accent-hover"
       >
         Show All
       </button>
@@ -346,7 +349,7 @@ export function WhatWeOfferSection({ onGetCertified }) {
   const isEmpty = visibleTraining.length === 0 && visibleConsulting.length === 0
 
   return (
-    <section id="services" className="w-full scroll-mt-24 bg-[#e8f2ff]">
+    <section id="services" className="w-full scroll-mt-24 bg-mist">
       <SectionBanner
         image="/services-banner.jpg"
         eyebrow="OUR SERVICES"
@@ -397,7 +400,7 @@ export function WhatWeOfferSection({ onGetCertified }) {
                 {activeFilter === 'all' || activeFilter === 'training' ? (
                   <Link
                     to="/training-services"
-                    className="mt-8 inline-flex items-center gap-2 text-base font-medium text-[#fa7304] hover:underline"
+                    className="mt-8 inline-flex items-center gap-2 text-base font-medium text-accent hover:underline"
                   >
                     SEE MORE
                     <ChevronDown size={20} className="-rotate-90" />
@@ -434,7 +437,7 @@ export function WhatWeOfferSection({ onGetCertified }) {
                 {activeFilter === 'all' || activeFilter === 'consulting' ? (
                   <Link
                     to="/consulting-services"
-                    className="mt-8 inline-flex items-center gap-2 text-base font-medium text-[#fa7304] hover:underline"
+                    className="mt-8 inline-flex items-center gap-2 text-base font-medium text-accent hover:underline"
                   >
                     SEE MORE
                     <ChevronDown size={20} className="-rotate-90" />

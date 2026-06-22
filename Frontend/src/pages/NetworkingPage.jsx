@@ -5,7 +5,7 @@ import { NetworkingForms } from '../components/networking/NetworkingForms.jsx'
 
 export function NetworkingPage() {
   return (
-    <div className="min-h-screen bg-[#060e67]">
+    <div className="min-h-screen bg-navy">
       <div className="relative w-full">
         <NetworkingPageHero />
         <Navbar variant="overlay" />
@@ -16,13 +16,13 @@ export function NetworkingPage() {
           <div className="pointer-events-none absolute bottom-0 left-0 top-0 w-2.5 bg-[#e2eaf4]" aria-hidden />
           <div className="pointer-events-none absolute bottom-0 right-0 top-0 w-2.5 bg-[#e2eaf4]" aria-hidden />
 
-          <h2 className="font-['Unbounded'] text-[22px] font-bold tracking-wide text-white sm:text-[26px]">
+          <h2 className="font-display text-[22px] font-bold tracking-wide text-white sm:text-[26px]">
             Join the HSE Professional Network
           </h2>
-          <p className="mt-3 text-[13px] font-semibold uppercase tracking-[0.16em] text-[#60a5fa]">
+          <p className="mt-3 text-[13px] font-semibold uppercase tracking-[0.16em] text-info">
             Career Opportunities — Connecting Talent with Industry
           </p>
-          <div className="mt-7 max-w-none text-[15px] leading-relaxed text-[#c7dbf4]/85">
+          <div className="mt-7 max-w-none text-[15px] leading-relaxed text-sky/85">
             <p>
               Whether you are a seasoned HSE professional seeking your next opportunity, or an
               organisation looking to strengthen your safety team, our networking platform connects

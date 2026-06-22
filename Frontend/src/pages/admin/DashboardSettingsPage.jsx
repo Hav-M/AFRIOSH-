@@ -5,30 +5,30 @@ export function DashboardSettingsPage() {
   const displayName = [user?.firstName, user?.lastName].filter(Boolean).join(' ') || 'Admin'
 
   return (
-    <section className="rounded-2xl border border-[#dde5f0] bg-white p-6 sm:p-8">
-      <h2 className="font-['Unbounded'] text-xl font-semibold text-[#060e67]">Settings</h2>
-      <p className="mt-3 text-sm text-[#060e67]/70">
+    <section className="rounded-2xl border border-line bg-white p-6 sm:p-8">
+      <h2 className="font-display text-xl font-semibold text-navy">Settings</h2>
+      <p className="mt-3 text-sm text-navy/70">
         Profile and security settings for your admin account.
       </p>
 
       <div className="mt-8 max-w-md space-y-4">
         <div>
-          <label className="text-xs font-semibold uppercase tracking-wider text-[#060e67]/50">
+          <label className="text-xs font-semibold uppercase tracking-wider text-navy/50">
             Full name
           </label>
-          <p className="mt-1 rounded-xl border border-[#dde5f0] bg-[#f4f7fc] px-4 py-3 text-sm text-[#060e67]">
+          <p className="mt-1 rounded-xl border border-line bg-surface-alt px-4 py-3 text-sm text-navy">
             {displayName}
           </p>
         </div>
         <div>
-          <label className="text-xs font-semibold uppercase tracking-wider text-[#060e67]/50">
+          <label className="text-xs font-semibold uppercase tracking-wider text-navy/50">
             Email
           </label>
-          <p className="mt-1 rounded-xl border border-[#dde5f0] bg-[#f4f7fc] px-4 py-3 text-sm text-[#060e67]">
+          <p className="mt-1 rounded-xl border border-line bg-surface-alt px-4 py-3 text-sm text-navy">
             {user?.email}
           </p>
         </div>
-        <p className="text-xs text-[#060e67]/50">
+        <p className="text-xs text-navy/50">
           Password changes can be added later via a secure reset flow.
         </p>
       </div>

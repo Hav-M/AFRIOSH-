@@ -6,9 +6,9 @@ import { AlertTriangle, ArrowRight, Clock, GraduationCap, Monitor, Star, Video, 
 const MODE_CONFIG = {
   classroom: {
     Icon: GraduationCap,
-    bg: 'bg-[#1a3bcc]/30',
+    bg: 'bg-royal/30',
     text: 'text-[#93b4ff]',
-    border: 'border-[#1a3bcc]/40',
+    border: 'border-royal/40',
   },
   elearning: {
     Icon: Monitor,
@@ -59,19 +59,17 @@ export function ServiceCard({
   const detailPath = id ? `/${type}/${id}` : null
   const hasDetail = Boolean(detail)
 
+  // Close both the panel and the mode picker together (no effect-syncing).
+  const close = () => { setOpen(false); setPickingMode(false) }
   const scheduleClose = () => {
-    closeTimer.current = setTimeout(() => setOpen(false), 180)
+    closeTimer.current = setTimeout(close, 180)
   }
   const cancelClose = () => clearTimeout(closeTimer.current)
 
   useEffect(() => {
-    if (!open) setPickingMode(false)
-  }, [open])
-
-  useEffect(() => {
     if (!open) return
     const onDown = (e) => {
-      if (cardRef.current && !cardRef.current.contains(e.target)) setOpen(false)
+      if (cardRef.current && !cardRef.current.contains(e.target)) close()
     }
     document.addEventListener('mousedown', onDown)
     return () => document.removeEventListener('mousedown', onDown)
@@ -119,7 +117,7 @@ export function ServiceCard({
               aria-hidden
             />
           )}
-          <h3 className="font-['Unbounded'] text-base font-medium uppercase leading-snug tracking-wide text-white sm:text-lg">
+          <h3 className="font-display text-base font-medium uppercase leading-snug tracking-wide text-white sm:text-lg">
             {lines.map((line) => (
               <span key={line} className="block">
                 {line}
@@ -128,12 +126,18 @@ export function ServiceCard({
           </h3>
         </div>
         {hasDetail && (
-          <p className="text-[11px] font-medium tracking-wide text-white/40">Hover for details</p>
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); setOpen(true) }}
+            className="rounded-full border border-white/30 px-4 py-1.5 text-[11px] font-semibold tracking-wide text-white/80 transition hover:border-accent hover:text-white"
+          >
+            View details
+          </button>
         )}
         {!hasDetail && (
           <a
             href="#"
-            className="inline-flex h-[41px] min-w-[143px] items-center justify-center rounded-[9px] border border-[#fa7304] px-6 text-sm font-semibold text-white transition hover:bg-[#fa7304]"
+            className="inline-flex h-[41px] min-w-[143px] items-center justify-center rounded-[9px] border border-accent px-6 text-sm font-semibold text-white transition hover:bg-accent"
           >
             REGISTER
           </a>
@@ -162,11 +166,11 @@ export function ServiceCard({
           />
 
           {/* Orange top accent */}
-          <div className="absolute left-0 right-0 top-0 h-[3px] rounded-t-[14px] bg-gradient-to-r from-[#fa7304] via-[#fa7304]/70 to-transparent" />
+          <div className="absolute left-0 right-0 top-0 h-[3px] rounded-t-[14px] bg-gradient-to-r from-accent via-accent/70 to-transparent" />
 
           <div className="relative flex flex-1 flex-col overflow-hidden p-5">
             {/* Title */}
-            <h3 className="font-['Unbounded'] text-[12px] font-bold uppercase leading-snug tracking-wide text-white">
+            <h3 className="font-display text-[12px] font-bold uppercase leading-snug tracking-wide text-white">
               {lines.map((line) => (
                 <span key={line} className="block">
                   {line}
@@ -183,7 +187,7 @@ export function ServiceCard({
                 </span>
               )}
               {detail.level && (
-                <span className="flex items-center gap-1 rounded-full bg-[#fa7304]/20 px-2.5 py-1 text-[10px] font-bold text-[#fa7304]">
+                <span className="flex items-center gap-1 rounded-full bg-accent/20 px-2.5 py-1 text-[10px] font-bold text-accent">
                   <Star size={8} />
                   {detail.level}
                 </span>
@@ -205,9 +209,9 @@ export function ServiceCard({
                 {detail.keyPoints.slice(0, 3).map((pt, i) => (
                   <li
                     key={i}
-                    className="flex items-start gap-2 text-[11px] leading-snug text-[#c7dbf4]/75"
+                    className="flex items-start gap-2 text-[11px] leading-snug text-sky/75"
                   >
-                    <span className="mt-[5px] size-1.5 shrink-0 rounded-full bg-[#fa7304]" />
+                    <span className="mt-[5px] size-1.5 shrink-0 rounded-full bg-accent" />
                     {pt}
                   </li>
                 ))}
@@ -233,7 +237,7 @@ export function ServiceCard({
             <button
               type="button"
               onClick={handleRegisterClick}
-              className="flex h-9 w-full items-center justify-center rounded-[9px] bg-[#fa7304] text-[12px] font-bold text-white shadow-[0_4px_14px_rgba(250,115,4,0.35)] transition hover:bg-[#e86600]"
+              className="flex h-9 w-full items-center justify-center rounded-[9px] bg-accent text-[12px] font-bold text-white shadow-[0_4px_14px_rgba(250,115,4,0.35)] transition hover:bg-accent-hover"
             >
               REGISTER NOW
             </button>
@@ -246,10 +250,10 @@ export function ServiceCard({
               style={{ background: 'linear-gradient(170deg, rgba(6,14,103,0.98) 0%, rgba(2,4,30,1) 100%)' }}
             >
               <img src={image} alt="" aria-hidden className="absolute inset-0 h-full w-full rounded-[14px] object-cover opacity-[0.07]" />
-              <div className="absolute left-0 right-0 top-0 h-[3px] rounded-t-[14px] bg-gradient-to-r from-[#fa7304] via-[#fa7304]/70 to-transparent" />
+              <div className="absolute left-0 right-0 top-0 h-[3px] rounded-t-[14px] bg-gradient-to-r from-accent via-accent/70 to-transparent" />
 
               <div className="relative flex items-center justify-between">
-                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#fa7304]">
+                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-accent">
                   Choose your format
                 </p>
                 <button
@@ -282,17 +286,17 @@ export function ServiceCard({
                       <div className="min-w-0 flex-1">
                         <p className={`text-[12px] font-bold leading-tight ${cfg.text}`}>{dm.label}</p>
                         {dm.duration && (
-                          <p className="mt-0.5 text-[10px] text-white/40">{dm.duration}</p>
+                          <p className="mt-0.5 text-[10px] text-white/65">{dm.duration}</p>
                         )}
                       </div>
-                      <ArrowRight size={12} className="shrink-0 text-white/25" />
+                      <ArrowRight size={12} className="shrink-0 text-white/55" />
                     </button>
                   )
                 })}
               </div>
 
               <div className="relative mt-3 text-center">
-                <p className="text-[9px] font-semibold uppercase tracking-[0.15em] text-white/20">
+                <p className="text-[9px] font-semibold uppercase tracking-[0.15em] text-white/55">
                   Select a format to continue
                 </p>
               </div>
