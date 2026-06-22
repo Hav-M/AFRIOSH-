@@ -49,6 +49,7 @@ const register = async (req, res, next) => {
       firstName: firstName.trim(),
       lastName: lastName.trim(),
       email: normalizedEmail,
+      phone: null,
       role: 'user',
     };
 
@@ -77,7 +78,7 @@ const me = async (req, res, next) => {
 
     const payload = jwt.verify(token, process.env.JWT_SECRET);
     const [rows] = await pool.query(
-      'SELECT id, first_name AS firstName, last_name AS lastName, email, role, last_login_at AS lastLoginAt, created_at AS createdAt FROM users WHERE id = ? LIMIT 1',
+      'SELECT id, first_name AS firstName, last_name AS lastName, email, phone, role, is_active AS isActive, last_login_at AS lastLoginAt, created_at AS createdAt FROM users WHERE id = ? LIMIT 1',
       [payload.sub]
     );
 
@@ -113,7 +114,7 @@ const login = async (req, res, next) => {
 
     const normalizedEmail = email.trim().toLowerCase();
     const [rows] = await pool.query(
-      'SELECT id, first_name AS firstName, last_name AS lastName, email, password_hash AS passwordHash, role FROM users WHERE email = ? LIMIT 1',
+      'SELECT id, first_name AS firstName, last_name AS lastName, email, phone, password_hash AS passwordHash, role, is_active AS isActive FROM users WHERE email = ? LIMIT 1',
       [normalizedEmail]
     );
 
@@ -134,11 +135,19 @@ const login = async (req, res, next) => {
       });
     }
 
+    if (user.isActive === 0) {
+      return res.status(403).json({
+        success: false,
+        message: 'This account has been deactivated. Please contact support.',
+      });
+    }
+
     const payload = {
       id: user.id,
       firstName: user.firstName,
       lastName: user.lastName,
       email: user.email,
+      phone: user.phone ?? null,
       role: user.role,
     };
 

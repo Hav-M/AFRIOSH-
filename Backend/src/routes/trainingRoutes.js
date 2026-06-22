@@ -21,7 +21,7 @@ const {
   deleteSession,
   getPaymentStats,
 } = require('../controllers/trainingAdminController');
-const { requireAuth } = require('../middleware/authMiddleware');
+const { requireAuth, optionalAuth } = require('../middleware/authMiddleware');
 const { requireAdmin } = require('../middleware/requireAdmin');
 const { uploadProof } = require('../middleware/uploadProof');
 const { formLimiter } = require('../middleware/rateLimiters');
@@ -30,7 +30,7 @@ const router = Router();
 const admin = [requireAuth, requireAdmin];
 
 router.get('/catalog', listPublicCatalog);
-router.post('/enrollments', formLimiter, uploadProof.single('screenshot'), createEnrollment);
+router.post('/enrollments', formLimiter, uploadProof.single('screenshot'), optionalAuth, createEnrollment);
 
 router.get('/admin/stats', ...admin, getDashboardStats);
 router.get('/admin/payments/stats', ...admin, getPaymentStats);

@@ -1,11 +1,12 @@
 import { useState, useMemo } from 'react'
+import { useCatalog } from '../context/CatalogContext.jsx'
 import { Phone, Mail, ArrowRight } from 'lucide-react'
 import { Navbar } from '../components/Navbar.jsx'
 import { Footer } from '../components/Footer.jsx'
 import { PPEPageHero } from '../components/ppe/PPEPageHero.jsx'
 import { PPECard } from '../components/ppe/PPECard.jsx'
 import { PPEEnquiryDrawer } from '../components/ppe/PPEEnquiryDrawer.jsx'
-import { ppeCatalog, PPE_CATEGORIES } from '../constants/ppeCatalog.js'
+import { PPE_CATEGORIES } from '../constants/ppeCatalog.js'
 
 // ── Filter Pill ───────────────────────────────────────────────────────────────
 function Pill({ label, count, active, onClick }) {
@@ -104,12 +105,14 @@ export function PPEPage() {
   const [activeCategory, setActiveCategory] = useState('all')
   const [drawerItem, setDrawerItem]         = useState(null)
 
-  const filtered = useMemo(() => {
-    if (activeCategory === 'all') return ppeCatalog
-    return ppeCatalog.filter((p) => p.category === activeCategory)
-  }, [activeCategory])
+  const { ppe: products } = useCatalog()
 
-  const countFor = (key) => ppeCatalog.filter((p) => p.category === key).length
+  const filtered = useMemo(() => {
+    if (activeCategory === 'all') return products
+    return products.filter((p) => p.category === activeCategory)
+  }, [activeCategory, products])
+
+  const countFor = (key) => products.filter((p) => p.category === key).length
 
   return (
     <div className="min-h-screen bg-navy">
@@ -123,7 +126,7 @@ export function PPEPage() {
         <div className="flex flex-wrap gap-2.5">
           <Pill
             label="All Equipment"
-            count={ppeCatalog.length}
+            count={products.length}
             active={activeCategory === 'all'}
             onClick={() => setActiveCategory('all')}
           />

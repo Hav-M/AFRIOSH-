@@ -110,6 +110,159 @@ async function ensureInquiryTables() {
   await applySqlFile('../../database/inquiries_schema.sql');
 }
 
+async function ensureCatalogTables() {
+  if (await tableExists('catalog_services')) {
+    return;
+  }
+  await applySqlFile('../../database/catalog_schema.sql');
+}
+
+// Seeds the public catalog from the committed catalog_seed.json (generated from
+// the original frontend constants). Only seeds when a table is empty.
+async function seedCatalog() {
+  const seedPath = path.join(__dirname, '../../database/catalog_seed.json');
+  let seed;
+  try {
+    seed = JSON.parse(fs.readFileSync(seedPath, 'utf8'));
+  } catch {
+    return;
+  }
+
+  const [svc] = await pool.query('SELECT COUNT(*) AS n FROM catalog_services');
+  if (Number(svc[0].n) === 0 && Array.isArray(seed.services)) {
+    for (const s of seed.services) {
+      await pool.query(
+        `INSERT INTO catalog_services
+          (slug, type, title, title_lines, image_url, show_hazard_icon, tagline, duration, format, level,
+           certificate, language, target_audience, delivery_modes, key_points, overview, objectives, modules, includes, sort_order)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          s.slug, s.type, s.title,
+          s.titleLines ? JSON.stringify(s.titleLines) : null,
+          s.imageUrl, s.showHazardIcon ? 1 : 0, s.tagline, s.duration, s.format, s.level,
+          s.certificate, s.language, s.targetAudience,
+          JSON.stringify(s.deliveryModes || []),
+          JSON.stringify(s.keyPoints || []),
+          JSON.stringify(s.overview || []),
+          JSON.stringify(s.objectives || []),
+          JSON.stringify(s.modules || []),
+          JSON.stringify(s.includes || []),
+          s.sortOrder || 0,
+        ]
+      );
+    }
+  }
+
+  const [ppe] = await pool.query('SELECT COUNT(*) AS n FROM ppe_products');
+  if (Number(ppe[0].n) === 0 && Array.isArray(seed.ppe)) {
+    for (const p of seed.ppe) {
+      await pool.query(
+        `INSERT INTO ppe_products
+          (slug, category, name, subtitle, standard, description, image_url, specs, featured, in_stock, sort_order)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          p.slug, p.category, p.name, p.subtitle, p.standard, p.description, p.imageUrl,
+          JSON.stringify(p.specs || []), p.featured ? 1 : 0, p.inStock !== false ? 1 : 0, p.sortOrder || 0,
+        ]
+      );
+    }
+  }
+}
+
+// Adds admin lifecycle columns (status/admin_notes/reviewed_by/reviewed_at/updated_at)
+// to the public submission tables on existing DBs. Fresh DBs already have them from
+// the schema files, so each add is guarded and a no-op there.
+async function ensureSubmissionColumns() {
+  const tables = [
+    'contact_messages',
+    'networking_job_seekers',
+    'networking_recruiters',
+    'consulting_inquiries',
+    'ppe_inquiries',
+  ];
+  for (const t of tables) {
+    if (!(await tableExists(t))) continue;
+    if (!(await columnExists(t, 'status'))) {
+      await pool.query(
+        `ALTER TABLE ${t} ADD COLUMN status ENUM('new','reviewed','contacted','archived') NOT NULL DEFAULT 'new'`
+      );
+    }
+    if (!(await columnExists(t, 'admin_notes'))) {
+      await pool.query(`ALTER TABLE ${t} ADD COLUMN admin_notes TEXT NULL`);
+    }
+    if (!(await columnExists(t, 'reviewed_by'))) {
+      await pool.query(`ALTER TABLE ${t} ADD COLUMN reviewed_by INT UNSIGNED NULL`);
+    }
+    if (!(await columnExists(t, 'reviewed_at'))) {
+      await pool.query(`ALTER TABLE ${t} ADD COLUMN reviewed_at TIMESTAMP NULL DEFAULT NULL`);
+    }
+    if (!(await columnExists(t, 'updated_at'))) {
+      await pool.query(
+        `ALTER TABLE ${t} ADD COLUMN updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP`
+      );
+    }
+    const statusIdx = `idx_${t}_status`;
+    if (!(await indexExists(t, statusIdx))) {
+      await pool.query(`CREATE INDEX ${statusIdx} ON ${t} (status)`);
+    }
+  }
+}
+
+// Account columns for the unified user model: is_active (deactivate without
+// deleting) and an optional profile phone. Guarded for existing DBs.
+async function ensureUserAccountColumns() {
+  if (!(await tableExists('users'))) return;
+  if (!(await columnExists('users', 'is_active'))) {
+    await pool.query("ALTER TABLE users ADD COLUMN is_active TINYINT(1) NOT NULL DEFAULT 1 AFTER role");
+  }
+  if (!(await columnExists('users', 'phone'))) {
+    await pool.query('ALTER TABLE users ADD COLUMN phone VARCHAR(40) NULL AFTER email');
+  }
+}
+
+// Single-use, hashed, expiring tokens backing the forgot/reset-password flow.
+async function ensurePasswordResetTable() {
+  if (await tableExists('password_reset_tokens')) return;
+  await pool.query(`
+    CREATE TABLE password_reset_tokens (
+      id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+      user_id INT UNSIGNED NOT NULL,
+      token_hash CHAR(64) NOT NULL,
+      expires_at TIMESTAMP NOT NULL,
+      used_at TIMESTAMP NULL DEFAULT NULL,
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      PRIMARY KEY (id),
+      UNIQUE KEY uniq_prt_token (token_hash),
+      KEY idx_prt_user (user_id),
+      CONSTRAINT fk_prt_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  `);
+}
+
+// Optional link from each public submission to the account that created it, so a
+// logged-in user can see their own enrollments/enquiries. NULL for guest/legacy
+// submissions. (Authoritative here — applied to fresh and existing DBs alike.)
+async function ensureSubmissionUserLinks() {
+  const tables = [
+    'training_enrollments',
+    'consulting_inquiries',
+    'ppe_inquiries',
+    'contact_messages',
+    'networking_job_seekers',
+    'networking_recruiters',
+  ];
+  for (const t of tables) {
+    if (!(await tableExists(t))) continue;
+    if (!(await columnExists(t, 'user_id'))) {
+      await pool.query(`ALTER TABLE ${t} ADD COLUMN user_id INT UNSIGNED NULL`);
+    }
+    const idx = `idx_${t}_user`;
+    if (!(await indexExists(t, idx))) {
+      await pool.query(`CREATE INDEX ${idx} ON ${t} (user_id)`);
+    }
+  }
+}
+
 // Add indexes that back the hottest admin query/sort patterns. Idempotent:
 // each index is created only if absent (MySQL has no CREATE INDEX IF NOT EXISTS).
 async function ensureIndexes() {
@@ -182,11 +335,17 @@ async function seedTrainingCourses() {
 async function runMigrations() {
   await ensureCoreTables();        // users + contact_messages first (FKs depend on users)
   await ensureUsersLastLoginColumn();
+  await ensureUserAccountColumns();
   await ensureContactColumns();
   await ensureTrainingTables();
   await seedTrainingCourses();
   await ensureNetworkingTables();
   await ensureInquiryTables();
+  await ensureSubmissionColumns();
+  await ensureSubmissionUserLinks();
+  await ensurePasswordResetTable();
+  await ensureCatalogTables();
+  await seedCatalog();
   await ensureIndexes();
 }
 

@@ -31,9 +31,9 @@ const createContactMessage = async (req, res, next) => {
     }
 
     const [result] = await pool.query(
-      `INSERT INTO contact_messages (name, email, phone, company, subject, message)
-       VALUES (?, ?, ?, ?, ?, ?)`,
-      [fullName, email.toLowerCase(), phone || null, company || null, subject, message]
+      `INSERT INTO contact_messages (user_id, name, email, phone, company, subject, message)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [req.user?.sub ?? null, fullName, email.toLowerCase(), phone || null, company || null, subject, message]
     );
 
     return res.status(201).json({

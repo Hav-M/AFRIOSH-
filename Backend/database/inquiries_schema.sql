@@ -12,9 +12,15 @@ CREATE TABLE IF NOT EXISTS consulting_inquiries (
   role_title VARCHAR(150) NULL,
   project_description TEXT NULL,
   preferred_timeline VARCHAR(100) NULL,
+  status ENUM('new', 'reviewed', 'contacted', 'archived') NOT NULL DEFAULT 'new',
+  admin_notes TEXT NULL,
+  reviewed_by INT UNSIGNED NULL,
+  reviewed_at TIMESTAMP NULL DEFAULT NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   KEY idx_consulting_inquiries_email (email),
+  KEY idx_consulting_inquiries_status (status),
   KEY idx_consulting_inquiries_created (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -28,8 +34,14 @@ CREATE TABLE IF NOT EXISTS ppe_inquiries (
   company VARCHAR(200) NULL,
   quantity VARCHAR(100) NULL,
   message TEXT NULL,
+  status ENUM('new', 'reviewed', 'contacted', 'archived') NOT NULL DEFAULT 'new',
+  admin_notes TEXT NULL,
+  reviewed_by INT UNSIGNED NULL,
+  reviewed_at TIMESTAMP NULL DEFAULT NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   KEY idx_ppe_inquiries_email (email),
+  KEY idx_ppe_inquiries_status (status),
   KEY idx_ppe_inquiries_created (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
