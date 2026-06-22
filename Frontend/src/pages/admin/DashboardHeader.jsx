@@ -1,19 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { 
-  ChevronDown, 
-  LogOut, 
-  Menu, 
-  User, 
-  Bell, 
-  Search, 
+  ChevronDown,
+  LogOut,
+  Menu,
+  Bell,
+  Search,
   Globe,
-  Settings,
-  Shield
+  Settings
 } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext.jsx'
 
-export function DashboardHeader({ onMenuClick, isCollapsed }) {
+export function DashboardHeader({ onMenuClick }) {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
@@ -40,45 +38,45 @@ export function DashboardHeader({ onMenuClick, isCollapsed }) {
 
   return (
     <header className="sticky top-0 z-30">
-      <div className="flex h-20 items-center justify-between rounded-3xl border border-[#dde5f0]/60 bg-white/80 px-6 backdrop-blur-md shadow-sm shadow-[#060e67]/5">
+      <div className="flex h-20 items-center justify-between rounded-3xl border border-line/60 bg-white/80 px-6 backdrop-blur-md shadow-sm shadow-navy/5">
         <div className="flex items-center gap-4">
           <button
             type="button"
             onClick={onMenuClick}
-            className="flex size-10 items-center justify-center rounded-xl text-[#060e67] transition-colors hover:bg-[#f4f7fc] lg:hidden"
+            className="flex size-10 items-center justify-center rounded-xl text-navy transition-colors hover:bg-surface-alt lg:hidden"
             aria-label="Open menu"
           >
             <Menu size={20} />
           </button>
           
           <div className="hidden relative max-w-sm lg:block">
-            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#060e67]/30">
+            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-navy/60">
               <Search size={18} />
             </span>
             <input 
               type="text" 
               placeholder="Search dashboard..." 
-              className="h-11 w-[300px] rounded-xl border border-[#dde5f0]/60 bg-[#f4f7fc]/50 pl-11 pr-4 text-sm font-medium outline-none transition-all focus:border-[#fa7304]/30 focus:bg-white focus:ring-4 focus:ring-[#fa7304]/5"
+              className="h-11 w-[300px] rounded-xl border border-line/60 bg-surface-alt/50 pl-11 pr-4 text-sm font-medium outline-none transition-all focus:border-accent/30 focus:bg-white focus:ring-4 focus:ring-accent/5"
             />
           </div>
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1 border-r border-[#dde5f0] pr-3 mr-1">
-            <button className="flex size-10 items-center justify-center rounded-xl text-[#060e67]/60 transition-all hover:bg-[#f4f7fc] hover:text-[#fa7304]" title="View Live Website">
+          <div className="flex items-center gap-1 border-r border-line pr-3 mr-1">
+            <button className="flex size-10 items-center justify-center rounded-xl text-navy/60 transition-all hover:bg-surface-alt hover:text-accent" title="View Live Website">
               <Globe size={18} />
             </button>
             
             <div className="relative">
               <button 
                 onClick={() => setNotificationsOpen(!notificationsOpen)}
-                className="relative flex size-10 items-center justify-center rounded-xl text-[#060e67]/60 transition-all hover:bg-[#f4f7fc] hover:text-[#fa7304]"
+                className="relative flex size-10 items-center justify-center rounded-xl text-navy/60 transition-all hover:bg-surface-alt hover:text-accent"
                 title="Notifications"
               >
                 <Bell size={18} />
                 <span className="absolute right-2.5 top-2.5 flex size-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#fa7304] opacity-75"></span>
-                  <span className="relative inline-flex size-2 rounded-full bg-[#fa7304]"></span>
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-75"></span>
+                  <span className="relative inline-flex size-2 rounded-full bg-accent"></span>
                 </span>
               </button>
             </div>
@@ -87,45 +85,37 @@ export function DashboardHeader({ onMenuClick, isCollapsed }) {
           <div className="relative" ref={menuRef}>
             <button
               onClick={() => setMenuOpen((v) => !v)}
-              className="flex items-center gap-3 rounded-2xl border border-transparent bg-[#f4f7fc]/50 p-1.5 pr-4 transition-all hover:bg-white hover:border-[#fa7304]/30 hover:shadow-lg hover:shadow-[#060e67]/5"
+              className="flex items-center gap-3 rounded-2xl border border-transparent bg-surface-alt/50 p-1.5 pr-4 transition-all hover:bg-white hover:border-accent/30 hover:shadow-lg hover:shadow-navy/5"
             >
-              <div className="flex size-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#060e67] to-[#4851b9] text-white shadow-md">
+              <div className="flex size-9 items-center justify-center rounded-xl bg-gradient-to-br from-navy to-[#4851b9] text-white shadow-md">
                 <span className="text-xs font-bold">{displayName.charAt(0)}</span>
               </div>
               <div className="hidden text-left lg:block">
-                <p className="text-xs font-bold leading-none text-[#060e67]">{displayName}</p>
-                <p className="mt-1 text-[10px] font-medium leading-none text-[#060e67]/50 uppercase tracking-wider">{user?.role || 'Administrator'}</p>
+                <p className="text-xs font-bold leading-none text-navy">{displayName}</p>
+                <p className="mt-1 text-[10px] font-medium leading-none text-navy/50 uppercase tracking-wider">{user?.role || 'Administrator'}</p>
               </div>
-              <ChevronDown size={14} className={`text-[#060e67]/30 transition-transform duration-300 ${menuOpen ? 'rotate-180' : ''}`} />
+              <ChevronDown size={14} className={`text-navy/60 transition-transform duration-300 ${menuOpen ? 'rotate-180' : ''}`} />
             </button>
 
             {menuOpen && (
-              <div className="absolute right-0 mt-3 w-64 overflow-hidden rounded-2xl border border-[#dde5f0]/60 bg-white p-1.5 shadow-xl shadow-[#060e67]/10 animate-in fade-in slide-in-from-top-2 duration-200">
-                <div className="mb-1 px-3 py-3 border-b border-[#dde5f0]/40">
-                  <p className="text-sm font-bold text-[#060e67]">{displayName}</p>
-                  <p className="text-xs text-[#060e67]/50">{user?.email}</p>
+              <div className="absolute right-0 mt-3 w-64 overflow-hidden rounded-2xl border border-line/60 bg-white p-1.5 shadow-xl shadow-navy/10 animate-in fade-in slide-in-from-top-2 duration-200">
+                <div className="mb-1 px-3 py-3 border-b border-line/40">
+                  <p className="text-sm font-bold text-navy">{displayName}</p>
+                  <p className="text-xs text-navy/50">{user?.email}</p>
                 </div>
                 
                 <div className="space-y-0.5">
                   <Link
                     to="/dashboard/settings"
-                    className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-[#060e67]/70 transition-colors hover:bg-[#f4f7fc] hover:text-[#060e67]"
+                    className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-navy/70 transition-colors hover:bg-surface-alt hover:text-navy"
                     onClick={() => setMenuOpen(false)}
                   >
                     <Settings size={16} />
                     Settings
                   </Link>
                   <Link
-                    to="/dashboard/security"
-                    className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-[#060e67]/70 transition-colors hover:bg-[#f4f7fc] hover:text-[#060e67]"
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    <Shield size={16} />
-                    Security
-                  </Link>
-                  <Link
                     to="/"
-                    className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-[#060e67]/70 transition-colors hover:bg-[#f4f7fc] hover:text-[#060e67]"
+                    className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-navy/70 transition-colors hover:bg-surface-alt hover:text-navy"
                     onClick={() => setMenuOpen(false)}
                   >
                     <Globe size={16} />
@@ -133,11 +123,11 @@ export function DashboardHeader({ onMenuClick, isCollapsed }) {
                   </Link>
                 </div>
 
-                <div className="mt-1 border-t border-[#dde5f0]/40 pt-1">
+                <div className="mt-1 border-t border-line/40 pt-1">
                   <button
                     type="button"
                     onClick={handleLogout}
-                    className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold text-[#fa1823] transition-colors hover:bg-[#fa1823]/5"
+                    className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold text-danger transition-colors hover:bg-danger/5"
                   >
                     <LogOut size={16} />
                     Sign Out

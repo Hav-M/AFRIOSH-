@@ -1,6 +1,4 @@
-import { ApiError } from './api.js';
-
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+import { ApiError, API_BASE } from './api.js';
 
 async function adminFetch(path, token, options = {}) {
   const response = await fetch(`${API_BASE}${path}`, {
@@ -84,7 +82,8 @@ export async function fetchPaymentStats(token) {
 export async function fetchEnrollments(token, params = {}) {
   const qs = new URLSearchParams(params).toString();
   const data = await adminFetch(`/training/admin/enrollments${qs ? `?${qs}` : ''}`, token);
-  return data.enrollments;
+  // { enrollments, total, page, pageSize }
+  return data;
 }
 
 export async function updateEnrollment(token, id, body) {
@@ -128,7 +127,8 @@ export async function deleteAdminCourse(token, id) {
 export async function fetchAdminSessions(token, params = {}) {
   const qs = new URLSearchParams(params).toString();
   const data = await adminFetch(`/training/admin/sessions${qs ? `?${qs}` : ''}`, token);
-  return data.sessions;
+  // { sessions, total, page, pageSize }
+  return data;
 }
 
 export async function createAdminSession(token, courseId, body) {
@@ -151,9 +151,10 @@ export async function deleteAdminSession(token, id) {
   return adminFetch(`/training/admin/sessions/${id}`, token, { method: 'DELETE' });
 }
 
-export function proofImageUrl(proofFilePath) {
-  if (!proofFilePath) return null;
-  const base = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
-  const filePath = proofFilePath.replace(/\\/g, '/');
-  return `${base.replace(/\/api\/?$/, '')}/uploads/${filePath}`;
+// Fetches a short-lived signed URL for an enrollment's payment proof.
+// Uploads are no longer publicly served; this requires an admin token and
+// returns a URL whose query-string token authorizes the single file.
+export async function fetchProofDownloadUrl(token, enrollmentId) {
+  const data = await adminFetch(`/training/admin/enrollments/${enrollmentId}/proof-url`, token);
+  return `${API_BASE}/files/download?token=${encodeURIComponent(data.token)}`;
 }

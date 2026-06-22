@@ -238,6 +238,16 @@ const listAdminSessions = async (req, res, next) => {
 
     const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
 
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const pageSize = Math.min(100, Math.max(1, parseInt(req.query.pageSize, 10) || 25));
+    const offset = (page - 1) * pageSize;
+
+    const [countRows] = await pool.query(
+      `SELECT COUNT(*) AS total FROM training_sessions s ${where}`,
+      params
+    );
+    const total = Number(countRows[0].total) || 0;
+
     const [rows] = await pool.query(
       `SELECT
         s.id, s.course_id AS courseId, c.title AS courseTitle,
@@ -248,11 +258,11 @@ const listAdminSessions = async (req, res, next) => {
        INNER JOIN training_courses c ON c.id = s.course_id
        ${where}
        ORDER BY s.starts_at DESC
-       LIMIT 300`,
+       LIMIT ${pageSize} OFFSET ${offset}`,
       params
     );
 
-    return res.json({ success: true, sessions: rows.map(mapSession) });
+    return res.json({ success: true, sessions: rows.map(mapSession), total, page, pageSize });
   } catch (error) {
     return next(error);
   }

@@ -3,7 +3,6 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowRight, Eye, EyeOff, Lock, Mail } from 'lucide-react'
 import { ApiError } from '../../lib/api.js'
 import { useAuth } from '../../context/AuthContext.jsx'
-import { assets } from '../../constants/figmaAssets.js'
 import { loginFields } from '../../constants/loginForm.js'
 
 const initialState = Object.fromEntries(loginFields.map((f) => [f.name, '']))
@@ -53,16 +52,16 @@ export function LoginForm() {
   return (
     <div className="relative">
       <div
-        className="pointer-events-none absolute -inset-px rounded-[24px] bg-gradient-to-b from-[#fa7304]/40 via-[#4851b9]/20 to-transparent opacity-80 blur-sm"
+        className="pointer-events-none absolute -inset-px rounded-[24px] bg-gradient-to-b from-accent/40 via-[#4851b9]/20 to-transparent opacity-80 blur-sm"
         aria-hidden
       />
 
       <form
         onSubmit={handleSubmit}
-        className="relative overflow-hidden rounded-[24px] border border-[rgba(232,242,255,0.12)] bg-[#e8f2ff]/95 p-8 shadow-[0_32px_80px_rgba(0,0,0,0.45)] backdrop-blur-xl sm:p-10"
+        className="relative overflow-hidden rounded-[24px] border border-[rgba(232,242,255,0.12)] bg-mist/95 p-8 shadow-[0_32px_80px_rgba(0,0,0,0.45)] backdrop-blur-xl sm:p-10"
       >
         <div
-          className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-[#fa7304]/10 blur-2xl"
+          className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-accent/10 blur-2xl"
           aria-hidden
         />
         <div
@@ -73,15 +72,15 @@ export function LoginForm() {
         <div className="relative text-center">
           <Link to="/" className="inline-block">
             <img
-              src={assets.logo}
+              src="/afriosh.png"
               alt="Afriosh"
               className="mx-auto h-9 w-auto object-contain"
             />
           </Link>
-          <h1 className="mt-6 font-['Unbounded'] text-[1.65rem] font-semibold leading-tight tracking-tight text-[#060e67]">
+          <h1 className="mt-6 font-display text-[1.65rem] font-semibold leading-tight tracking-tight text-navy">
             Welcome back
           </h1>
-          <p className="mt-2 text-sm leading-relaxed text-[#060e67]/65">
+          <p className="mt-2 text-sm leading-relaxed text-navy/65">
             Sign in to your account to continue
           </p>
         </div>
@@ -89,7 +88,7 @@ export function LoginForm() {
         {error && (
           <p
             role="alert"
-            className="relative mt-6 rounded-xl border border-[#fa1823]/30 bg-[#fa1823]/8 px-4 py-3 text-center text-sm text-[#9b1420]"
+            className="relative mt-6 rounded-xl border border-danger/30 bg-danger/8 px-4 py-3 text-center text-sm text-[#9b1420]"
           >
             {error}
           </p>
@@ -104,12 +103,12 @@ export function LoginForm() {
               <div key={field.name} className="space-y-2">
                 <label
                   htmlFor={field.name}
-                  className="block text-xs font-semibold uppercase tracking-wider text-[#060e67]/70"
+                  className="block text-xs font-semibold uppercase tracking-wider text-navy/70"
                 >
                   {field.label}
                 </label>
                 <div className="relative">
-                  <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#060e67]/40">
+                  <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-navy/70">
                     <Icon size={18} strokeWidth={2} />
                   </span>
                   <input
@@ -120,13 +119,13 @@ export function LoginForm() {
                     required={field.required}
                     value={formData[field.name]}
                     onChange={handleChange}
-                    className="h-12 w-full rounded-xl border border-[rgba(6,14,103,0.12)] bg-white pl-11 pr-11 text-sm text-[#060e67] shadow-sm outline-none transition placeholder:text-[#060e67]/35 focus:border-[#fa7304]/50 focus:ring-2 focus:ring-[#fa7304]/15"
+                    className="h-12 w-full rounded-xl border border-[rgba(6,14,103,0.12)] bg-white pl-11 pr-11 text-sm text-navy shadow-sm outline-none transition placeholder:text-navy/65 focus:border-accent/50 focus:ring-2 focus:ring-accent/15"
                   />
                   {isPassword && (
                     <button
                       type="button"
                       onClick={() => setShowPassword((v) => !v)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-[#060e67]/40 transition hover:text-[#060e67]"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-navy/70 transition hover:text-navy"
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
                     >
                       {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -139,18 +138,18 @@ export function LoginForm() {
         </div>
 
         <div className="relative mt-5 flex items-center justify-between gap-3 text-sm">
-          <label className="flex cursor-pointer select-none items-center gap-2.5 text-[#060e67]/75">
+          <label className="flex cursor-pointer select-none items-center gap-2.5 text-navy/75">
             <input
               type="checkbox"
               checked={rememberMe}
               onChange={(e) => setRememberMe(e.target.checked)}
-              className="size-4 rounded border-[rgba(6,14,103,0.25)] text-[#fa7304] focus:ring-[#fa7304]/30"
+              className="size-4 rounded border-[rgba(6,14,103,0.25)] text-accent focus:ring-accent/30"
             />
             Remember me
           </label>
           <a
             href="#"
-            className="font-medium text-[#060e67]/75 transition hover:text-[#fa7304]"
+            className="font-medium text-navy/75 transition hover:text-accent"
           >
             Forgot password?
           </a>
@@ -159,17 +158,17 @@ export function LoginForm() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="relative mt-8 flex h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[#fa7304] text-[15px] font-semibold text-[#060e67] shadow-[0_8px_24px_rgba(250,115,4,0.35)] transition hover:bg-[#e86600] hover:shadow-[0_10px_28px_rgba(250,115,4,0.4)] disabled:cursor-not-allowed disabled:opacity-70"
+          className="relative mt-8 flex h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-accent text-[15px] font-semibold text-navy shadow-[0_8px_24px_rgba(250,115,4,0.35)] transition hover:bg-accent-hover hover:shadow-[0_10px_28px_rgba(250,115,4,0.4)] disabled:cursor-not-allowed disabled:opacity-70"
         >
           {isSubmitting ? 'Signing in…' : 'Sign in'}
           {!isSubmitting && <ArrowRight size={20} strokeWidth={2.5} />}
         </button>
 
-        <p className="relative mt-8 text-center text-sm text-[#060e67]/60">
+        <p className="relative mt-8 text-center text-sm text-navy/60">
           Don&apos;t have an account?{' '}
           <Link
             to="/contact"
-            className="font-semibold text-[#060e67] underline-offset-2 hover:text-[#fa7304] hover:underline"
+            className="font-semibold text-navy underline-offset-2 hover:text-accent hover:underline"
           >
             Get in touch
           </Link>
@@ -179,7 +178,7 @@ export function LoginForm() {
       <p className="mt-6 text-center">
         <Link
           to="/"
-          className="text-xs font-medium text-[#c7dbf4]/60 transition hover:text-[#fa7304]"
+          className="text-xs font-medium text-sky/60 transition hover:text-accent"
         >
           ← Back to website
         </Link>

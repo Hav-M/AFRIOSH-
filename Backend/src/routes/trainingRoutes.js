@@ -7,6 +7,7 @@ const {
   getEnrollment,
   updateEnrollment,
   getDashboardStats,
+  getEnrollmentProofUrl,
 } = require('../controllers/trainingController');
 const {
   listAdminCourses,
@@ -23,12 +24,13 @@ const {
 const { requireAuth } = require('../middleware/authMiddleware');
 const { requireAdmin } = require('../middleware/requireAdmin');
 const { uploadProof } = require('../middleware/uploadProof');
+const { formLimiter } = require('../middleware/rateLimiters');
 
 const router = Router();
 const admin = [requireAuth, requireAdmin];
 
 router.get('/catalog', listPublicCatalog);
-router.post('/enrollments', uploadProof.single('screenshot'), createEnrollment);
+router.post('/enrollments', formLimiter, uploadProof.single('screenshot'), createEnrollment);
 
 router.get('/admin/stats', ...admin, getDashboardStats);
 router.get('/admin/payments/stats', ...admin, getPaymentStats);
@@ -46,6 +48,7 @@ router.delete('/admin/sessions/:id', ...admin, deleteSession);
 
 router.get('/admin/enrollments', ...admin, listEnrollments);
 router.get('/admin/enrollments/:id', ...admin, getEnrollment);
+router.get('/admin/enrollments/:id/proof-url', ...admin, getEnrollmentProofUrl);
 router.patch('/admin/enrollments/:id', ...admin, updateEnrollment);
 
 module.exports = router;

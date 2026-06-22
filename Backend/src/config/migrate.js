@@ -3,20 +3,16 @@ const path = require('path');
 
 const { pool } = require('./db');
 
-async function ensureUsersLastLoginColumn() {
+async function columnExists(tableName, columnName) {
   const [rows] = await pool.query(
     `SELECT COUNT(*) AS columnCount
      FROM information_schema.COLUMNS
      WHERE TABLE_SCHEMA = DATABASE()
-       AND TABLE_NAME = 'users'
-       AND COLUMN_NAME = 'last_login_at'`
+       AND TABLE_NAME = ?
+       AND COLUMN_NAME = ?`,
+    [tableName, columnName]
   );
-
-  if (rows[0]?.columnCount === 0) {
-    await pool.query(
-      'ALTER TABLE users ADD COLUMN last_login_at TIMESTAMP NULL DEFAULT NULL AFTER role'
-    );
-  }
+  return rows[0]?.columnCount > 0;
 }
 
 async function tableExists(tableName) {
@@ -29,20 +25,105 @@ async function tableExists(tableName) {
   return rows[0]?.tableCount > 0;
 }
 
+async function indexExists(tableName, indexName) {
+  const [rows] = await pool.query(
+    `SELECT COUNT(*) AS indexCount
+     FROM information_schema.STATISTICS
+     WHERE TABLE_SCHEMA = DATABASE()
+       AND TABLE_NAME = ?
+       AND INDEX_NAME = ?`,
+    [tableName, indexName]
+  );
+  return rows[0]?.indexCount > 0;
+}
+
+// Legacy DBs (created before last_login_at existed) get the column added.
+// Fresh DBs already have it from core_schema.sql, so this is a no-op there.
+async function ensureUsersLastLoginColumn() {
+  if (!(await tableExists('users'))) return;
+  if (!(await columnExists('users', 'last_login_at'))) {
+    await pool.query(
+      'ALTER TABLE users ADD COLUMN last_login_at TIMESTAMP NULL DEFAULT NULL AFTER role'
+    );
+  }
+}
+
+async function ensureContactColumns() {
+  if (!(await tableExists('contact_messages'))) return;
+  if (!(await columnExists('contact_messages', 'phone'))) {
+    await pool.query(
+      'ALTER TABLE contact_messages ADD COLUMN phone VARCHAR(40) NULL AFTER email'
+    );
+  }
+  if (!(await columnExists('contact_messages', 'company'))) {
+    await pool.query(
+      'ALTER TABLE contact_messages ADD COLUMN company VARCHAR(200) NULL AFTER phone'
+    );
+  }
+}
+
+async function applySqlFile(relativePath) {
+  const sqlPath = path.join(__dirname, relativePath);
+  const sql = fs.readFileSync(sqlPath, 'utf8');
+  const statements = sql
+    .split('\n')
+    .filter((line) => !line.trim().startsWith('--')) // drop full-line comments first
+    .join('\n')
+    .split(';')
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0);
+
+  for (const statement of statements) {
+    await pool.query(statement);
+  }
+}
+
+async function ensureCoreTables() {
+  if (await tableExists('users')) {
+    return;
+  }
+
+  await applySqlFile('../../database/core_schema.sql');
+}
+
 async function ensureTrainingTables() {
   if (await tableExists('training_courses')) {
     return;
   }
 
-  const sqlPath = path.join(__dirname, '../../database/training_schema.sql');
-  const sql = fs.readFileSync(sqlPath, 'utf8');
-  const statements = sql
-    .split(';')
-    .map((s) => s.trim())
-    .filter((s) => s.length > 0 && !s.startsWith('--'));
+  await applySqlFile('../../database/training_schema.sql');
+}
 
-  for (const statement of statements) {
-    await pool.query(statement);
+async function ensureNetworkingTables() {
+  if (await tableExists('networking_job_seekers')) {
+    return;
+  }
+
+  await applySqlFile('../../database/networking_schema.sql');
+}
+
+async function ensureInquiryTables() {
+  if (await tableExists('consulting_inquiries')) {
+    return;
+  }
+
+  await applySqlFile('../../database/inquiries_schema.sql');
+}
+
+// Add indexes that back the hottest admin query/sort patterns. Idempotent:
+// each index is created only if absent (MySQL has no CREATE INDEX IF NOT EXISTS).
+async function ensureIndexes() {
+  const indexes = [
+    { table: 'training_enrollments', name: 'idx_enr_status_created', columns: '(status, created_at)' },
+    { table: 'training_enrollments', name: 'idx_enr_created', columns: '(created_at)' },
+    { table: 'training_sessions', name: 'idx_sess_status_starts', columns: '(status, starts_at)' },
+  ];
+
+  for (const idx of indexes) {
+    if (!(await tableExists(idx.table))) continue;
+    if (!(await indexExists(idx.table, idx.name))) {
+      await pool.query(`CREATE INDEX ${idx.name} ON ${idx.table} ${idx.columns}`);
+    }
   }
 }
 
@@ -99,9 +180,14 @@ async function seedTrainingCourses() {
 }
 
 async function runMigrations() {
+  await ensureCoreTables();        // users + contact_messages first (FKs depend on users)
   await ensureUsersLastLoginColumn();
+  await ensureContactColumns();
   await ensureTrainingTables();
   await seedTrainingCourses();
+  await ensureNetworkingTables();
+  await ensureInquiryTables();
+  await ensureIndexes();
 }
 
 module.exports = {

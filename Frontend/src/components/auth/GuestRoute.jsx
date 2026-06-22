@@ -6,8 +6,8 @@ export function GuestRoute({ children }) {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#060e67]">
-        <p className="text-sm font-medium text-[#c7dbf4]">Loading…</p>
+      <div className="flex min-h-screen items-center justify-center bg-navy">
+        <p className="text-sm font-medium text-sky">Loading…</p>
       </div>
     )
   }
