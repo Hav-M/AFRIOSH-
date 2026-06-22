@@ -4,7 +4,6 @@ import {
   Mail, Phone, Search, ChevronDown, Clock,
   BookOpen, Briefcase, ArrowRight, Zap,
 } from 'lucide-react'
-import { assets } from '../constants/figmaAssets.js'
 import { trainingCatalog, consultingCatalog } from '../constants/serviceCatalog.js'
 
 // ─── catalog helpers ──────────────────────────────────────────────────────────
@@ -482,7 +481,7 @@ function NavbarContent({ pathname, isOverlay, onGetCertified }) {
 
             {/* Col 2 — Logo */}
             <Link to="/" className="shrink-0 lg:flex lg:justify-center">
-              <img src={assets.logo} alt="Afriosh" className="h-9 w-auto object-contain" />
+              <img src="/afriosh.png" alt="Afriosh" className="h-9 w-auto object-contain" />
             </Link>
 
             {/* Col 3 — Contact info */}
@@ -613,7 +612,9 @@ export function Navbar({ variant = 'default', onGetCertified }) {
           }}
         >
           <Link to="/" className="shrink-0">
-            <img src={assets.logo} alt="Afriosh" className="h-7 w-auto object-contain" />
+            <div className="rounded-xl px-3 py-1.5" style={{ background: 'rgba(232,242,255,0.92)' }}>
+              <img src="/afriosh.png" alt="Afriosh" className="h-6 w-auto object-contain" />
+            </div>
           </Link>
           <div className="h-6 w-px shrink-0 bg-white/20" />
           <nav className="hidden flex-1 items-center justify-center gap-6 text-sm font-medium md:flex">

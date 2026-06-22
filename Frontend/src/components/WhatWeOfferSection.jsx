@@ -24,7 +24,7 @@ function searchItems(query) {
 
 // ─── filter definitions (based on real catalog data) ─────────────────────────
 const FILTERS = [
-  { id: 'all',        label: 'All',          group: 'type',  count: 12 },
+  { id: 'all',        label: 'All',          group: 'type',  count: 11 },
   { id: 'training',   label: 'Training',     group: 'type',  count: trainingCatalog.length },
   { id: 'consulting', label: 'Consulting',   group: 'type',  count: consultingCatalog.length },
   { id: 'intermediate', label: 'Intermediate', group: 'level', count: [...trainingCatalog, ...consultingCatalog].filter(i => i.level.toLowerCase().includes('intermediate')).length },

@@ -1,11 +1,10 @@
 import { Link } from 'react-router-dom'
-import { assets } from '../constants/figmaAssets.js'
 
 export function CtaSection() {
   return (
     <section className="relative w-full overflow-hidden bg-[#060e67]">
       <div className="relative min-h-[320px] w-full">
-        <img src={assets.ctaBg} alt="" className="absolute inset-0 h-full w-full object-cover" />
+        <img src="/about-hero.jpg" alt="" className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#060e67] via-[#060e67]/72 to-[#060e67]/0" />
 
         <div className="relative z-10 mx-auto flex max-w-[1420px] flex-col gap-10 px-6 py-16 lg:flex-row lg:items-center lg:justify-between lg:px-10 lg:py-20">

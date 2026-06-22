@@ -300,44 +300,6 @@ export const trainingCatalog = [
     ],
     includes: ['Training materials', 'Certificate of completion', 'Gap analysis template', 'Audit checklist'],
   },
-  {
-    id: 'confined-space-2',
-    type: 'training',
-    title: 'CONFINED SPACE ENTRY',
-    image: assets.training.confined2,
-    tagline: 'Advanced confined space operations for complex industrial environments.',
-    duration: '3 Days',
-    format: 'Classroom · Practical',
-    level: 'Advanced',
-    certificate: 'Included',
-    language: 'English / Amharic',
-    deliveryModes: [classroom('3 Days')],
-    keyPoints: [
-      'Advanced atmospheric monitoring in multi-hazard confined spaces',
-      'Multi-person entry team coordination and communication protocols',
-      'Complex industrial rescue planning and scenario simulations',
-    ],
-    overview: [
-      'This advanced-level course builds on foundational confined space knowledge to address complex industrial environments such as refineries, chemical plants and large utility infrastructure. It emphasises team coordination, advanced gas detection and multi-stage rescue planning.',
-      'Suitable for experienced workers seeking to formalise and extend their competencies in high-risk confined space operations.',
-    ],
-    objectives: [
-      'Manage multi-person confined space entry operations safely',
-      'Interpret complex atmospheric readings and respond appropriately',
-      'Coordinate with standby rescue teams during live entry operations',
-      'Develop site-specific confined space management programmes',
-    ],
-    targetAudience: 'Experienced confined space workers, safety supervisors, and industrial maintenance teams.',
-    modules: [
-      'Review of Core Confined Space Principles',
-      'Advanced Gas Detection and Monitoring',
-      'Complex Entry Team Coordination',
-      'Specialised Rescue Equipment',
-      'Scenario-Based Rescue Drills',
-      'Site-Specific Programme Development',
-    ],
-    includes: ['Training materials', 'Certificate of completion', 'Advanced entry procedure guide'],
-  },
 ]
 
 export const consultingCatalog = [

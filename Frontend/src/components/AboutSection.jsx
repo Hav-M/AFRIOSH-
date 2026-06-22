@@ -11,7 +11,6 @@ import {
   CheckCircle2,
 } from 'lucide-react'
 import { SectionBanner } from './ui/SectionBanner.jsx'
-import { assets } from '../constants/figmaAssets.js'
 
 const coreValues = [
   { icon: HardHat, label: 'Safety First', desc: 'People always come before productivity.' },
@@ -34,7 +33,8 @@ export function AboutSection({ showBanner = true }) {
     <section id="about" className="relative w-full overflow-hidden scroll-mt-24 bg-[#060e67]">
       {showBanner && (
         <SectionBanner
-          image={assets.aboutBanner}
+          image="/know%20more.jpg"
+          objectPosition="center 32%"
           eyebrow="WHO WE ARE"
           title="KNOW MORE ABOUT US"
           description="Discover our story, mission, and the values that drive every decision we make."
