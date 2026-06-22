@@ -9,6 +9,10 @@ const pool = mysql.createPool({
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0,
+  // Interpret/store all DATETIME/TIMESTAMP values as UTC so behavior is
+  // consistent regardless of the server's local timezone.
+  timezone: 'Z',
+  charset: 'utf8mb4',
 });
 
 const testConnection = async () => {

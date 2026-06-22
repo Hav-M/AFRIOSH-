@@ -2,7 +2,7 @@ import { LoginForm } from '../components/auth/LoginForm.jsx'
 
 export function LoginPage() {
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#060e67] px-4 py-10">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-navy px-4 py-10">
       {/* Background */}
       <div className="pointer-events-none absolute inset-0" aria-hidden>
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,rgba(250,115,4,0.18),transparent_55%)]" />
@@ -17,7 +17,7 @@ export function LoginPage() {
           }}
         />
         <div className="absolute left-1/2 top-1/2 h-[520px] w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#4851b9]/20" />
-        <div className="absolute left-1/2 top-1/2 h-[380px] w-[380px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#fa7304]/10" />
+        <div className="absolute left-1/2 top-1/2 h-[380px] w-[380px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-accent/10" />
       </div>
 
       <div className="relative z-10 w-full max-w-[420px]">

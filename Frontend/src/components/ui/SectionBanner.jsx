@@ -50,7 +50,7 @@ export function SectionBanner({
           {/* Large faded number watermark */}
           {number && (
             <span
-              className="hidden select-none font-['Unbounded'] text-[108px] font-black leading-none xl:block"
+              className="hidden select-none font-display text-[108px] font-black leading-none xl:block"
               style={{ color: 'rgba(255,255,255,0.032)' }}
             >
               {number}
@@ -58,20 +58,20 @@ export function SectionBanner({
           )}
 
           {/* Orange left-border text block */}
-          <div className="border-l-[3px] border-[#fa7304] pl-8">
+          <div className="border-l-[3px] border-accent pl-8">
             {eyebrow && (
               <div className="mb-4 flex items-center gap-3">
-                <div className="size-[5px] rounded-full bg-[#fa7304]" />
-                <span className="text-[10px] font-black uppercase tracking-[0.38em] text-[#fa7304]/75">
+                <div className="size-[5px] rounded-full bg-accent" />
+                <span className="text-[10px] font-black uppercase tracking-[0.38em] text-accent/75">
                   {eyebrow}
                 </span>
               </div>
             )}
-            <h2 className="font-['Unbounded'] text-[32px] font-bold leading-tight text-white sm:text-[42px]">
+            <h2 className="font-display text-[32px] font-bold leading-tight text-white sm:text-[42px]">
               {title}
             </h2>
             {description && (
-              <p className="mt-3 max-w-[520px] text-[14px] leading-relaxed text-[#c7dbf4]/65">
+              <p className="mt-3 max-w-[520px] text-[14px] leading-relaxed text-sky/65">
                 {description}
               </p>
             )}

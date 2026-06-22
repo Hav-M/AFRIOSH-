@@ -25,11 +25,14 @@ export function HomePage() {
   const location = useLocation()
   const navigate = useNavigate()
 
+  // Open the training drawer when navigated here with router state (then clear it).
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     if (!location.state?.openTrainingDrawer) return
     setTrainingDrawerOpen(true)
     navigate(location.pathname, { replace: true, state: null })
   }, [location.pathname, location.state, navigate])
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   function openDrawer(mode = null, modes = null, serviceId = null, type = 'training') {
     if (type === 'consulting') {
@@ -46,7 +49,7 @@ export function HomePage() {
   }
 
   return (
-    <div className="bg-[#060e67]">
+    <div className="bg-navy">
       <Navbar onGetCertified={() => openDrawer()} />
       <Hero onGetCertified={() => openDrawer()} />
       <PartnersSection onGetCertified={() => openDrawer()} />
