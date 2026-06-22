@@ -27,9 +27,10 @@ const createPpeInquiry = async (req, res, next) => {
 
     const [result] = await pool.query(
       `INSERT INTO ppe_inquiries (
-        item_name, item_category, full_name, email, phone, company, quantity, message
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        user_id, item_name, item_category, full_name, email, phone, company, quantity, message
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
+        req.user?.sub ?? null,
         clean(req.body.itemName) || null,
         clean(req.body.itemCategory) || null,
         fullName,

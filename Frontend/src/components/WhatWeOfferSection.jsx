@@ -1,20 +1,22 @@
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ChevronDown, Search, BookOpen, Briefcase, ArrowRight, X } from 'lucide-react'
 import { SectionBanner } from './ui/SectionBanner.jsx'
 import { ServiceCard } from './ui/ServiceCard.jsx'
-import { trainingCatalog, consultingCatalog } from '../constants/serviceCatalog.js'
+import { useCatalog } from '../context/CatalogContext.jsx'
 
 // ─── search index ─────────────────────────────────────────────────────────────
-const ALL_ITEMS = [
-  ...trainingCatalog.map((t) => ({ ...t, href: `/training/${t.id}` })),
-  ...consultingCatalog.map((c) => ({ ...c, href: `/consulting/${c.id}` })),
-]
+function buildAllItems(training, consulting) {
+  return [
+    ...training.map((t) => ({ ...t, href: `/training/${t.id}` })),
+    ...consulting.map((c) => ({ ...c, href: `/consulting/${c.id}` })),
+  ]
+}
 
-function searchItems(query) {
+function searchItems(query, items) {
   if (!query.trim()) return []
   const q = query.toLowerCase()
-  return ALL_ITEMS.filter(
+  return items.filter(
     (item) =>
       item.title.toLowerCase().includes(q) ||
       (item.tagline ?? '').toLowerCase().includes(q) ||
@@ -22,27 +24,32 @@ function searchItems(query) {
   ).slice(0, 8)
 }
 
-// ─── filter definitions (based on real catalog data) ─────────────────────────
-const FILTERS = [
-  { id: 'all',        label: 'All',          group: 'type',  count: 11 },
-  { id: 'training',   label: 'Training',     group: 'type',  count: trainingCatalog.length },
-  { id: 'consulting', label: 'Consulting',   group: 'type',  count: consultingCatalog.length },
-  { id: 'intermediate', label: 'Intermediate', group: 'level', count: [...trainingCatalog, ...consultingCatalog].filter(i => i.level.toLowerCase().includes('intermediate')).length },
-  { id: 'advanced',   label: 'Advanced',     group: 'level', count: [...trainingCatalog, ...consultingCatalog].filter(i => i.level.toLowerCase().includes('advanced') || i.level.toLowerCase().includes('expert')).length },
-]
+// ─── filter definitions (counts derived from the live catalog) ───────────────
+const hasLevel = (i, s) => (i.level || '').toLowerCase().includes(s)
+function buildFilters(items) {
+  return [
+    { id: 'all',          label: 'All',          group: 'type',  count: items.length },
+    { id: 'training',     label: 'Training',     group: 'type',  count: items.filter((i) => i.type === 'training').length },
+    { id: 'consulting',   label: 'Consulting',   group: 'type',  count: items.filter((i) => i.type === 'consulting').length },
+    { id: 'intermediate', label: 'Intermediate', group: 'level', count: items.filter((i) => hasLevel(i, 'intermediate')).length },
+    { id: 'advanced',     label: 'Advanced',     group: 'level', count: items.filter((i) => hasLevel(i, 'advanced') || hasLevel(i, 'expert')).length },
+  ]
+}
 
 function applyFilter(items, filterId) {
   if (filterId === 'all') return items
   if (filterId === 'training') return items.filter((i) => i.type === 'training')
   if (filterId === 'consulting') return items.filter((i) => i.type === 'consulting')
-  if (filterId === 'intermediate') return items.filter((i) => i.level.toLowerCase().includes('intermediate'))
-  if (filterId === 'advanced') return items.filter((i) => i.level.toLowerCase().includes('advanced') || i.level.toLowerCase().includes('expert'))
+  if (filterId === 'intermediate') return items.filter((i) => hasLevel(i, 'intermediate'))
+  if (filterId === 'advanced') return items.filter((i) => hasLevel(i, 'advanced') || hasLevel(i, 'expert'))
   return items
 }
 
 // ─── OfferSearchBar ───────────────────────────────────────────────────────────
 function OfferSearchBar() {
   const navigate = useNavigate()
+  const { training, consulting } = useCatalog()
+  const allItems = useMemo(() => buildAllItems(training, consulting), [training, consulting])
   const containerRef = useRef(null)
   const inputRef = useRef(null)
 
@@ -53,9 +60,9 @@ function OfferSearchBar() {
   // Suggestions are derived from the query; reset highlight when it changes.
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
-    setSuggestions(searchItems(query))
+    setSuggestions(searchItems(query, allItems))
     setActiveIdx(-1)
-  }, [query])
+  }, [query, allItems])
   /* eslint-enable react-hooks/set-state-in-effect */
 
   useEffect(() => {
@@ -78,10 +85,10 @@ function OfferSearchBar() {
   )
 
   const handleSearch = useCallback(() => {
-    const results = searchItems(query)
+    const results = searchItems(query, allItems)
     if (!results.length) return
     goTo(activeIdx >= 0 ? results[activeIdx] : results[0])
-  }, [query, activeIdx, goTo])
+  }, [query, activeIdx, goTo, allItems])
 
   const handleKeyDown = useCallback(
     (e) => {
@@ -255,9 +262,9 @@ function OfferSearchBar() {
 }
 
 // ─── FilterPills ──────────────────────────────────────────────────────────────
-function FilterPills({ active, onSelect }) {
-  const typeFilters  = FILTERS.filter((f) => f.group === 'type')
-  const levelFilters = FILTERS.filter((f) => f.group === 'level')
+function FilterPills({ active, onSelect, filters }) {
+  const typeFilters  = filters.filter((f) => f.group === 'type')
+  const levelFilters = filters.filter((f) => f.group === 'level')
 
   return (
     <div className="flex flex-col gap-2">
@@ -341,7 +348,9 @@ function EmptyState({ onReset }) {
 export function WhatWeOfferSection({ onGetCertified }) {
   const [activeFilter, setActiveFilter] = useState('all')
 
-  const allItems = [...trainingCatalog, ...consultingCatalog]
+  const { training, consulting } = useCatalog()
+  const allItems = useMemo(() => [...training, ...consulting], [training, consulting])
+  const filters = useMemo(() => buildFilters(allItems), [allItems])
   const visibleItems = applyFilter(allItems, activeFilter)
   const visibleTraining = visibleItems.filter((i) => i.type === 'training')
   const visibleConsulting = visibleItems.filter((i) => i.type === 'consulting')
@@ -365,7 +374,7 @@ export function WhatWeOfferSection({ onGetCertified }) {
         {/* ── Search + Filters row ── */}
         <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
           <OfferSearchBar />
-          <FilterPills active={activeFilter} onSelect={setActiveFilter} />
+          <FilterPills active={activeFilter} onSelect={setActiveFilter} filters={filters} />
         </div>
 
         {isEmpty ? (

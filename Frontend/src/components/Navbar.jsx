@@ -4,19 +4,24 @@ import {
   Mail, Phone, Search, ChevronDown, Clock,
   BookOpen, Briefcase, ArrowRight, Zap, Menu, X,
 } from 'lucide-react'
-import { trainingCatalog, consultingCatalog } from '../constants/serviceCatalog.js'
+import { useCatalog } from '../context/CatalogContext.jsx'
+import { useAuth } from '../context/AuthContext.jsx'
+import { AccountMenu } from './AccountMenu.jsx'
 import { useFocusTrap } from '../hooks/useFocusTrap.js'
 
 // ─── catalog helpers ──────────────────────────────────────────────────────────
-const ALL_ITEMS = [
-  ...trainingCatalog.map((t) => ({ ...t, href: `/training/${t.id}` })),
-  ...consultingCatalog.map((c) => ({ ...c, href: `/consulting/${c.id}` })),
-]
+// Flatten the live training + consulting catalogs into one searchable list.
+function buildAllItems(training, consulting) {
+  return [
+    ...training.map((t) => ({ ...t, href: `/training/${t.id}` })),
+    ...consulting.map((c) => ({ ...c, href: `/consulting/${c.id}` })),
+  ]
+}
 
-function searchItems(query) {
+function searchItems(query, items) {
   if (!query.trim()) return []
   const q = query.toLowerCase()
-  return ALL_ITEMS.filter(
+  return items.filter(
     (item) =>
       item.title.toLowerCase().includes(q) ||
       (item.tagline ?? '').toLowerCase().includes(q) ||
@@ -70,12 +75,15 @@ function SearchBar() {
   const containerRef = useRef(null)
   const inputRef = useRef(null)
 
+  const { training, consulting } = useCatalog()
+  const allItems = useMemo(() => buildAllItems(training, consulting), [training, consulting])
+
   const [catalogOpen, setCatalogOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [activeIdx, setActiveIdx] = useState(-1)
 
   // Derived during render (no effect-syncing). activeIdx is reset in onChange.
-  const suggestions = useMemo(() => searchItems(query), [query])
+  const suggestions = useMemo(() => searchItems(query, allItems), [query, allItems])
 
   // close panels when clicking outside
   useEffect(() => {
@@ -99,10 +107,10 @@ function SearchBar() {
   )
 
   const handleSearch = useCallback(() => {
-    const results = searchItems(query)
+    const results = searchItems(query, allItems)
     if (!results.length) return
     goTo(activeIdx >= 0 ? results[activeIdx] : results[0])
-  }, [query, activeIdx, goTo])
+  }, [query, activeIdx, goTo, allItems])
 
   const handleKeyDown = useCallback(
     (e) => {
@@ -197,10 +205,10 @@ function SearchBar() {
             </div>
             <div className="flex items-center gap-2">
               <span className="rounded-full bg-accent/20 px-3 py-0.5 text-[10px] font-bold text-accent">
-                {trainingCatalog.length} Trainings
+                {training.length} Trainings
               </span>
               <span className="rounded-full bg-white/10 px-3 py-0.5 text-[10px] font-bold text-white/45">
-                {consultingCatalog.length} Services
+                {consulting.length} Services
               </span>
             </div>
           </div>
@@ -221,7 +229,7 @@ function SearchBar() {
               </div>
 
               <ul className="flex-1 space-y-0.5">
-                {trainingCatalog.map((item) => (
+                {training.map((item) => (
                   <li key={item.id}>
                     <button
                       type="button"
@@ -269,7 +277,7 @@ function SearchBar() {
               </div>
 
               <ul className="flex-1 space-y-0.5">
-                {consultingCatalog.map((item) => (
+                {consulting.map((item) => (
                   <li key={item.id}>
                     <button
                       type="button"
@@ -563,6 +571,7 @@ function NavbarContent({ pathname, isOverlay, onGetCertified, onMenuToggle }) {
               ))}
             </div>
             <div className="hidden h-6 w-px bg-navy/15 xl:block" />
+            <AccountMenu overlay={isOverlay} />
             <button
               type="button"
               onClick={onGetCertified}
@@ -581,6 +590,8 @@ function NavbarContent({ pathname, isOverlay, onGetCertified, onMenuToggle }) {
 // ─── MobileMenu ───────────────────────────────────────────────────────────────
 function MobileMenu({ open, onClose, pathname, onGetCertified }) {
   const navigate = useNavigate()
+  const { training, consulting } = useCatalog()
+  const { isAuthenticated, user, logout } = useAuth()
   const [q, setQ] = useState('')
   const panelRef = useRef(null)
   useFocusTrap(panelRef, open)
@@ -600,7 +611,7 @@ function MobileMenu({ open, onClose, pathname, onGetCertified }) {
 
   if (!open) return null
 
-  const results = searchItems(q)
+  const results = searchItems(q, buildAllItems(training, consulting))
   const hrefOf = (item) =>
     item.href ?? (item.type === 'training' ? `/training/${item.id}` : `/consulting/${item.id}`)
   const go = (item) => { navigate(hrefOf(item)); onClose() }
@@ -698,6 +709,27 @@ function MobileMenu({ open, onClose, pathname, onGetCertified }) {
           >
             GET CERTIFIED
           </button>
+        </div>
+
+        {/* account */}
+        <div className="space-y-1 px-5 pb-2">
+          {isAuthenticated ? (
+            <>
+              <p className="px-1 pb-1 text-[11px] font-bold uppercase tracking-wider text-white/40">
+                {user?.firstName ? `Hi, ${user.firstName}` : 'Account'}
+              </p>
+              <Link to="/account" onClick={onClose} className="block rounded-xl px-4 py-2.5 text-[14px] font-semibold text-white/85 transition hover:bg-white/[0.08]">My Account</Link>
+              <Link to="/account/submissions" onClick={onClose} className="block rounded-xl px-4 py-2.5 text-[14px] font-semibold text-white/85 transition hover:bg-white/[0.08]">My Submissions</Link>
+              {(user?.role === 'admin' || user?.role === 'staff') && (
+                <Link to="/dashboard" onClick={onClose} className="block rounded-xl px-4 py-2.5 text-[14px] font-semibold text-white/85 transition hover:bg-white/[0.08]">Admin Dashboard</Link>
+              )}
+              <button type="button" onClick={() => { onClose(); logout() }} className="block w-full rounded-xl px-4 py-2.5 text-left text-[14px] font-semibold text-danger/90 transition hover:bg-danger/10">Sign out</button>
+            </>
+          ) : (
+            <Link to="/login" onClick={onClose} className="flex items-center justify-center gap-2 rounded-xl border-2 border-white/25 py-3 text-[14px] font-bold text-white transition hover:bg-white/10">
+              Sign In
+            </Link>
+          )}
         </div>
 
         {/* contact + socials */}

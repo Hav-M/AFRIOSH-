@@ -16,7 +16,7 @@ export function LoginForm() {
   const { login } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
-  const from = location.state?.from || '/dashboard'
+  const from = location.state?.from
 
   const [formData, setFormData] = useState(initialState)
   const [rememberMe, setRememberMe] = useState(false)
@@ -36,8 +36,10 @@ export function LoginForm() {
     setIsSubmitting(true)
 
     try {
-      await login(formData.email, formData.password, rememberMe)
-      navigate(from, { replace: true })
+      const user = await login(formData.email, formData.password, rememberMe)
+      // Honour an explicit return path, else route by role.
+      const fallback = user.role === 'admin' || user.role === 'staff' ? '/dashboard' : '/account'
+      navigate(from || fallback, { replace: true })
     } catch (err) {
       const message =
         err instanceof ApiError
@@ -147,12 +149,12 @@ export function LoginForm() {
             />
             Remember me
           </label>
-          <a
-            href="#"
+          <Link
+            to="/forgot-password"
             className="font-medium text-navy/75 transition hover:text-accent"
           >
             Forgot password?
-          </a>
+          </Link>
         </div>
 
         <button
@@ -167,10 +169,10 @@ export function LoginForm() {
         <p className="relative mt-8 text-center text-sm text-navy/60">
           Don&apos;t have an account?{' '}
           <Link
-            to="/contact"
+            to="/register"
             className="font-semibold text-navy underline-offset-2 hover:text-accent hover:underline"
           >
-            Get in touch
+            Create one
           </Link>
         </p>
       </form>
