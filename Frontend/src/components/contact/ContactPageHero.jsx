@@ -27,8 +27,8 @@ export function ContactPageHero() {
           className="absolute inset-0 h-full w-full object-cover object-[center_40%]"
         />
 
-        <div className="absolute inset-0 bg-gradient-to-t from-[#060e67] via-[#060e67]/70 to-[#060e67]/25" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#060e67]/30 via-transparent to-[#060e67]/30" />
+        <div className="absolute inset-0 bg-gradient-to-t from-navy via-navy/70 to-navy/25" />
+        <div className="absolute inset-0 bg-gradient-to-r from-navy/30 via-transparent to-navy/30" />
 
         <DotPattern patternId="contact-hero-left"  className="pointer-events-none absolute left-6  top-44 hidden opacity-100 sm:block lg:left-14" />
         <DotPattern patternId="contact-hero-right" className="pointer-events-none absolute right-6 top-36 hidden opacity-100 sm:block lg:right-14" />
@@ -42,13 +42,13 @@ export function ContactPageHero() {
         <div className="relative z-10 mx-auto flex min-h-[540px] max-w-[860px] flex-col items-center justify-end px-6 pb-12 pt-[200px] text-center sm:pt-[220px]">
 
           <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 py-2 backdrop-blur-sm">
-            <span className="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-[#60a5fa]" aria-hidden />
+            <span className="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-info" aria-hidden />
             <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/85">
               Contact Us
             </span>
           </div>
 
-          <h1 className="font-['Unbounded'] text-[28px] font-bold leading-[1.2] tracking-wide text-white sm:text-[38px] lg:text-[46px]">
+          <h1 className="font-display text-[28px] font-bold leading-[1.2] tracking-wide text-white sm:text-[38px] lg:text-[46px]">
             Get in Touch
             <br />
             <span className="text-[#93c5fd]">With Our Team</span>
@@ -56,7 +56,7 @@ export function ContactPageHero() {
 
           <div className="mt-6 flex items-center gap-3">
             <span className="h-px w-12 bg-white/20" />
-            <span className="h-1 w-1 rounded-full bg-[#60a5fa]" aria-hidden />
+            <span className="h-1 w-1 rounded-full bg-info" aria-hidden />
             <span className="h-px w-12 bg-white/20" />
           </div>
 
@@ -71,7 +71,7 @@ export function ContactPageHero() {
                 className="inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-2 backdrop-blur-sm"
                 style={{ background: 'rgba(255,255,255,0.07)' }}
               >
-                <Icon size={14} className="text-[#60a5fa]" aria-hidden />
+                <Icon size={14} className="text-info" aria-hidden />
                 <span className="text-[12px] font-medium text-white/80">{label}</span>
               </div>
             ))}

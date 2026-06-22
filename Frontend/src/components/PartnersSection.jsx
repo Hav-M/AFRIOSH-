@@ -57,7 +57,7 @@ export function PartnersSection({ onGetCertified }) {
         className="absolute inset-0 h-full w-full object-cover"
         aria-hidden
       />
-      <div className="absolute inset-0 bg-[#060e67]/80" />
+      <div className="absolute inset-0 bg-navy/80" />
 
       {/* ── Infinite-scroll logo strip ── */}
       <div className="relative z-10 overflow-hidden border-b border-[#b8cce8]/40 bg-[#ecf2ff] py-5">
@@ -75,7 +75,7 @@ export function PartnersSection({ onGetCertified }) {
                 >
                   {logo.dark ? (
                     /* Light-on-dark logo — featured on a brand-navy chip so it stays visible */
-                    <div className="flex items-center rounded-2xl bg-gradient-to-br from-[#0a1b6b] to-[#060e67] px-6 py-3 shadow-lg shadow-[#060e67]/25 ring-1 ring-white/10">
+                    <div className="flex items-center rounded-2xl bg-gradient-to-br from-[#0a1b6b] to-navy px-6 py-3 shadow-lg shadow-navy/25 ring-1 ring-white/10">
                       <img
                         src={logo.src}
                         alt={logo.alt}
@@ -91,7 +91,7 @@ export function PartnersSection({ onGetCertified }) {
                       }`}
                     />
                   ) : (
-                    <span className="whitespace-nowrap font-['Unbounded'] text-lg font-semibold text-[#0a1b6b] opacity-85 sm:text-xl">
+                    <span className="whitespace-nowrap font-display text-lg font-semibold text-[#0a1b6b] opacity-85 sm:text-xl">
                       {logo.name}
                     </span>
                   )}
@@ -105,17 +105,17 @@ export function PartnersSection({ onGetCertified }) {
       {/* ── Main partners content ── */}
       <div className="relative z-10 overflow-hidden px-6 py-20 sm:px-10 sm:py-28">
         <div className="relative z-10 mx-auto max-w-[962px] text-center">
-          <h2 className="font-['Unbounded'] text-[28px] leading-snug sm:text-[40px]">
+          <h2 className="font-display text-[28px] leading-snug sm:text-[40px]">
             <span className="text-[#ecf2ff]">Trusted by the best companies </span>
             <span className="text-[#ecf2ff]">of the world in the safety area and more</span>
           </h2>
-          <p className="mx-auto mt-9 max-w-xl text-xl text-[#e8f2ff]">
+          <p className="mx-auto mt-9 max-w-xl text-xl text-mist">
             Learn why professionals trust our solutions to complete their safety journey.
           </p>
           <button
             type="button"
             onClick={onGetCertified}
-            className="group mt-10 inline-flex h-[61px] items-center gap-3 rounded-[28px] bg-[#fa7304] pl-7 pr-4 text-lg font-semibold text-white transition hover:bg-[#e86600]"
+            className="group mt-10 inline-flex h-[61px] items-center gap-3 rounded-[28px] bg-accent pl-7 pr-4 text-lg font-semibold text-white transition hover:bg-accent-hover"
           >
             GET STARTED NOW
             <ArrowRight size={22} className="transition group-hover:translate-x-0.5" />
@@ -129,7 +129,7 @@ export function PartnersSection({ onGetCertified }) {
                   index > 0 ? 'lg:border-l lg:border-white/20 lg:pl-12' : ''
                 }`}
               >
-                <span className="font-['Unbounded'] text-[40px] font-bold text-[#fa7304]">
+                <span className="font-display text-[40px] font-bold text-accent">
                   {stat.value}
                 </span>
                 <span className="mt-3 whitespace-nowrap text-2xl text-[#f5f5f5]">

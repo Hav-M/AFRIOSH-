@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Send, RotateCcw, Loader2, CheckCircle2, AlertCircle } from 'lucide-react'
-import { FormField } from '../networking/FormField.jsx'
+import { FormField } from '../ui/FormField.jsx'
 import { contactFields } from '../../constants/contactForm.js'
-import { validateFields } from '../../constants/networkingValidation.js'
+import { validateFields } from '../../constants/formValidation.js'
 import { submitContactMessage } from '../../lib/contactApi.js'
 
 export function ContactForm() {
@@ -61,17 +61,17 @@ export function ContactForm() {
       }}
     >
       {/* Top accent */}
-      <div className="absolute left-0 right-0 top-0 h-[2px] rounded-t-3xl bg-gradient-to-r from-transparent via-[#fa7304]/50 to-transparent" />
+      <div className="absolute left-0 right-0 top-0 h-[2px] rounded-t-3xl bg-gradient-to-r from-transparent via-accent/50 to-transparent" />
 
       {/* Header */}
       <div className="mb-7">
         <div className="mb-3 flex items-center gap-3">
-          <div className="h-[2px] w-8 rounded-full bg-[#fa7304]" />
-          <span className="text-[10px] font-black uppercase tracking-[0.3em] text-[#fa7304]">
+          <div className="h-[2px] w-8 rounded-full bg-accent" />
+          <span className="text-[10px] font-black uppercase tracking-[0.3em] text-accent">
             Send a Message
           </span>
         </div>
-        <h3 className="font-['Unbounded'] text-[18px] font-bold text-white sm:text-[20px]">
+        <h3 className="font-display text-[18px] font-bold text-white sm:text-[20px]">
           How Can We Help?
         </h3>
         <p className="mt-2 text-[13px] leading-relaxed text-white/45">

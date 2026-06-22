@@ -36,9 +36,9 @@ const MODE_UI = {
   classroom: {
     Icon: GraduationCap,
     color: 'text-[#93b4ff]',
-    bg: 'bg-[#1a3bcc]/20',
-    border: 'border-[#1a3bcc]/30',
-    activeBg: 'bg-[#1a3bcc]/30',
+    bg: 'bg-royal/20',
+    border: 'border-royal/30',
+    activeBg: 'bg-royal/30',
     activeBorder: 'border-[#93b4ff]/50',
     description: (isTraining) =>
       `This ${isTraining ? 'course' : 'service'} is delivered in-person at your facility or a designated venue, with hands-on instruction from certified facilitators.`,
@@ -94,20 +94,22 @@ export function ServiceDetailPage({ type }) {
   const firstMode = service?.deliveryModes?.[0]?.mode ?? null
   const [activeMode, setActiveMode] = useState(firstMode)
 
-  // Reset active tab when navigating between detail pages
+  // Reset active tab when navigating between detail pages (intentional route-change sync).
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     setActiveMode(service?.deliveryModes?.[0]?.mode ?? null)
   }, [id, type]) // eslint-disable-line react-hooks/exhaustive-deps
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   if (!service) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#060e67] text-white">
+      <div className="flex min-h-screen flex-col items-center justify-center bg-navy text-white">
         <Navbar variant="overlay" />
-        <p className="mt-32 text-xl text-[#c7dbf4]">Service not found.</p>
+        <p className="mt-32 text-xl text-sky">Service not found.</p>
         <button
           type="button"
           onClick={() => navigate(-1)}
-          className="mt-6 flex items-center gap-2 text-[#fa7304] hover:underline"
+          className="mt-6 flex items-center gap-2 text-accent hover:underline"
         >
           <ArrowLeft size={16} /> Go back
         </button>
@@ -136,7 +138,7 @@ export function ServiceDetailPage({ type }) {
     : 'REQUEST CONSULTATION'
 
   return (
-    <div className="min-h-screen bg-[#060e67]">
+    <div className="min-h-screen bg-navy">
 
       {/* ── Hero ── */}
       <div className="relative min-h-[60vh] w-full overflow-hidden">
@@ -157,7 +159,7 @@ export function ServiceDetailPage({ type }) {
             WebkitMaskImage: 'linear-gradient(to left, black 0%, transparent 80%)',
           }}
         />
-        <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-b from-transparent to-[#060e67]" />
+        <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-b from-transparent to-navy" />
 
         <Navbar variant="overlay" onGetCertified={() => setDrawerOpen(true)} />
 
@@ -171,20 +173,20 @@ export function ServiceDetailPage({ type }) {
           </button>
 
           <div className="mb-4 flex items-center gap-3">
-            <div className="h-[2px] w-6 rounded-full bg-[#fa7304]" />
-            <span className="text-[10px] font-black uppercase tracking-[0.3em] text-[#fa7304]">
+            <div className="h-[2px] w-6 rounded-full bg-accent" />
+            <span className="text-[10px] font-black uppercase tracking-[0.3em] text-accent">
               {isTraining ? 'Training Programme' : 'Consulting Service'}
             </span>
           </div>
 
-          <h1 className="max-w-3xl font-['Unbounded'] text-[28px] font-bold leading-tight text-white sm:text-[38px]">
+          <h1 className="max-w-3xl font-display text-[28px] font-bold leading-tight text-white sm:text-[38px]">
             {lines.map((line) => (
               <span key={line} className="block">{line}</span>
             ))}
           </h1>
 
           {service.tagline && (
-            <p className="mt-4 max-w-xl text-[16px] leading-relaxed text-[#c7dbf4]/75">
+            <p className="mt-4 max-w-xl text-[16px] leading-relaxed text-sky/75">
               {service.tagline}
             </p>
           )}
@@ -197,7 +199,7 @@ export function ServiceDetailPage({ type }) {
                   key={label}
                   className="flex items-center gap-2 rounded-full border border-white/12 bg-white/8 px-4 py-2 backdrop-blur-sm"
                 >
-                  <Icon size={13} className="text-[#fa7304]" />
+                  <Icon size={13} className="text-accent" />
                   <span className="text-[11px] font-semibold text-white/50">{label}:</span>
                   <span className="text-[12px] font-bold text-white">{value}</span>
                 </div>
@@ -208,7 +210,7 @@ export function ServiceDetailPage({ type }) {
           {/* Delivery mode badges row */}
           {service.deliveryModes?.length > 0 && (
             <div className="mt-4 flex flex-wrap items-center gap-2">
-              <span className="text-[10px] font-black uppercase tracking-[0.22em] text-white/30">
+              <span className="text-[10px] font-black uppercase tracking-[0.22em] text-white/60">
                 Delivery
               </span>
               {service.deliveryModes.map((dm) => {
@@ -230,7 +232,7 @@ export function ServiceDetailPage({ type }) {
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
-            className="group mt-10 inline-flex h-[54px] items-center gap-3 rounded-[28px] bg-[#fa7304] pl-7 pr-5 text-[14px] font-bold text-white shadow-[0_8px_28px_rgba(250,115,4,0.35)] transition hover:bg-[#e86600] hover:shadow-[0_10px_32px_rgba(250,115,4,0.45)]"
+            className="group mt-10 inline-flex h-[54px] items-center gap-3 rounded-[28px] bg-accent pl-7 pr-5 text-[14px] font-bold text-white shadow-[0_8px_28px_rgba(250,115,4,0.35)] transition hover:bg-accent-hover hover:shadow-[0_10px_32px_rgba(250,115,4,0.45)]"
           >
             {ctaLabel}
             <ArrowRight size={16} className="transition group-hover:translate-x-0.5" />
@@ -246,20 +248,20 @@ export function ServiceDetailPage({ type }) {
           <div className="mt-16 grid gap-12 lg:grid-cols-3">
             <div className="lg:col-span-2">
               <SectionLabel>Overview</SectionLabel>
-              <div className="mt-6 space-y-5 text-[15px] leading-relaxed text-[#c7dbf4]/75">
+              <div className="mt-6 space-y-5 text-[15px] leading-relaxed text-sky/75">
                 {service.overview.map((para, i) => <p key={i}>{para}</p>)}
               </div>
             </div>
 
             {service.includes?.length > 0 && (
               <div className="rounded-3xl border border-white/8 bg-white/[0.04] p-6">
-                <p className="mb-5 text-[10px] font-black uppercase tracking-[0.28em] text-[#fa7304]/80">
+                <p className="mb-5 text-[10px] font-black uppercase tracking-[0.28em] text-accent/80">
                   What's Included
                 </p>
                 <ul className="space-y-3">
                   {service.includes.map((item) => (
-                    <li key={item} className="flex items-start gap-3 text-[13px] text-[#c7dbf4]/70">
-                      <Check size={14} className="mt-0.5 shrink-0 text-[#fa7304]" />
+                    <li key={item} className="flex items-start gap-3 text-[13px] text-sky/70">
+                      <Check size={14} className="mt-0.5 shrink-0 text-accent" />
                       {item}
                     </li>
                   ))}
@@ -267,12 +269,12 @@ export function ServiceDetailPage({ type }) {
                 {service.targetAudience && (
                   <div className="mt-8 border-t border-white/8 pt-6">
                     <div className="mb-3 flex items-center gap-2">
-                      <Users size={13} className="text-[#fa7304]" />
-                      <p className="text-[10px] font-black uppercase tracking-[0.28em] text-[#fa7304]/80">
+                      <Users size={13} className="text-accent" />
+                      <p className="text-[10px] font-black uppercase tracking-[0.28em] text-accent/80">
                         Who Should Attend
                       </p>
                     </div>
-                    <p className="text-[13px] leading-relaxed text-[#c7dbf4]/65">
+                    <p className="text-[13px] leading-relaxed text-sky/65">
                       {service.targetAudience}
                     </p>
                   </div>
@@ -292,10 +294,10 @@ export function ServiceDetailPage({ type }) {
                   key={i}
                   className="flex items-start gap-4 rounded-2xl border border-white/6 bg-white/[0.04] p-5"
                 >
-                  <div className="flex size-7 shrink-0 items-center justify-center rounded-xl bg-[#fa7304]/15 text-[#fa7304]">
+                  <div className="flex size-7 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent">
                     <CheckCircle2 size={14} />
                   </div>
-                  <p className="text-[14px] leading-snug text-[#c7dbf4]/80">{obj}</p>
+                  <p className="text-[14px] leading-snug text-sky/80">{obj}</p>
                 </div>
               ))}
             </div>
@@ -314,10 +316,10 @@ export function ServiceDetailPage({ type }) {
                   key={i}
                   className="flex items-center gap-4 rounded-2xl border border-white/6 bg-white/[0.03] px-5 py-4"
                 >
-                  <span className="font-['Unbounded'] text-[13px] font-bold text-[#fa7304]/50">
+                  <span className="font-display text-[13px] font-bold text-accent/50">
                     {String(i + 1).padStart(2, '0')}
                   </span>
-                  <span className="text-[13px] font-medium text-[#c7dbf4]/75">{mod}</span>
+                  <span className="text-[13px] font-medium text-sky/75">{mod}</span>
                 </div>
               ))}
             </div>
@@ -345,7 +347,7 @@ export function ServiceDetailPage({ type }) {
                       className={`relative flex flex-1 items-center justify-center gap-2 px-4 py-4 text-[13px] font-bold transition-all sm:px-6 ${
                         isActive
                           ? `${ui.color} ${ui.activeBg}`
-                          : 'text-white/35 hover:bg-white/[0.04] hover:text-white/60'
+                          : 'text-white/60 hover:bg-white/[0.04] hover:text-white/60'
                       }`}
                     >
                       <Icon size={14} />
@@ -364,7 +366,7 @@ export function ServiceDetailPage({ type }) {
               {/* Tab content */}
               <div className="p-6 sm:p-8">
                 {/* Mode description */}
-                <p className="mb-8 max-w-2xl text-[14px] leading-relaxed text-[#c7dbf4]/60">
+                <p className="mb-8 max-w-2xl text-[14px] leading-relaxed text-sky/60">
                   {activeModeUi?.description(isTraining)}
                 </p>
 
@@ -379,15 +381,15 @@ export function ServiceDetailPage({ type }) {
                     >
                       {/* Icon + label */}
                       <div className="flex w-[210px] shrink-0 items-center gap-2.5">
-                        <div className="flex size-6 shrink-0 items-center justify-center rounded-lg bg-[#fa7304]/12 text-[#fa7304]">
+                        <div className="flex size-6 shrink-0 items-center justify-center rounded-lg bg-accent/12 text-accent">
                           <Icon size={11} />
                         </div>
-                        <span className="text-[12px] font-semibold text-[#c7dbf4]/50">{label}</span>
+                        <span className="text-[12px] font-semibold text-sky/50">{label}</span>
                       </div>
                       {/* Value */}
                       <span className={`text-[13px] leading-relaxed ${
                         value === 'None' || value === 'Contact for pricing'
-                          ? 'text-white/35 italic'
+                          ? 'text-white/60 italic'
                           : 'text-white/80'
                       }`}>
                         {value}
@@ -416,20 +418,20 @@ export function ServiceDetailPage({ type }) {
             }}
           />
           <div className="relative z-10">
-            <p className="mb-3 text-[10px] font-black uppercase tracking-[0.3em] text-[#fa7304]/80">
+            <p className="mb-3 text-[10px] font-black uppercase tracking-[0.3em] text-accent/80">
               Ready to get started?
             </p>
-            <h3 className="font-['Unbounded'] text-[22px] font-bold text-white sm:text-[26px]">
+            <h3 className="font-display text-[22px] font-bold text-white sm:text-[26px]">
               Secure Your Place Today
             </h3>
-            <p className="mx-auto mt-4 max-w-md text-[14px] leading-relaxed text-[#c7dbf4]/60">
+            <p className="mx-auto mt-4 max-w-md text-[14px] leading-relaxed text-sky/60">
               Register now and take the next step in building a safer, stronger workplace.
             </p>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
               <button
                 type="button"
                 onClick={() => setDrawerOpen(true)}
-                className="group inline-flex h-[54px] items-center gap-3 rounded-[28px] bg-[#fa7304] pl-7 pr-5 text-[14px] font-bold text-white shadow-[0_8px_28px_rgba(250,115,4,0.35)] transition hover:bg-[#e86600]"
+                className="group inline-flex h-[54px] items-center gap-3 rounded-[28px] bg-accent pl-7 pr-5 text-[14px] font-bold text-white shadow-[0_8px_28px_rgba(250,115,4,0.35)] transition hover:bg-accent-hover"
               >
                 {ctaLabel}
                 <ArrowRight size={16} className="transition group-hover:translate-x-0.5" />
@@ -473,8 +475,8 @@ export function ServiceDetailPage({ type }) {
 function SectionLabel({ children }) {
   return (
     <div className="flex items-center gap-4">
-      <div className="h-[2px] w-6 rounded-full bg-[#fa7304]" />
-      <h2 className="font-['Unbounded'] text-[15px] font-bold uppercase tracking-[0.12em] text-white">
+      <div className="h-[2px] w-6 rounded-full bg-accent" />
+      <h2 className="font-display text-[15px] font-bold uppercase tracking-[0.12em] text-white">
         {children}
       </h2>
       <div className="h-px flex-1 bg-white/8" />

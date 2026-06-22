@@ -57,7 +57,7 @@ export function FileUploadField({ label, name, required = false, file, onFileCha
     <div className="flex flex-col gap-1.5">
       <label className="text-[11px] font-bold uppercase tracking-[0.12em] text-white/50">
         {label}
-        {required && <span className="ml-0.5 text-[#fa7304]">*</span>}
+        {required && <span className="ml-0.5 text-accent">*</span>}
       </label>
 
       {/* Hidden file input */}
@@ -85,14 +85,14 @@ export function FileUploadField({ label, name, required = false, file, onFileCha
           </div>
           <div className="min-w-0 flex-1">
             <p className="truncate text-[13px] font-semibold text-white">{file.name}</p>
-            <p className="mt-0.5 text-[11px] text-white/35">{formatSize(file.size)}</p>
+            <p className="mt-0.5 text-[11px] text-white/60">{formatSize(file.size)}</p>
           </div>
           <CheckCircle2 size={16} className="shrink-0 text-emerald-400" />
           <button
             type="button"
             onClick={onRemove}
             aria-label="Remove file"
-            className="grid size-7 shrink-0 place-items-center rounded-lg text-white/30 transition hover:bg-white/10 hover:text-white/70"
+            className="grid size-7 shrink-0 place-items-center rounded-lg text-white/60 transition hover:bg-white/10 hover:text-white/70"
           >
             <X size={13} />
           </button>
@@ -109,7 +109,7 @@ export function FileUploadField({ label, name, required = false, file, onFileCha
           onKeyDown={(e) => e.key === 'Enter' && inputRef.current?.click()}
           className={`flex cursor-pointer flex-col items-center gap-3 rounded-xl border-2 border-dashed p-6 text-center transition-all ${
             dragOver
-              ? 'border-[#fa7304]/60'
+              ? 'border-accent/60'
               : shownError
                 ? 'border-red-400/50 hover:border-red-400/70'
                 : 'border-white/15 hover:border-white/30'
@@ -128,25 +128,25 @@ export function FileUploadField({ label, name, required = false, file, onFileCha
                 : 'rgba(255,255,255,0.08)',
             }}
           >
-            <Upload size={22} className={dragOver ? 'text-[#fa7304]' : 'text-white/40'} />
+            <Upload size={22} className={dragOver ? 'text-accent' : 'text-white/65'} />
           </div>
 
           <div>
             <p className="text-[13px] font-medium text-white/65">
               Drag &amp; drop your file here
             </p>
-            <p className="mt-0.5 text-[12px] text-white/30">or</p>
+            <p className="mt-0.5 text-[12px] text-white/60">or</p>
           </div>
 
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); inputRef.current?.click() }}
-            className="rounded-lg bg-[#1d4ed8] px-5 py-2 text-[12px] font-bold text-white transition hover:bg-[#1e40af]"
+            className="rounded-lg bg-blue px-5 py-2 text-[12px] font-bold text-white transition hover:bg-[#1e40af]"
           >
             Choose File
           </button>
 
-          <p className="text-[11px] text-white/25">PDF, DOC, DOCX (Max. {MAX_MB}MB)</p>
+          <p className="text-[11px] text-white/55">PDF, DOC, DOCX (Max. {MAX_MB}MB)</p>
         </div>
       )}
 

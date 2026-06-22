@@ -19,7 +19,7 @@ export function FormActions({
       <button
         type="submit"
         disabled={submitting}
-        className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#fa7304] px-8 text-[13px] font-bold text-white shadow-[0_4px_20px_rgba(250,115,4,0.35)] transition hover:bg-[#e86600] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-[#fa7304]"
+        className="inline-flex h-11 items-center gap-2 rounded-xl bg-accent px-8 text-[13px] font-bold text-white shadow-[0_4px_20px_rgba(250,115,4,0.35)] transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-accent"
       >
         {submitting ? (
           <>

@@ -15,7 +15,7 @@ function Pill({ label, count, active, onClick }) {
       onClick={onClick}
       className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-[12px] font-bold transition-all duration-200 ${
         active
-          ? 'border-[#fa7304] bg-[#fa7304] text-white shadow-[0_4px_14px_rgba(250,115,4,0.35)]'
+          ? 'border-accent bg-accent text-white shadow-[0_4px_14px_rgba(250,115,4,0.35)]'
           : 'border-white/12 bg-white/5 text-white/55 hover:border-white/25 hover:text-white/80'
       }`}
     >
@@ -23,7 +23,7 @@ function Pill({ label, count, active, onClick }) {
       {count !== undefined && (
         <span
           className={`rounded-full px-1.5 py-0.5 text-[9px] font-black ${
-            active ? 'bg-white/20 text-white' : 'bg-white/8 text-white/40'
+            active ? 'bg-white/20 text-white' : 'bg-white/8 text-white/65'
           }`}
         >
           {count}
@@ -40,8 +40,8 @@ function EmptyState({ onReset }) {
       <div className="flex size-16 items-center justify-center rounded-2xl border border-white/8" style={{ background: 'rgba(255,255,255,0.04)' }}>
         <span className="text-[28px]">🦺</span>
       </div>
-      <p className="font-['Unbounded'] text-[15px] font-bold text-white">No products found</p>
-      <p className="max-w-[280px] text-[13px] text-white/35">Try a different category or browse all equipment.</p>
+      <p className="font-display text-[15px] font-bold text-white">No products found</p>
+      <p className="max-w-[280px] text-[13px] text-white/60">Try a different category or browse all equipment.</p>
       <button
         type="button"
         onClick={onReset}
@@ -61,15 +61,15 @@ function ContactCta() {
         className="relative overflow-hidden rounded-3xl border border-white/8 p-7 sm:p-10"
         style={{ background: 'linear-gradient(135deg, rgba(250,115,4,0.08) 0%, rgba(6,14,103,0.7) 60%)' }}
       >
-        <div className="absolute left-0 right-0 top-0 h-[3px] bg-gradient-to-r from-transparent via-[#fa7304]/50 to-transparent" />
-        <div className="pointer-events-none absolute left-1/2 top-0 h-32 w-72 -translate-x-1/2 rounded-full bg-[#fa7304]/10 blur-3xl" aria-hidden />
+        <div className="absolute left-0 right-0 top-0 h-[3px] bg-gradient-to-r from-transparent via-accent/50 to-transparent" />
+        <div className="pointer-events-none absolute left-1/2 top-0 h-32 w-72 -translate-x-1/2 rounded-full bg-accent/10 blur-3xl" aria-hidden />
 
         <div className="relative flex flex-col items-center gap-6 text-center sm:flex-row sm:text-left">
           <div className="flex-1">
-            <p className="text-[10px] font-black uppercase tracking-[0.25em] text-[#fa7304]/70">
+            <p className="text-[10px] font-black uppercase tracking-[0.25em] text-accent/70">
               Ready to Order?
             </p>
-            <h2 className="mt-2 font-['Unbounded'] text-[20px] font-bold text-white sm:text-[24px]">
+            <h2 className="mt-2 font-display text-[20px] font-bold text-white sm:text-[24px]">
               Contact Us to Place Your Order
             </h2>
             <p className="mt-3 max-w-[500px] text-[13px] leading-relaxed text-white/45">
@@ -79,7 +79,7 @@ function ContactCta() {
           <div className="flex flex-col gap-3 sm:shrink-0">
             <a
               href="tel:+251935717171"
-              className="inline-flex items-center gap-2.5 rounded-xl border border-[#fa7304]/40 bg-[#fa7304]/10 px-6 py-3 text-[13px] font-bold text-white transition hover:bg-[#fa7304] hover:shadow-[0_4px_20px_rgba(250,115,4,0.35)]"
+              className="inline-flex items-center gap-2.5 rounded-xl border border-accent/40 bg-accent/10 px-6 py-3 text-[13px] font-bold text-white transition hover:bg-accent hover:shadow-[0_4px_20px_rgba(250,115,4,0.35)]"
             >
               <Phone size={14} />
               +251 93 571 7171
@@ -112,7 +112,7 @@ export function PPEPage() {
   const countFor = (key) => ppeCatalog.filter((p) => p.category === key).length
 
   return (
-    <div className="min-h-screen bg-[#060e67]">
+    <div className="min-h-screen bg-navy">
       <div className="relative w-full">
         <PPEPageHero />
         <Navbar variant="overlay" />
@@ -143,10 +143,10 @@ export function PPEPage() {
       <section className="mx-auto max-w-[1420px] px-6 pb-12 sm:px-10">
         {/* Result count */}
         <div className="mb-6 flex items-center gap-2">
-          <span className="text-[12px] font-semibold text-white/30">
+          <span className="text-[12px] font-semibold text-white/60">
             {filtered.length} product{filtered.length !== 1 ? 's' : ''}
             {activeCategory !== 'all' && (
-              <span className="ml-1 text-white/20">
+              <span className="ml-1 text-white/55">
                 in {PPE_CATEGORIES.find((c) => c.key === activeCategory)?.label}
               </span>
             )}

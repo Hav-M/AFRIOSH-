@@ -30,7 +30,7 @@ const highlights = [
 
 export function AboutSection({ showBanner = true }) {
   return (
-    <section id="about" className="relative w-full overflow-hidden scroll-mt-24 bg-[#060e67]">
+    <section id="about" className="relative w-full overflow-hidden scroll-mt-24 bg-navy">
       {showBanner && (
         <SectionBanner
           image="/know%20more.jpg"
@@ -72,15 +72,15 @@ export function AboutSection({ showBanner = true }) {
             {/* Left: text + stats */}
             <div>
               <div className="mb-5 flex items-center gap-3">
-                <div className="h-[2px] w-8 rounded-full bg-[#fa7304]" />
-                <span className="text-[10px] font-black uppercase tracking-[0.3em] text-[#fa7304]">
+                <div className="h-[2px] w-8 rounded-full bg-accent" />
+                <span className="text-[10px] font-black uppercase tracking-[0.3em] text-accent">
                   African Occupational Safety
                 </span>
               </div>
-              <h3 className="font-['Unbounded'] text-[26px] font-semibold leading-snug text-[#ecf2ff] sm:text-[32px]">
+              <h2 className="font-display text-[26px] font-semibold leading-snug text-[#ecf2ff] sm:text-[32px]">
                 Your Trusted<br className="hidden sm:block" /> Safety Partner
-              </h3>
-              <div className="mt-8 space-y-5 text-[15px] leading-relaxed text-[#c7dbf4]/80">
+              </h2>
+              <div className="mt-8 space-y-5 text-[15px] leading-relaxed text-sky/80">
                 <p>
                   <span className="font-semibold text-white">Afriosh</span> emerged from a
                   shared vision among experienced professionals who recognized the growing need
@@ -110,10 +110,10 @@ export function AboutSection({ showBanner = true }) {
                     key={h.label}
                     className="flex items-center gap-3 rounded-2xl border border-white/8 bg-white/5 px-5 py-3 backdrop-blur-sm"
                   >
-                    <span className="font-['Unbounded'] text-[20px] font-bold text-[#fa7304]">
+                    <span className="font-display text-[20px] font-bold text-accent">
                       {h.value}
                     </span>
-                    <span className="text-[11px] font-semibold uppercase tracking-wide text-[#c7dbf4]/55">
+                    <span className="text-[11px] font-semibold uppercase tracking-wide text-sky/55">
                       {h.label}
                     </span>
                   </div>
@@ -186,33 +186,33 @@ export function AboutSection({ showBanner = true }) {
               {/* Watermark */}
               <span
                 aria-hidden
-                className="pointer-events-none absolute right-8 top-4 select-none font-['Unbounded'] text-[130px] font-black leading-none"
+                className="pointer-events-none absolute right-8 top-4 select-none font-display text-[130px] font-black leading-none"
                 style={{ color: 'rgba(255,255,255,0.04)' }}
               >
                 01
               </span>
 
               {/* Orange left accent bar */}
-              <div className="absolute bottom-8 left-0 top-8 w-1 rounded-r-full bg-gradient-to-b from-[#fa7304] via-[#fa7304]/50 to-transparent" />
+              <div className="absolute bottom-8 left-0 top-8 w-1 rounded-r-full bg-gradient-to-b from-accent via-accent/50 to-transparent" />
 
               {/* Subtle corner glow */}
-              <div className="pointer-events-none absolute -bottom-20 -left-20 size-64 rounded-full bg-[#fa7304]/6 blur-3xl" />
+              <div className="pointer-events-none absolute -bottom-20 -left-20 size-64 rounded-full bg-accent/6 blur-3xl" />
 
               <div className="relative p-8 sm:p-10">
                 <div className="mb-6 flex items-center gap-3">
-                  <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#fa7304]/15 text-[#fa7304]">
+                  <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent">
                     <Target size={16} />
                   </div>
-                  <span className="text-[10px] font-black uppercase tracking-[0.3em] text-[#fa7304]/80">
+                  <span className="text-[10px] font-black uppercase tracking-[0.3em] text-accent/80">
                     Our Mission
                   </span>
                 </div>
 
-                <h3 className="font-['Unbounded'] text-[22px] font-bold leading-tight text-white sm:text-[26px]">
+                <h3 className="font-display text-[22px] font-bold leading-tight text-white sm:text-[26px]">
                   Empowering Safe<br />Workplaces Globally
                 </h3>
 
-                <p className="mt-5 max-w-xl text-[14px] leading-relaxed text-[#c7dbf4]/70">
+                <p className="mt-5 max-w-xl text-[14px] leading-relaxed text-sky/70">
                   To provide expert training and consulting services that promote occupational
                   health and safety standards. We are dedicated to empowering organizations to
                   protect their workforce, reduce risks, and cultivate a culture of safety that
@@ -224,7 +224,7 @@ export function AboutSection({ showBanner = true }) {
                     (tag) => (
                       <span
                         key={tag}
-                        className="rounded-full border border-[#fa7304]/20 bg-[#fa7304]/8 px-3.5 py-1.5 text-[11px] font-semibold text-[#fa7304]/80"
+                        className="rounded-full border border-accent/20 bg-accent/8 px-3.5 py-1.5 text-[11px] font-semibold text-accent/80"
                       >
                         {tag}
                       </span>
@@ -249,7 +249,7 @@ export function AboutSection({ showBanner = true }) {
               {/* Watermark */}
               <span
                 aria-hidden
-                className="pointer-events-none absolute bottom-4 right-6 select-none font-['Unbounded'] text-[110px] font-black leading-none"
+                className="pointer-events-none absolute bottom-4 right-6 select-none font-display text-[110px] font-black leading-none"
                 style={{ color: 'rgba(255,255,255,0.07)' }}
               >
                 02
@@ -265,7 +265,7 @@ export function AboutSection({ showBanner = true }) {
                   </span>
                 </div>
 
-                <h3 className="font-['Unbounded'] text-[22px] font-bold leading-tight text-white sm:text-[24px]">
+                <h3 className="font-display text-[22px] font-bold leading-tight text-white sm:text-[24px]">
                   A World Where Every Workplace Is Safe
                 </h3>
 
@@ -288,20 +288,20 @@ export function AboutSection({ showBanner = true }) {
             <div className="mb-8 flex items-start justify-between gap-6">
               <div>
                 <div className="mb-2.5 flex items-center gap-3">
-                  <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#fa7304]/15 text-[#fa7304]">
+                  <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent">
                     <CheckCircle2 size={16} />
                   </div>
-                  <span className="text-[10px] font-black uppercase tracking-[0.3em] text-[#fa7304]/80">
+                  <span className="text-[10px] font-black uppercase tracking-[0.3em] text-accent/80">
                     Core Values
                   </span>
                 </div>
-                <h3 className="font-['Unbounded'] text-[18px] font-bold text-white sm:text-[20px]">
+                <h3 className="font-display text-[18px] font-bold text-white sm:text-[20px]">
                   What We Stand For
                 </h3>
               </div>
               <span
                 aria-hidden
-                className="hidden shrink-0 select-none font-['Unbounded'] text-[72px] font-black leading-none xl:block"
+                className="hidden shrink-0 select-none font-display text-[72px] font-black leading-none xl:block"
                 style={{ color: 'rgba(255,255,255,0.04)' }}
               >
                 03
@@ -312,14 +312,14 @@ export function AboutSection({ showBanner = true }) {
               {coreValues.map(({ icon: Icon, label, desc }) => (
                 <div
                   key={label}
-                  className="group flex items-start gap-3.5 rounded-2xl border border-white/6 bg-white/[0.04] p-4 transition-all duration-300 hover:border-[#fa7304]/30 hover:bg-[#fa7304]/5"
+                  className="group flex items-start gap-3.5 rounded-2xl border border-white/6 bg-white/[0.04] p-4 transition-all duration-300 hover:border-accent/30 hover:bg-accent/5"
                 >
-                  <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#fa7304]/12 text-[#fa7304] transition-colors group-hover:bg-[#fa7304]/22">
+                  <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-xl bg-accent/12 text-accent transition-colors group-hover:bg-accent/22">
                     <Icon size={14} />
                   </div>
                   <div className="min-w-0">
                     <p className="text-[13px] font-bold leading-tight text-white">{label}</p>
-                    <p className="mt-1 text-[11px] leading-relaxed text-[#c7dbf4]/45">{desc}</p>
+                    <p className="mt-1 text-[11px] leading-relaxed text-sky/45">{desc}</p>
                   </div>
                 </div>
               ))}

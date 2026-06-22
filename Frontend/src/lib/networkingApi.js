@@ -1,6 +1,4 @@
-import { ApiError } from './api.js';
-
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+import { ApiError, API_BASE } from './api.js';
 
 async function postForm(path, formData) {
   const response = await fetch(`${API_BASE}${path}`, {

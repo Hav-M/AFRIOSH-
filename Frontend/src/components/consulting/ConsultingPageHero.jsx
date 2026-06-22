@@ -36,8 +36,8 @@ export function ConsultingPageHero() {
         />
 
         {/* Rich gradient overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#060e67] via-[#060e67]/70 to-[#060e67]/25" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#060e67]/30 via-transparent to-[#060e67]/30" />
+        <div className="absolute inset-0 bg-gradient-to-t from-navy via-navy/70 to-navy/25" />
+        <div className="absolute inset-0 bg-gradient-to-r from-navy/30 via-transparent to-navy/30" />
 
         {/* Dot accents */}
         <DotPattern
@@ -61,14 +61,14 @@ export function ConsultingPageHero() {
 
           {/* Badge */}
           <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 py-2 backdrop-blur-sm">
-            <span className="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-[#60a5fa]" aria-hidden />
+            <span className="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-info" aria-hidden />
             <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/85">
               Expert Consulting Services
             </span>
           </div>
 
           {/* Title */}
-          <h1 className="font-['Unbounded'] text-[28px] font-bold leading-[1.2] tracking-wide text-white sm:text-[38px] lg:text-[46px]">
+          <h1 className="font-display text-[28px] font-bold leading-[1.2] tracking-wide text-white sm:text-[38px] lg:text-[46px]">
             Occupational Health &amp; Safety
             <br />
             <span className="text-[#93c5fd]">Consulting Services</span>
@@ -77,7 +77,7 @@ export function ConsultingPageHero() {
           {/* Accent rule */}
           <div className="mt-6 flex items-center gap-3">
             <span className="h-px w-12 bg-white/20" />
-            <span className="h-1 w-1 rounded-full bg-[#60a5fa]" aria-hidden />
+            <span className="h-1 w-1 rounded-full bg-info" aria-hidden />
             <span className="h-px w-12 bg-white/20" />
           </div>
 
@@ -96,7 +96,7 @@ export function ConsultingPageHero() {
                 className="inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-2 backdrop-blur-sm"
                 style={{ background: 'rgba(255,255,255,0.07)' }}
               >
-                <Icon size={14} className="text-[#60a5fa]" aria-hidden />
+                <Icon size={14} className="text-info" aria-hidden />
                 <span className="text-[12px] font-medium text-white/80">{label}</span>
               </div>
             ))}
