@@ -112,7 +112,7 @@ function ItemBlock({ heading, body, accent, isOrange }) {
       </p>
       <p className={cx(
         'mt-1.5 text-[13px] leading-relaxed',
-        isOrange ? 'text-white/65' : 'text-[#c7dbf4]/65',
+        isOrange ? 'text-white/65' : 'text-sky/65',
       )}>
         {body}
       </p>
@@ -142,7 +142,7 @@ function WideCard({ reason }) {
       {/* Watermark */}
       <span
         aria-hidden
-        className="pointer-events-none absolute right-6 top-4 select-none font-['Unbounded'] text-[110px] font-black leading-none"
+        className="pointer-events-none absolute right-6 top-4 select-none font-display text-[110px] font-black leading-none"
         style={{ color: 'rgba(255,255,255,0.04)' }}
       >
         {number}
@@ -177,7 +177,7 @@ function WideCard({ reason }) {
             >
               {number}
             </p>
-            <h3 className="font-['Unbounded'] text-[18px] font-bold text-white sm:text-[20px]">
+            <h3 className="font-display text-[18px] font-bold text-white sm:text-[20px]">
               {title}
             </h3>
           </div>
@@ -219,7 +219,7 @@ function OrangeCard({ reason }) {
       {/* Watermark */}
       <span
         aria-hidden
-        className="pointer-events-none absolute bottom-4 right-6 select-none font-['Unbounded'] text-[100px] font-black leading-none"
+        className="pointer-events-none absolute bottom-4 right-6 select-none font-display text-[100px] font-black leading-none"
         style={{ color: 'rgba(255,255,255,0.08)' }}
       >
         {number}
@@ -235,7 +235,7 @@ function OrangeCard({ reason }) {
         <p className="mt-4 text-[9px] font-black uppercase tracking-[0.3em] text-white/55">
           {number}
         </p>
-        <h3 className="mt-1 font-['Unbounded'] text-[18px] font-bold leading-tight text-white">
+        <h3 className="mt-1 font-display text-[18px] font-bold leading-tight text-white">
           {title}
         </h3>
 
@@ -275,7 +275,7 @@ function DarkCard({ reason }) {
       {/* Watermark */}
       <span
         aria-hidden
-        className="pointer-events-none absolute right-5 top-3 select-none font-['Unbounded'] text-[80px] font-black leading-none"
+        className="pointer-events-none absolute right-5 top-3 select-none font-display text-[80px] font-black leading-none"
         style={{ color: 'rgba(255,255,255,0.04)' }}
       >
         {number}
@@ -291,7 +291,7 @@ function DarkCard({ reason }) {
             <Icon size={20} style={{ color: accent }} />
           </div>
           <span
-            className="font-['Unbounded'] text-[11px] font-bold"
+            className="font-display text-[11px] font-bold"
             style={{ color: `${accent}60` }}
           >
             {number}
@@ -299,7 +299,7 @@ function DarkCard({ reason }) {
         </div>
 
         {/* Title */}
-        <h3 className="mt-5 font-['Unbounded'] text-[16px] font-bold leading-snug text-white">
+        <h3 className="mt-5 font-display text-[16px] font-bold leading-snug text-white">
           {title}
         </h3>
 
@@ -327,7 +327,7 @@ export function WhyChooseUsSection({ showBanner = true }) {
   const [orange, ...standard] = rest
 
   return (
-    <section className="w-full scroll-mt-24 bg-[#060e67]">
+    <section className="w-full scroll-mt-24 bg-navy">
       {showBanner && (
         <SectionBanner
           image="/why-banner.jpg"

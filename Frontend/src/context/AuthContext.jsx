@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components -- context + useAuth hook intentionally colocated */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { ApiError, loginRequest, meRequest } from '../lib/api.js'
 

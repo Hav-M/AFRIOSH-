@@ -11,8 +11,8 @@ export function PageIntro({ title, children }) {
           aria-hidden
         />
 
-        <h2 className="font-['Unbounded'] text-[25px] font-bold tracking-wide text-white">{title}</h2>
-        <div className="mt-8 max-w-none space-y-6 text-base leading-relaxed text-[#c7dbf4]">
+        <h2 className="font-display text-[25px] font-bold tracking-wide text-white">{title}</h2>
+        <div className="mt-8 max-w-none space-y-6 text-base leading-relaxed text-sky">
           {children}
         </div>
       </div>
