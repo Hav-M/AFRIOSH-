@@ -47,6 +47,7 @@ export function ServiceCard({
   overlayOpacity = 0.46,
   className = '',
   onRegister,
+  directRegister = false,
   detail,
 }) {
   const [open, setOpen] = useState(false)
@@ -80,6 +81,11 @@ export function ServiceCard({
   function handleRegisterClick(e) {
     e.stopPropagation()
     const modes = detail?.deliveryModes ?? []
+    if (directRegister && type === 'training') {
+      onRegister?.(null, modes, id, type)
+      close()
+      return
+    }
     if (modes.length > 1) {
       setPickingMode(true)
     } else {

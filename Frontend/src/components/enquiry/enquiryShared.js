@@ -18,18 +18,43 @@ export const INITIAL_AUTH_FORM = {
 export const MODE_SELECTOR_CONFIG = {
   classroom: {
     Icon: GraduationCap,
-    activeClass: 'border-royal bg-royal/10 text-royal shadow-sm',
-    inactiveClass: 'border-[#e4eaf5] bg-white text-navy/55 hover:border-royal/30 hover:text-navy',
+    activeClass: 'ring-2 ring-accent shadow-[0_8px_28px_rgba(250,115,4,0.28)]',
+    inactiveClass: 'ring-1 ring-white/10 hover:ring-white/30',
   },
   elearning: {
     Icon: Monitor,
-    activeClass: 'border-emerald-500 bg-emerald-50 text-emerald-700 shadow-sm',
-    inactiveClass: 'border-[#e4eaf5] bg-white text-navy/55 hover:border-emerald-300 hover:text-navy',
+    activeClass: 'ring-2 ring-emerald-400 shadow-[0_8px_28px_rgba(16,185,129,0.35)]',
+    inactiveClass: 'ring-1 ring-white/10 hover:ring-white/30',
   },
   webinar: {
     Icon: Video,
-    activeClass: 'border-violet-500 bg-violet-50 text-violet-700 shadow-sm',
-    inactiveClass: 'border-[#e4eaf5] bg-white text-navy/55 hover:border-violet-300 hover:text-navy',
+    activeClass: 'ring-2 ring-violet-400 shadow-[0_8px_28px_rgba(139,92,246,0.35)]',
+    inactiveClass: 'ring-1 ring-white/10 hover:ring-white/30',
+  },
+}
+
+/** All training courses offer these three delivery options in the enrollment drawer. */
+export const TRAINING_DELIVERY_MODES = [
+  { mode: 'classroom', label: 'Classroom', duration: 'In person' },
+  { mode: 'webinar', label: 'Webinar', duration: 'Live online' },
+  { mode: 'elearning', label: 'E-Learning', duration: 'Self-paced' },
+]
+
+/** Public-folder assets for delivery mode cards (encodeURI for special characters). */
+const publicAsset = (path) => encodeURI(path)
+
+export const DELIVERY_MODE_META = {
+  classroom: {
+    tagline: 'Train on-site with expert instructors',
+    image: publicAsset('/Tutoring.jpg'),
+  },
+  webinar: {
+    tagline: 'Join live sessions via Zoom',
+    image: publicAsset('/Lights, Camera, Action_ How to Record a Webinar Worth Replaying.jpg'),
+  },
+  elearning: {
+    tagline: 'Learn from anywhere, at your pace',
+    image: publicAsset('/🔥 Ready to level up your career_ 🔥_Adjuster Training Institute offers fully online classes in ALL 50 states! Become a licensed claims adjuster and start a career with BIG opportunities — all from home and at your.jpg'),
   },
 }
 

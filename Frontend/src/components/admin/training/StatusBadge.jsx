@@ -10,9 +10,12 @@ const colors = {
   full: 'bg-amber-100 text-amber-800',
 }
 
-export function StatusBadge({ status }) {
+export function StatusBadge({ status, compact = false }) {
+  const cls = compact
+    ? 'rounded px-1.5 py-0.5 text-[10px] font-medium'
+    : 'rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase'
   return (
-    <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${colors[status] || 'bg-gray-100 text-gray-700'}`}>
+    <span className={`${cls} ${colors[status] || 'bg-gray-100 text-gray-700'}`}>
       {STATUS_LABELS[status] || status}
     </span>
   )

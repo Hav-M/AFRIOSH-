@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { Search } from 'lucide-react'
 import { Navbar } from '../components/Navbar.jsx'
 import { Footer } from '../components/Footer.jsx'
@@ -7,8 +6,6 @@ import { TrainingPageHero } from '../components/training/TrainingPageHero.jsx'
 import { ServiceCard } from '../components/ui/ServiceCard.jsx'
 import { TrainingEnrollmentDrawer } from '../components/training/TrainingEnrollmentDrawer.jsx'
 import { useCatalog } from '../context/CatalogContext.jsx'
-import { useAuth } from '../context/AuthContext.jsx'
-import { startPublicTrainingEnrollment } from '../lib/trainingEnrollmentFlow.js'
 
 // ── Filter definitions (counts derived from the live catalog) ──────────────────
 const lvl = (list, level) => list.filter(c => (c.level || '').toLowerCase() === level).length
@@ -85,32 +82,19 @@ function EmptyState({ onReset }) {
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 export function TrainingServicesPage() {
-  const navigate = useNavigate()
-  const { isAuthenticated } = useAuth()
   const [levelFilter, setLevelFilter] = useState('all')
   const [modeFilter,  setModeFilter]  = useState('all')
 
   const [drawerOpen,      setDrawerOpen]      = useState(false)
-  const [drawerModes,     setDrawerModes]     = useState(null)
   const [drawerServiceId, setDrawerServiceId] = useState(null)
 
   const { training: courses } = useCatalog()
   const LEVEL_FILTERS = useMemo(() => buildLevelFilters(courses), [courses])
   const MODE_FILTERS = useMemo(() => buildModeFilters(courses), [courses])
 
-  function openDrawer(mode = null, modes = null, serviceId = null) {
-    startPublicTrainingEnrollment({
-      mode,
-      modes,
-      serviceId,
-      isAuthenticated,
-      navigate,
-      openClassroomDrawer: ({ serviceId: sid, modes: classroomModes }) => {
-        setDrawerModes(classroomModes)
-        setDrawerServiceId(sid)
-        setDrawerOpen(true)
-      },
-    })
+  function openDrawer(_mode = null, _modes = null, serviceId = null) {
+    setDrawerServiceId(serviceId)
+    setDrawerOpen(true)
   }
 
   const visible = applyFilters(courses, levelFilter, modeFilter)
@@ -203,6 +187,7 @@ export function TrainingServicesPage() {
                 showHazardIcon={course.showHazardIcon}
                 overlayOpacity={course.overlayOpacity}
                 onRegister={openDrawer}
+                directRegister
                 detail={{
                   duration: course.duration,
                   level: course.level,
@@ -220,10 +205,7 @@ export function TrainingServicesPage() {
       <TrainingEnrollmentDrawer
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
-        defaultMode="classroom"
-        availableModes={drawerModes}
         defaultServiceId={drawerServiceId}
-        guestClassroomOnly
       />
     </div>
   )
