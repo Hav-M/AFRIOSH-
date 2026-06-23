@@ -1,3 +1,5 @@
+const path = require('path');
+
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
@@ -16,9 +18,17 @@ app.use(helmet());
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow non-browser clients (no Origin header) and allowlisted origins.
-      if (!origin || allowedOrigins.includes(origin)) {
+      if (!origin) {
         return callback(null, true);
+      }
+      if (allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      // Dev: allow any localhost / 127.0.0.1 port (Vite may use 5173, 5174, 5175, …)
+      if (process.env.NODE_ENV !== 'production') {
+        if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
+          return callback(null, true);
+        }
       }
       return callback(new Error('Not allowed by CORS'));
     },
@@ -27,8 +37,9 @@ app.use(
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
-// Uploaded files are NOT served statically. They are streamed only via the
-// signed, authorized download route at /api/files/download (see fileRoutes).
+// Public payment provider logos (non-sensitive marketing assets)
+app.use('/uploads/payment-logos', express.static(path.join(__dirname, '../uploads/payment-logos')));
+app.use('/uploads/payment-proofs', express.static(path.join(__dirname, '../uploads/payment-proofs')));
 
 app.use('/api', apiLimiter, routes);
 

@@ -1,44 +1,114 @@
-// Dependency-optional mailer. If SMTP_* env vars are set AND the optional
-// `nodemailer` package is installed, real email is sent. Otherwise the message
-// (including any action link) is logged to the server console, so flows like
-// password reset stay usable in development without external infrastructure.
+// Gmail-first mailer (nodemailer). Set GMAIL_USER + GMAIL_APP_PASSWORD in .env.
 //
-// To enable real delivery in production:
-//   npm i nodemailer
-//   set SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, and (optionally) MAIL_FROM
+// Gmail defaults: smtp.gmail.com:587 (STARTTLS) or service: 'gmail'
+// Optional: MAIL_FROM_NAME, MAIL_FROM, APP_URL (used in enrollment templates)
 let transporter;
-let triedInit = false;
+let lastConfigKey = null;
+
+function resolveSmtpConfig() {
+  const user = (process.env.GMAIL_USER || process.env.SMTP_USER || '').trim();
+  const pass = (process.env.GMAIL_APP_PASSWORD || process.env.SMTP_PASS || '').trim();
+
+  if (!user || !pass) return null;
+
+  const useGmail = !process.env.SMTP_HOST || process.env.SMTP_HOST === 'smtp.gmail.com';
+  const host = (process.env.SMTP_HOST || 'smtp.gmail.com').trim();
+  const port = Number(process.env.SMTP_PORT) || 587;
+  const secure = process.env.SMTP_SECURE === 'true' || port === 465;
+
+  return {
+    useGmail,
+    host,
+    port,
+    secure,
+    auth: { user, pass: pass.replace(/\s/g, '') },
+  };
+}
+
+function configKey(config) {
+  if (!config) return '';
+  return `${config.auth.user}:${config.host}:${config.port}`;
+}
 
 function getTransporter() {
-  if (triedInit) return transporter;
-  triedInit = true;
-  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } = process.env;
-  if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS) return undefined;
+  const config = resolveSmtpConfig();
+  const key = configKey(config);
+
+  if (!config) {
+    transporter = undefined;
+    lastConfigKey = null;
+    return undefined;
+  }
+
+  if (transporter && lastConfigKey === key) return transporter;
+
   try {
     // eslint-disable-next-line global-require
     const nodemailer = require('nodemailer');
-    transporter = nodemailer.createTransport({
-      host: SMTP_HOST,
-      port: Number(SMTP_PORT) || 587,
-      secure: Number(SMTP_PORT) === 465,
-      auth: { user: SMTP_USER, pass: SMTP_PASS },
-    });
-  } catch {
-    transporter = undefined; // package not installed — fall back to console
+    transporter = config.useGmail
+      ? nodemailer.createTransport({
+          service: 'gmail',
+          auth: config.auth,
+        })
+      : nodemailer.createTransport({
+          host: config.host,
+          port: config.port,
+          secure: config.secure,
+          requireTLS: config.port === 587,
+          auth: config.auth,
+        });
+    lastConfigKey = key;
+  } catch (err) {
+    console.error('[email] Failed to create transporter:', err.message);
+    transporter = undefined;
+    lastConfigKey = null;
   }
   return transporter;
 }
 
-async function sendMail({ to, subject, text, html }) {
-  const t = getTransporter();
-  const from = process.env.MAIL_FROM || 'Afriosh <no-reply@afriosh.com>';
-  if (!t) {
-    // eslint-disable-next-line no-console
-    console.log(`\n[email:fallback] To: ${to}\nSubject: ${subject}\n${text || html || ''}\n`);
-    return { delivered: false };
+async function verifyEmailConfig() {
+  const config = resolveSmtpConfig();
+  if (!config) {
+    console.log('[email] Gmail not configured — set GMAIL_USER and GMAIL_APP_PASSWORD in .env (emails will log to console only)');
+    return false;
   }
-  await t.sendMail({ from, to, subject, text, html });
-  return { delivered: true };
+  const t = getTransporter();
+  if (!t) {
+    console.warn('[email] Could not initialize mail transporter');
+    return false;
+  }
+  try {
+    await t.verify();
+    console.log(`[email] Gmail ready — sending as ${config.auth.user}`);
+    return true;
+  } catch (err) {
+    console.error(`[email] Gmail verification failed for ${config.auth.user}:`, err.message);
+    return false;
+  }
 }
 
-module.exports = { sendMail };
+async function sendMail({ to, subject, text, html }) {
+  const t = getTransporter();
+  const fromName = process.env.MAIL_FROM_NAME || 'Afriosh';
+  const fromAddress = (process.env.MAIL_FROM || process.env.GMAIL_USER || process.env.SMTP_USER || '').trim()
+    || 'no-reply@afriosh.com';
+  const from = fromAddress.includes('<') ? fromAddress : `${fromName} <${fromAddress}>`;
+
+  if (!t) {
+    // eslint-disable-next-line no-console
+    console.log(`[email:skipped] SMTP not configured — would send to: ${to} | Subject: ${subject}`);
+    if (text) console.log(text);
+    return { delivered: false, reason: 'not_configured' };
+  }
+
+  try {
+    const info = await t.sendMail({ from, to, subject, text, html: html || undefined });
+    console.log(`[email:sent] To: ${to} | Subject: ${subject} | id: ${info.messageId || 'ok'}`);
+    return { delivered: true, messageId: info.messageId };
+  } catch (err) {
+    console.error(`[email:failed] To: ${to} | Subject: ${subject} | ${err.message}`);
+    return { delivered: false, error: err.message };
+  }
+}
+
+module.exports = { sendMail, getTransporter, resolveSmtpConfig, verifyEmailConfig };

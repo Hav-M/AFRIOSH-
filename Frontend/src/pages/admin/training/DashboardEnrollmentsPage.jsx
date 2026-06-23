@@ -73,8 +73,8 @@ export function DashboardEnrollmentsPage() {
   return (
     <div className="space-y-10 pb-20">
       <PageHeader
-        title="Student Registry"
-        subtitle="Comprehensive trainee database — track progress, verify credentials, and manage seat allocations."
+        title="Enrollments"
+        subtitle="Review submissions, verify payments, and manage trainee records. Payment verification automatically approves the enrollment and emails the trainee."
         onRefresh={reload}
       />
 
@@ -98,10 +98,10 @@ export function DashboardEnrollmentsPage() {
         />
         <RegistryHero
           icon={ShieldAlert}
-          title="Pending Action"
+          title="Pending verification"
           count={stats.pendingCount ?? 0}
           color="amber"
-          sub="Requires administrative review"
+          sub="Awaiting payment review"
         />
       </div>
 

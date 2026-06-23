@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { ArrowRight, Eye, EyeOff, Lock, Mail, User } from 'lucide-react'
 import { ApiError } from '../lib/api.js'
 import { useAuth } from '../context/AuthContext.jsx'
+import { getUserHomePath } from '../lib/authRoutes.js'
 import { AuthShell, AuthField } from '../components/auth/AuthShell.jsx'
 
 const INITIAL = { firstName: '', lastName: '', email: '', password: '', confirmPassword: '' }
@@ -27,8 +28,8 @@ export function RegisterPage() {
     if (form.password !== form.confirmPassword) { setError('Passwords do not match.'); return }
     setSubmitting(true)
     try {
-      await register(form.firstName, form.lastName, form.email, form.password)
-      navigate('/account', { replace: true })
+      const user = await register(form.firstName, form.lastName, form.email, form.password)
+      navigate(getUserHomePath(user), { replace: true })
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Could not create your account. Please try again.')
     } finally {

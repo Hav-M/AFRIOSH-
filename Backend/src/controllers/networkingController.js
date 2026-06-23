@@ -1,6 +1,6 @@
 const path = require('path');
 
-const { pool } = require('../config/db');
+const { prisma } = require('../config/db');
 const { signFileToken } = require('../utils/fileTokens');
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -37,7 +37,6 @@ const createJobSeeker = async (req, res, next) => {
     if (!cvFile) errors.cv = 'Please upload your CV.';
     if (!credFile) errors.credentials = 'Please upload your credentials.';
 
-    // Optional feedback contact — validated only when provided.
     const feedbackEmail = clean(req.body.feedbackEmail);
     const feedbackPhone = clean(req.body.feedbackPhone);
     if (feedbackEmail && !isValidEmail(feedbackEmail)) {
@@ -51,35 +50,29 @@ const createJobSeeker = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'Please correct the highlighted fields', errors });
     }
 
-    const [result] = await pool.query(
-      `INSERT INTO networking_job_seekers (
-        user_id, given_name, citizenship, authorized_countries, email, telephone, hse_experience,
-        cv_file_path, credentials_file_path, advertise_text,
-        feedback_text, feedback_name, feedback_country, feedback_email, feedback_phone
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [
-        req.user?.sub ?? null,
+    const created = await prisma.networkingJobSeeker.create({
+      data: {
         givenName,
         citizenship,
         authorizedCountries,
-        email.toLowerCase(),
+        email: email.toLowerCase(),
         telephone,
         hseExperience,
-        relPath(cvFile),
-        relPath(credFile),
-        clean(req.body.advertiseText) || null,
-        clean(req.body.feedbackText) || null,
-        clean(req.body.feedbackName) || null,
-        clean(req.body.feedbackCountry) || null,
-        feedbackEmail.toLowerCase() || null,
-        feedbackPhone || null,
-      ]
-    );
+        cvFilePath: relPath(cvFile),
+        credentialsFilePath: relPath(credFile),
+        advertiseText: clean(req.body.advertiseText) || null,
+        feedbackText: clean(req.body.feedbackText) || null,
+        feedbackName: clean(req.body.feedbackName) || null,
+        feedbackCountry: clean(req.body.feedbackCountry) || null,
+        feedbackEmail: feedbackEmail.toLowerCase() || null,
+        feedbackPhone: feedbackPhone || null,
+      },
+    });
 
     return res.status(201).json({
       success: true,
       message: 'Profile submitted successfully',
-      jobSeeker: { id: result.insertId },
+      jobSeeker: { id: created.id },
     });
   } catch (error) {
     return next(error);
@@ -129,52 +122,48 @@ const createRecruiter = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'Please correct the highlighted fields', errors });
     }
 
-    const [result] = await pool.query(
-      `INSERT INTO networking_recruiters (
-        user_id, company_name, contact_person, job_position, duration, email,
-        job_description, job_location, requirement, province_city, telephone
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [
-        req.user?.sub ?? null,
-        fields.companyName,
-        fields.contactPerson,
-        fields.jobPosition,
-        fields.duration,
-        fields.email.toLowerCase(),
-        fields.jobDescription,
-        fields.jobLocation,
-        fields.requirement,
-        fields.provinceCity,
-        fields.telephone,
-      ]
-    );
+    const created = await prisma.networkingRecruiter.create({
+      data: {
+        companyName: fields.companyName,
+        contactPerson: fields.contactPerson,
+        jobPosition: fields.jobPosition,
+        duration: fields.duration,
+        email: fields.email.toLowerCase(),
+        jobDescription: fields.jobDescription,
+        jobLocation: fields.jobLocation,
+        requirement: fields.requirement,
+        provinceCity: fields.provinceCity,
+        telephone: fields.telephone,
+      },
+    });
 
     return res.status(201).json({
       success: true,
       message: 'Job opening submitted successfully',
-      recruiter: { id: result.insertId },
+      recruiter: { id: created.id },
     });
   } catch (error) {
     return next(error);
   }
 };
 
-// Mints a short-lived signed download URL for a job-seeker's CV or credentials
-// file (admin-gated at the route). kind is chosen from a fixed column set.
 const getJobSeekerFileUrl = async (req, res, next) => {
   try {
-    const column = req.query.kind === 'credentials' ? 'credentials_file_path' : 'cv_file_path';
-    const [rows] = await pool.query(
-      `SELECT ${column} AS filePath FROM networking_job_seekers WHERE id = ? LIMIT 1`,
-      [req.params.id]
-    );
-    if (rows.length === 0) {
+    const record = await prisma.networkingJobSeeker.findUnique({
+      where: { id: Number(req.params.id) },
+      select: { cvFilePath: true, credentialsFilePath: true },
+    });
+
+    if (!record) {
       return res.status(404).json({ success: false, message: 'Job seeker not found' });
     }
-    if (!rows[0].filePath) {
+
+    const filePath = req.query.kind === 'credentials' ? record.credentialsFilePath : record.cvFilePath;
+    if (!filePath) {
       return res.status(404).json({ success: false, message: 'File not found' });
     }
-    return res.json({ success: true, token: signFileToken(rows[0].filePath) });
+
+    return res.json({ success: true, token: signFileToken(filePath) });
   } catch (error) {
     return next(error);
   }

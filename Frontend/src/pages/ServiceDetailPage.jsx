@@ -30,6 +30,8 @@ import { Footer } from '../components/Footer.jsx'
 import { TrainingEnrollmentDrawer } from '../components/training/TrainingEnrollmentDrawer.jsx'
 import { ConsultingEnquiryDrawer } from '../components/consulting/ConsultingEnquiryDrawer.jsx'
 import { useCatalog } from '../context/CatalogContext.jsx'
+import { useAuth } from '../context/AuthContext.jsx'
+import { startPublicTrainingEnrollment } from '../lib/trainingEnrollmentFlow.js'
 
 // ── Delivery mode display config ──────────────────────────────────────────────
 const MODE_UI = {
@@ -87,6 +89,7 @@ function infoRows(dm, targetAudience) {
 export function ServiceDetailPage({ type }) {
   const { id } = useParams()
   const navigate = useNavigate()
+  const { isAuthenticated } = useAuth()
   const [drawerOpen, setDrawerOpen] = useState(false)
 
   // Live (admin-managed) record from the catalog context, with constant fallback.
@@ -139,6 +142,22 @@ export function ServiceDetailPage({ type }) {
     : activeMode === 'webinar'   ? 'REQUEST WEBINAR CONSULTATION'
     : 'REQUEST CONSULTATION'
 
+  function startEnrollment(mode = activeMode) {
+    if (!isTraining) {
+      setDrawerOpen(true)
+      return
+    }
+
+    startPublicTrainingEnrollment({
+      mode,
+      modes: service.deliveryModes,
+      serviceId: id,
+      isAuthenticated,
+      navigate,
+      openClassroomDrawer: () => setDrawerOpen(true),
+    })
+  }
+
   return (
     <div className="min-h-screen bg-navy">
 
@@ -163,7 +182,7 @@ export function ServiceDetailPage({ type }) {
         />
         <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-b from-transparent to-navy" />
 
-        <Navbar variant="overlay" onGetCertified={() => setDrawerOpen(true)} />
+        <Navbar variant="overlay" onGetCertified={() => startEnrollment(isTraining ? 'classroom' : activeMode)} />
 
         <div className="relative z-10 mx-auto max-w-[1420px] px-6 pb-16 pt-32 sm:px-10 sm:pt-36">
           <button
@@ -233,7 +252,7 @@ export function ServiceDetailPage({ type }) {
 
           <button
             type="button"
-            onClick={() => setDrawerOpen(true)}
+            onClick={() => startEnrollment()}
             className="group mt-10 inline-flex h-[54px] items-center gap-3 rounded-[28px] bg-accent pl-7 pr-5 text-[14px] font-bold text-white shadow-[0_8px_28px_rgba(250,115,4,0.35)] transition hover:bg-accent-hover hover:shadow-[0_10px_32px_rgba(250,115,4,0.45)]"
           >
             {ctaLabel}
@@ -432,7 +451,7 @@ export function ServiceDetailPage({ type }) {
             <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
               <button
                 type="button"
-                onClick={() => setDrawerOpen(true)}
+                onClick={() => startEnrollment()}
                 className="group inline-flex h-[54px] items-center gap-3 rounded-[28px] bg-accent pl-7 pr-5 text-[14px] font-bold text-white shadow-[0_8px_28px_rgba(250,115,4,0.35)] transition hover:bg-accent-hover"
               >
                 {ctaLabel}
@@ -457,9 +476,10 @@ export function ServiceDetailPage({ type }) {
         <TrainingEnrollmentDrawer
           open={drawerOpen}
           onClose={() => setDrawerOpen(false)}
-          defaultMode={activeMode}
+          defaultMode="classroom"
           availableModes={service.deliveryModes}
           defaultServiceId={id}
+          guestClassroomOnly
         />
       ) : (
         <ConsultingEnquiryDrawer

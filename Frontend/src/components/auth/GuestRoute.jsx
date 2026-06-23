@@ -1,5 +1,6 @@
 import { Navigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext.jsx'
+import { getUserHomePath } from '../../lib/authRoutes.js'
 
 export function GuestRoute({ children }) {
   const { isAuthenticated, loading, user } = useAuth()
@@ -13,9 +14,7 @@ export function GuestRoute({ children }) {
   }
 
   if (isAuthenticated) {
-    // Staff/admins land in the dashboard; regular users in their account area.
-    const home = user?.role === 'admin' || user?.role === 'staff' ? '/dashboard' : '/account'
-    return <Navigate to={home} replace />
+    return <Navigate to={getUserHomePath(user)} replace />
   }
 
   return children

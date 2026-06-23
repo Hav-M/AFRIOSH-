@@ -1,4 +1,4 @@
-const { pool } = require('../config/db');
+const { prisma } = require('../config/db');
 
 const slugify = (text) =>
   String(text)
@@ -20,8 +20,8 @@ const mapAdminCourse = (row) => ({
   priceCurrency: row.priceCurrency || 'ETB',
   isActive: Boolean(row.isActive),
   sortOrder: row.sortOrder,
-  sessionCount: Number(row.sessionCount) || 0,
-  enrollmentCount: Number(row.enrollmentCount) || 0,
+  sessionCount: row._count?.sessions ?? (Number(row.sessionCount) || 0),
+  enrollmentCount: row._count?.enrollments ?? (Number(row.enrollmentCount) || 0),
   createdAt: row.createdAt,
   updatedAt: row.updatedAt,
 });
@@ -29,7 +29,7 @@ const mapAdminCourse = (row) => ({
 const mapSession = (row) => ({
   id: row.id,
   courseId: row.courseId,
-  courseTitle: row.courseTitle,
+  courseTitle: row.course?.title ?? row.courseTitle,
   startsAt: row.startsAt,
   endsAt: row.endsAt,
   location: row.location,
@@ -37,24 +37,18 @@ const mapSession = (row) => ({
   seatsReserved: row.seatsReserved,
   seatsAvailable: Math.max(0, row.maxSeats - row.seatsReserved),
   status: row.status,
-  enrollmentCount: Number(row.enrollmentCount) || 0,
+  enrollmentCount: row._count?.enrollments ?? (Number(row.enrollmentCount) || 0),
 });
 
 const listAdminCourses = async (_req, res, next) => {
   try {
-    const [rows] = await pool.query(
-      `SELECT
-        c.id, c.slug, c.title, c.description, c.image_url AS imageUrl,
-        c.category, c.duration_label AS durationLabel,
-        c.price_amount AS priceAmount, c.price_currency AS priceCurrency,
-        c.is_active AS isActive, c.sort_order AS sortOrder,
-        c.created_at AS createdAt, c.updated_at AS updatedAt,
-        (SELECT COUNT(*) FROM training_sessions s WHERE s.course_id = c.id) AS sessionCount,
-        (SELECT COUNT(*) FROM training_enrollments e WHERE e.course_id = c.id) AS enrollmentCount
-       FROM training_courses c
-       ORDER BY c.sort_order ASC, c.title ASC`
-    );
-    return res.json({ success: true, courses: rows.map(mapAdminCourse) });
+    const courses = await prisma.trainingCourse.findMany({
+      orderBy: [{ sortOrder: 'asc' }, { title: 'asc' }],
+      include: {
+        _count: { select: { sessions: true, enrollments: true } },
+      },
+    });
+    return res.json({ success: true, courses: courses.map(mapAdminCourse) });
   } catch (error) {
     return next(error);
   }
@@ -62,31 +56,24 @@ const listAdminCourses = async (_req, res, next) => {
 
 const getAdminCourse = async (req, res, next) => {
   try {
-    const [rows] = await pool.query(
-      `SELECT
-        c.id, c.slug, c.title, c.description, c.image_url AS imageUrl,
-        c.category, c.duration_label AS durationLabel,
-        c.price_amount AS priceAmount, c.price_currency AS priceCurrency,
-        c.is_active AS isActive, c.sort_order AS sortOrder,
-        c.created_at AS createdAt, c.updated_at AS updatedAt,
-        0 AS sessionCount, 0 AS enrollmentCount
-       FROM training_courses c WHERE c.id = ?`,
-      [req.params.id]
-    );
-    if (rows.length === 0) {
+    const course = await prisma.trainingCourse.findUnique({
+      where: { id: Number(req.params.id) },
+    });
+    if (!course) {
       return res.status(404).json({ success: false, message: 'Course not found' });
     }
-    const course = mapAdminCourse(rows[0]);
-    const [sessions] = await pool.query(
-      `SELECT
-        s.id, s.course_id AS courseId, s.starts_at AS startsAt, s.ends_at AS endsAt,
-        s.location, s.max_seats AS maxSeats, s.seats_reserved AS seatsReserved, s.status,
-        (SELECT COUNT(*) FROM training_enrollments e WHERE e.session_id = s.id) AS enrollmentCount
-       FROM training_sessions s WHERE s.course_id = ? ORDER BY s.starts_at DESC`,
-      [req.params.id]
-    );
-    course.sessions = sessions.map(mapSession);
-    return res.json({ success: true, course });
+
+    const mapped = mapAdminCourse(course);
+    const sessions = await prisma.trainingSession.findMany({
+      where: { courseId: Number(req.params.id) },
+      orderBy: { startsAt: 'desc' },
+      include: {
+        course: { select: { title: true } },
+        _count: { select: { enrollments: true } },
+      },
+    });
+    mapped.sessions = sessions.map(mapSession);
+    return res.json({ success: true, course: mapped });
   } catch (error) {
     return next(error);
   }
@@ -112,28 +99,25 @@ const createCourse = async (req, res, next) => {
     }
 
     const courseSlug = slug?.trim() || slugify(title);
-    const [result] = await pool.query(
-      `INSERT INTO training_courses
-        (slug, title, description, image_url, category, duration_label, price_amount, price_currency, is_active, sort_order)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [
-        courseSlug,
-        title.trim(),
-        description?.trim() || null,
-        imageUrl?.trim() || null,
-        category?.trim() || null,
-        durationLabel?.trim() || null,
-        priceAmount != null && priceAmount !== '' ? Number(priceAmount) : null,
-        priceCurrency?.trim() || 'ETB',
-        isActive === false ? 0 : 1,
-        sortOrder != null ? Number(sortOrder) : 0,
-      ]
-    );
+    const created = await prisma.trainingCourse.create({
+      data: {
+        slug: courseSlug,
+        title: title.trim(),
+        description: description?.trim() || null,
+        imageUrl: imageUrl?.trim() || null,
+        category: category?.trim() || null,
+        durationLabel: durationLabel?.trim() || null,
+        priceAmount: priceAmount != null && priceAmount !== '' ? Number(priceAmount) : null,
+        priceCurrency: priceCurrency?.trim() || 'ETB',
+        isActive: isActive !== false,
+        sortOrder: sortOrder != null ? Number(sortOrder) : 0,
+      },
+    });
 
-    req.params = { id: String(result.insertId) };
+    req.params = { id: String(created.id) };
     return getAdminCourse(req, res, next);
   } catch (error) {
-    if (error.code === 'ER_DUP_ENTRY') {
+    if (error.code === 'P2002') {
       return res.status(409).json({ success: false, message: 'Slug already exists' });
     }
     return next(error);
@@ -142,50 +126,42 @@ const createCourse = async (req, res, next) => {
 
 const updateCourse = async (req, res, next) => {
   try {
-    const fields = [];
-    const params = [];
-    const allowed = {
-      slug: 'slug',
-      title: 'title',
-      description: 'description',
-      imageUrl: 'image_url',
-      category: 'category',
-      durationLabel: 'duration_label',
-      priceAmount: 'price_amount',
-      priceCurrency: 'price_currency',
-      isActive: 'is_active',
-      sortOrder: 'sort_order',
-    };
+    const data = {};
 
-    for (const [key, column] of Object.entries(allowed)) {
-      if (req.body[key] !== undefined) {
-        fields.push(`${column} = ?`);
-        let val = req.body[key];
-        if (key === 'isActive') val = val ? 1 : 0;
-        if (key === 'priceAmount') val = val === '' || val == null ? null : Number(val);
-        if (key === 'sortOrder') val = Number(val);
-        if (typeof val === 'string') val = val.trim();
-        params.push(val);
-      }
+    if (req.body.slug !== undefined) data.slug = String(req.body.slug).trim();
+    if (req.body.title !== undefined) data.title = String(req.body.title).trim();
+    if (req.body.description !== undefined) data.description = req.body.description?.trim() || null;
+    if (req.body.imageUrl !== undefined) data.imageUrl = req.body.imageUrl?.trim() || null;
+    if (req.body.category !== undefined) data.category = req.body.category?.trim() || null;
+    if (req.body.durationLabel !== undefined) data.durationLabel = req.body.durationLabel?.trim() || null;
+    if (req.body.priceAmount !== undefined) {
+      data.priceAmount = req.body.priceAmount === '' || req.body.priceAmount == null
+        ? null
+        : Number(req.body.priceAmount);
     }
+    if (req.body.priceCurrency !== undefined) data.priceCurrency = String(req.body.priceCurrency).trim();
+    if (req.body.isActive !== undefined) data.isActive = Boolean(req.body.isActive);
+    if (req.body.sortOrder !== undefined) data.sortOrder = Number(req.body.sortOrder);
 
-    if (fields.length === 0) {
+    if (Object.keys(data).length === 0) {
       return res.status(400).json({ success: false, message: 'No fields to update' });
     }
 
-    params.push(req.params.id);
-    const [result] = await pool.query(
-      `UPDATE training_courses SET ${fields.join(', ')} WHERE id = ?`,
-      params
-    );
-
-    if (result.affectedRows === 0) {
-      return res.status(404).json({ success: false, message: 'Course not found' });
+    try {
+      await prisma.trainingCourse.update({
+        where: { id: Number(req.params.id) },
+        data,
+      });
+    } catch (error) {
+      if (error.code === 'P2025') {
+        return res.status(404).json({ success: false, message: 'Course not found' });
+      }
+      throw error;
     }
 
     return getAdminCourse(req, res, next);
   } catch (error) {
-    if (error.code === 'ER_DUP_ENTRY') {
+    if (error.code === 'P2002') {
       return res.status(409).json({ success: false, message: 'Slug already exists' });
     }
     return next(error);
@@ -194,13 +170,14 @@ const updateCourse = async (req, res, next) => {
 
 const deleteCourse = async (req, res, next) => {
   try {
-    const [enrollments] = await pool.query(
-      'SELECT COUNT(*) AS n FROM training_enrollments WHERE course_id = ?',
-      [req.params.id]
-    );
+    const courseId = Number(req.params.id);
+    const enrollmentCount = await prisma.trainingEnrollment.count({ where: { courseId } });
 
-    if (enrollments[0].n > 0) {
-      await pool.query('UPDATE training_courses SET is_active = 0 WHERE id = ?', [req.params.id]);
+    if (enrollmentCount > 0) {
+      await prisma.trainingCourse.update({
+        where: { id: courseId },
+        data: { isActive: false },
+      });
       return res.json({
         success: true,
         message: 'Course deactivated (has enrollments)',
@@ -208,11 +185,14 @@ const deleteCourse = async (req, res, next) => {
       });
     }
 
-    await pool.query('DELETE FROM training_sessions WHERE course_id = ?', [req.params.id]);
-    const [result] = await pool.query('DELETE FROM training_courses WHERE id = ?', [req.params.id]);
-
-    if (result.affectedRows === 0) {
-      return res.status(404).json({ success: false, message: 'Course not found' });
+    try {
+      await prisma.trainingSession.deleteMany({ where: { courseId } });
+      await prisma.trainingCourse.delete({ where: { id: courseId } });
+    } catch (error) {
+      if (error.code === 'P2025') {
+        return res.status(404).json({ success: false, message: 'Course not found' });
+      }
+      throw error;
     }
 
     return res.json({ success: true, message: 'Course deleted' });
@@ -224,43 +204,32 @@ const deleteCourse = async (req, res, next) => {
 const listAdminSessions = async (req, res, next) => {
   try {
     const { courseId, status } = req.query;
-    const conditions = [];
-    const params = [];
+    const where = {};
 
     if (courseId) {
-      conditions.push('s.course_id = ?');
-      params.push(courseId);
+      where.courseId = Number(courseId);
     }
     if (status) {
-      conditions.push('s.status = ?');
-      params.push(status);
+      where.status = status;
     }
-
-    const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
 
     const page = Math.max(1, parseInt(req.query.page, 10) || 1);
     const pageSize = Math.min(100, Math.max(1, parseInt(req.query.pageSize, 10) || 25));
-    const offset = (page - 1) * pageSize;
+    const skip = (page - 1) * pageSize;
 
-    const [countRows] = await pool.query(
-      `SELECT COUNT(*) AS total FROM training_sessions s ${where}`,
-      params
-    );
-    const total = Number(countRows[0].total) || 0;
-
-    const [rows] = await pool.query(
-      `SELECT
-        s.id, s.course_id AS courseId, c.title AS courseTitle,
-        s.starts_at AS startsAt, s.ends_at AS endsAt, s.location,
-        s.max_seats AS maxSeats, s.seats_reserved AS seatsReserved, s.status,
-        (SELECT COUNT(*) FROM training_enrollments e WHERE e.session_id = s.id) AS enrollmentCount
-       FROM training_sessions s
-       INNER JOIN training_courses c ON c.id = s.course_id
-       ${where}
-       ORDER BY s.starts_at DESC
-       LIMIT ${pageSize} OFFSET ${offset}`,
-      params
-    );
+    const [total, rows] = await Promise.all([
+      prisma.trainingSession.count({ where }),
+      prisma.trainingSession.findMany({
+        where,
+        include: {
+          course: { select: { title: true } },
+          _count: { select: { enrollments: true } },
+        },
+        orderBy: { startsAt: 'desc' },
+        skip,
+        take: pageSize,
+      }),
+    ]);
 
     return res.json({ success: true, sessions: rows.map(mapSession), total, page, pageSize });
   } catch (error) {
@@ -270,42 +239,36 @@ const listAdminSessions = async (req, res, next) => {
 
 const createSession = async (req, res, next) => {
   try {
-    const courseId = req.params.courseId || req.body.courseId;
+    const courseId = Number(req.params.courseId || req.body.courseId);
     const { startsAt, endsAt, location, maxSeats, status } = req.body;
 
     if (!courseId || !startsAt) {
       return res.status(400).json({ success: false, message: 'courseId and startsAt are required' });
     }
 
-    const [courseRows] = await pool.query('SELECT id FROM training_courses WHERE id = ?', [courseId]);
-    if (courseRows.length === 0) {
+    const course = await prisma.trainingCourse.findUnique({ where: { id: courseId } });
+    if (!course) {
       return res.status(404).json({ success: false, message: 'Course not found' });
     }
 
-    const [result] = await pool.query(
-      `INSERT INTO training_sessions (course_id, starts_at, ends_at, location, max_seats, status)
-       VALUES (?, ?, ?, ?, ?, ?)`,
-      [
+    const session = await prisma.trainingSession.create({
+      data: {
         courseId,
-        startsAt,
-        endsAt || null,
-        location?.trim() || null,
-        maxSeats != null ? Number(maxSeats) : 20,
-        status || 'open',
-      ]
-    );
+        startsAt: new Date(startsAt),
+        endsAt: endsAt ? new Date(endsAt) : null,
+        location: location?.trim() || null,
+        maxSeats: maxSeats != null ? Number(maxSeats) : 20,
+        status: status || 'open',
+      },
+      include: {
+        course: { select: { title: true } },
+      },
+    });
 
-    const [rows] = await pool.query(
-      `SELECT s.id, s.course_id AS courseId, c.title AS courseTitle,
-              s.starts_at AS startsAt, s.ends_at AS endsAt, s.location,
-              s.max_seats AS maxSeats, s.seats_reserved AS seatsReserved, s.status, 0 AS enrollmentCount
-       FROM training_sessions s
-       INNER JOIN training_courses c ON c.id = s.course_id
-       WHERE s.id = ?`,
-      [result.insertId]
-    );
-
-    return res.status(201).json({ success: true, session: mapSession(rows[0]) });
+    return res.status(201).json({
+      success: true,
+      session: mapSession({ ...session, _count: { enrollments: 0 } }),
+    });
   } catch (error) {
     return next(error);
   }
@@ -313,49 +276,36 @@ const createSession = async (req, res, next) => {
 
 const updateSession = async (req, res, next) => {
   try {
-    const allowed = {
-      startsAt: 'starts_at',
-      endsAt: 'ends_at',
-      location: 'location',
-      maxSeats: 'max_seats',
-      status: 'status',
-    };
-    const fields = [];
-    const params = [];
+    const data = {};
 
-    for (const [key, column] of Object.entries(allowed)) {
-      if (req.body[key] !== undefined) {
-        fields.push(`${column} = ?`);
-        params.push(req.body[key]);
-      }
-    }
+    if (req.body.startsAt !== undefined) data.startsAt = new Date(req.body.startsAt);
+    if (req.body.endsAt !== undefined) data.endsAt = req.body.endsAt ? new Date(req.body.endsAt) : null;
+    if (req.body.location !== undefined) data.location = req.body.location;
+    if (req.body.maxSeats !== undefined) data.maxSeats = Number(req.body.maxSeats);
+    if (req.body.status !== undefined) data.status = req.body.status;
 
-    if (fields.length === 0) {
+    if (Object.keys(data).length === 0) {
       return res.status(400).json({ success: false, message: 'No fields to update' });
     }
 
-    params.push(req.params.id);
-    const [result] = await pool.query(
-      `UPDATE training_sessions SET ${fields.join(', ')} WHERE id = ?`,
-      params
-    );
-
-    if (result.affectedRows === 0) {
-      return res.status(404).json({ success: false, message: 'Session not found' });
+    let session;
+    try {
+      session = await prisma.trainingSession.update({
+        where: { id: Number(req.params.id) },
+        data,
+        include: {
+          course: { select: { title: true } },
+          _count: { select: { enrollments: true } },
+        },
+      });
+    } catch (error) {
+      if (error.code === 'P2025') {
+        return res.status(404).json({ success: false, message: 'Session not found' });
+      }
+      throw error;
     }
 
-    const [rows] = await pool.query(
-      `SELECT s.id, s.course_id AS courseId, c.title AS courseTitle,
-              s.starts_at AS startsAt, s.ends_at AS endsAt, s.location,
-              s.max_seats AS maxSeats, s.seats_reserved AS seatsReserved, s.status,
-              (SELECT COUNT(*) FROM training_enrollments e WHERE e.session_id = s.id) AS enrollmentCount
-       FROM training_sessions s
-       INNER JOIN training_courses c ON c.id = s.course_id
-       WHERE s.id = ?`,
-      [req.params.id]
-    );
-
-    return res.json({ success: true, session: mapSession(rows[0]) });
+    return res.json({ success: true, session: mapSession(session) });
   } catch (error) {
     return next(error);
   }
@@ -363,13 +313,14 @@ const updateSession = async (req, res, next) => {
 
 const deleteSession = async (req, res, next) => {
   try {
-    const [enrollments] = await pool.query(
-      'SELECT COUNT(*) AS n FROM training_enrollments WHERE session_id = ?',
-      [req.params.id]
-    );
+    const sessionId = Number(req.params.id);
+    const enrollmentCount = await prisma.trainingEnrollment.count({ where: { sessionId } });
 
-    if (enrollments[0].n > 0) {
-      await pool.query("UPDATE training_sessions SET status = 'cancelled' WHERE id = ?", [req.params.id]);
+    if (enrollmentCount > 0) {
+      await prisma.trainingSession.update({
+        where: { id: sessionId },
+        data: { status: 'cancelled' },
+      });
       return res.json({
         success: true,
         message: 'Session cancelled (has enrollments)',
@@ -377,9 +328,13 @@ const deleteSession = async (req, res, next) => {
       });
     }
 
-    const [result] = await pool.query('DELETE FROM training_sessions WHERE id = ?', [req.params.id]);
-    if (result.affectedRows === 0) {
-      return res.status(404).json({ success: false, message: 'Session not found' });
+    try {
+      await prisma.trainingSession.delete({ where: { id: sessionId } });
+    } catch (error) {
+      if (error.code === 'P2025') {
+        return res.status(404).json({ success: false, message: 'Session not found' });
+      }
+      throw error;
     }
 
     return res.json({ success: true, message: 'Session deleted' });
@@ -390,36 +345,126 @@ const deleteSession = async (req, res, next) => {
 
 const getPaymentStats = async (_req, res, next) => {
   try {
-    const [rows] = await pool.query(
-      `SELECT
-        SUM(status = 'pending') AS pendingVerification,
-        SUM(status = 'payment_verified') AS awaitingApproval,
-        SUM(status = 'approved') AS approvedPayments,
-        SUM(payment_method = 'bank') AS bankCount,
-        SUM(payment_method = 'mobile') AS mobileCount,
-        SUM(payment_method = 'chapa') AS chapaCount,
-        SUM(proof_file_path IS NOT NULL) AS withProof
-       FROM training_enrollments`
-    );
+    const finance = await buildFinanceStats();
+    return res.json({ success: true, stats: finance.summary });
+  } catch (error) {
+    return next(error);
+  }
+};
 
-    const [recentPending] = await pool.query(
-      `SELECT COUNT(*) AS n FROM training_enrollments
-       WHERE status = 'pending' AND created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)`
-    );
+const PAID_STATUSES = ['approved', 'payment_verified'];
 
-    return res.json({
-      success: true,
-      stats: {
-        pendingVerification: Number(rows[0].pendingVerification) || 0,
-        awaitingApproval: Number(rows[0].awaitingApproval) || 0,
-        approvedPayments: Number(rows[0].approvedPayments) || 0,
-        bankCount: Number(rows[0].bankCount) || 0,
-        mobileCount: Number(rows[0].mobileCount) || 0,
-        chapaCount: Number(rows[0].chapaCount) || 0,
-        withProof: Number(rows[0].withProof) || 0,
-        pendingThisWeek: Number(recentPending[0].n) || 0,
-      },
-    });
+async function buildFinanceStats() {
+  const weekAgo = new Date();
+  weekAgo.setDate(weekAgo.getDate() - 7);
+
+  const sixMonthsAgo = new Date();
+  sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 5);
+  sixMonthsAgo.setDate(1);
+  sixMonthsAgo.setHours(0, 0, 0, 0);
+
+  const paidEnrollments = await prisma.trainingEnrollment.findMany({
+    where: { status: { in: PAID_STATUSES } },
+    include: {
+      course: { select: { priceAmount: true, priceCurrency: true, title: true } },
+      selectedPaymentMethod: { select: { name: true, type: true } },
+    },
+    orderBy: { reviewedAt: 'desc' },
+  });
+
+  const allEnrollments = await prisma.trainingEnrollment.findMany({
+    where: { createdAt: { gte: sixMonthsAgo } },
+    include: { course: { select: { priceAmount: true } } },
+  });
+
+  let totalRevenue = 0;
+  const byMethod = { bank: { count: 0, revenue: 0 }, mobile: { count: 0, revenue: 0 }, chapa: { count: 0, revenue: 0 } };
+  const monthMap = {};
+
+  for (let i = 0; i < 6; i += 1) {
+    const d = new Date();
+    d.setMonth(d.getMonth() - (5 - i));
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    monthMap[key] = { month: key, revenue: 0, enrollments: 0 };
+  }
+
+  for (const e of paidEnrollments) {
+    const amount = e.course?.priceAmount != null ? Number(e.course.priceAmount) : 0;
+    totalRevenue += amount;
+    const method = e.paymentMethod || 'bank';
+    if (byMethod[method]) {
+      byMethod[method].count += 1;
+      byMethod[method].revenue += amount;
+    }
+  }
+
+  for (const e of allEnrollments) {
+    if (!PAID_STATUSES.includes(e.status)) continue;
+    const amount = e.course?.priceAmount != null ? Number(e.course.priceAmount) : 0;
+    const reviewed = e.reviewedAt || e.createdAt;
+    const key = `${reviewed.getFullYear()}-${String(reviewed.getMonth() + 1).padStart(2, '0')}`;
+    if (monthMap[key]) {
+      monthMap[key].revenue += amount;
+      monthMap[key].enrollments += 1;
+    }
+  }
+
+  const [
+    pendingCount,
+    approvedCount,
+    cancelledCount,
+    pendingThisWeek,
+    withProof,
+  ] = await Promise.all([
+    prisma.trainingEnrollment.count({ where: { status: 'pending' } }),
+    prisma.trainingEnrollment.count({ where: { status: { in: PAID_STATUSES } } }),
+    prisma.trainingEnrollment.count({ where: { status: { in: ['cancelled', 'rejected'] } } }),
+    prisma.trainingEnrollment.count({ where: { status: 'pending', createdAt: { gte: weekAgo } } }),
+    prisma.trainingEnrollment.count({ where: { proofFilePath: { not: null } } }),
+  ]);
+
+  const recentTransactions = paidEnrollments.slice(0, 12).map((e) => ({
+    id: e.id,
+    referenceCode: e.referenceCode,
+    traineeName: `${e.firstName} ${e.lastName}`,
+    courseTitle: e.course?.title ?? null,
+    amount: e.course?.priceAmount != null ? Number(e.course.priceAmount) : null,
+    currency: e.course?.priceCurrency ?? 'ETB',
+    paymentMethod: e.paymentMethod,
+    paymentMethodName: e.selectedPaymentMethod?.name ?? null,
+    reviewedAt: e.reviewedAt,
+    deliveryMode: e.deliveryMode,
+  }));
+
+  return {
+    summary: {
+      totalRevenue,
+      pendingCount,
+      approvedCount,
+      cancelledCount,
+      pendingThisWeek,
+      withProof,
+      bankCount: byMethod.bank.count,
+      mobileCount: byMethod.mobile.count,
+      chapaCount: byMethod.chapa.count,
+      // Legacy keys used by old payments page
+      pendingVerification: pendingCount,
+      awaitingApproval: 0,
+      approvedPayments: approvedCount,
+    },
+    revenueByMonth: Object.values(monthMap),
+    revenueByMethod: Object.entries(byMethod).map(([method, data]) => ({
+      method,
+      ...data,
+    })),
+    recentTransactions,
+  };
+}
+
+const getFinanceStats = async (_req, res, next) => {
+  try {
+    const finance = await buildFinanceStats();
+    return res.json({ success: true, ...finance });
   } catch (error) {
     return next(error);
   }
@@ -436,4 +481,5 @@ module.exports = {
   updateSession,
   deleteSession,
   getPaymentStats,
+  getFinanceStats,
 };
