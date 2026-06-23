@@ -1,12 +1,13 @@
 require('dotenv').config();
 
 const { validateEnv } = require('./config/env');
+const { verifyEmailConfig } = require('./utils/email');
 
 // Validate configuration before anything else touches it.
 validateEnv();
 
 const app = require('./app');
-const { runMigrations } = require('./config/migrate');
+const { runPrismaMigrations } = require('./config/prismaMigrate');
 
 const PORT = process.env.PORT || 5000;
 
@@ -19,7 +20,8 @@ process.on('uncaughtException', (error) => {
 });
 
 async function startServer() {
-  await runMigrations();
+  await runPrismaMigrations();
+  await verifyEmailConfig();
 
   app.listen(PORT, () => {
     console.log(`Backend server running on port ${PORT}`);

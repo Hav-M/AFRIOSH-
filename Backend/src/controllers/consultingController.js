@@ -1,4 +1,4 @@
-const { pool } = require('../config/db');
+const { prisma } = require('../config/db');
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_RE = /^\+?[0-9]{6,15}$/;
@@ -27,30 +27,25 @@ const createConsultingInquiry = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'Please correct the highlighted fields', errors });
     }
 
-    const [result] = await pool.query(
-      `INSERT INTO consulting_inquiries (
-        user_id, service_id, delivery_mode, first_name, last_name, email, phone,
-        organization, role_title, project_description, preferred_timeline
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [
-        req.user?.sub ?? null,
-        clean(req.body.serviceId) || null,
-        clean(req.body.deliveryMode) || null,
+    const created = await prisma.consultingInquiry.create({
+      data: {
+        serviceId: clean(req.body.serviceId) || null,
+        deliveryMode: clean(req.body.deliveryMode) || null,
         firstName,
         lastName,
-        email.toLowerCase(),
+        email: email.toLowerCase(),
         phone,
-        clean(req.body.organization) || null,
-        clean(req.body.roleTitle) || null,
-        clean(req.body.projectDescription) || null,
-        clean(req.body.preferredTimeline) || null,
-      ]
-    );
+        organization: clean(req.body.organization) || null,
+        roleTitle: clean(req.body.roleTitle) || null,
+        projectDescription: clean(req.body.projectDescription) || null,
+        preferredTimeline: clean(req.body.preferredTimeline) || null,
+      },
+    });
 
     return res.status(201).json({
       success: true,
       message: 'Inquiry submitted successfully',
-      inquiry: { id: result.insertId },
+      inquiry: { id: created.id },
     });
   } catch (error) {
     return next(error);

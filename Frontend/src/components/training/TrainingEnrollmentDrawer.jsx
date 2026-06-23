@@ -7,13 +7,9 @@ import {
   ChevronLeft,
   Clock,
   CreditCard,
-  Eye,
-  EyeOff,
   FileText,
   GraduationCap,
   Loader2,
-  Lock,
-  LogIn,
   Mail,
   MessageSquare,
   Monitor,
@@ -21,7 +17,6 @@ import {
   Smartphone,
   Upload,
   User,
-  UserPlus,
   Video,
   X,
   ZoomIn,
@@ -30,11 +25,13 @@ import {
 } from 'lucide-react'
 import { trainingCourses } from '../../constants/trainingCourses.js'
 import { fetchTrainingCatalog, submitEnrollment, submitConsultingInquiry } from '../../lib/trainingApi.js'
+import { fetchPublicPaymentMethods, paymentLogoUrl } from '../../lib/paymentApi.js'
 import { useCatalog } from '../../context/CatalogContext.jsx'
 import { useAuth } from '../../context/AuthContext.jsx'
+import { AuthModal } from '../auth/AuthModal.jsx'
 import {
-  AUTH_STEP, MODE_SELECTOR_CONFIG,
-  INITIAL_AUTH_FORM, cx,
+  MODE_SELECTOR_CONFIG,
+  cx,
 } from '../enquiry/enquiryShared.js'
 import { StepBar } from '../enquiry/StepBar.jsx'
 import { useFocusTrap } from '../../hooks/useFocusTrap.js'
@@ -58,20 +55,27 @@ const CONSULTING_STEPS = [
   { id: 3, label: 'Review' },
 ]
 
-const PAYMENT_METHODS = [
-  { id: 'bank',   label: 'Bank Transfer',  sub: 'CBE · Abyssinia · Dashen',   icon: Banknote,    requiresProof: true,  color: '#1a56db', badge: 'Manual'   },
-  { id: 'chapa',  label: 'Chapa',          sub: 'Cards · Telebirr · Mobile',   icon: CreditCard,  requiresProof: false, color: '#fa7304', badge: 'Soon', comingSoon: true },
-  { id: 'mobile', label: 'Mobile Wallet',  sub: 'Telebirr · M-Pesa · Hello Cash', icon: Smartphone, requiresProof: true,  color: '#059669', badge: 'Transfer' },
-]
+const PAYMENT_TYPE_META = {
+  bank: { icon: Banknote, color: '#1a56db' },
+  chapa: { icon: CreditCard, color: '#fa7304' },
+  mobile: { icon: Smartphone, color: '#059669' },
+}
 
 const INITIAL_FORM = {
   firstName: '', lastName: '', email: '', phone: '',
   organization: '', role: '', note: '', txRef: '', screenshot: null,
 }
 /* ─────────────── main drawer ─────────────── */
-export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, availableModes = null, defaultServiceId = null }) {
+export function TrainingEnrollmentDrawer({
+  open,
+  onClose,
+  defaultMode = null,
+  availableModes = null,
+  defaultServiceId = null,
+  guestClassroomOnly = false,
+}) {
   const { training: trainingCatalog, consulting: consultingCatalog } = useCatalog()
-  const { user: authUser, token, login, register, logout } = useAuth()
+  const { user: authUser, token } = useAuth()
   const deliveryModesBySlug = useMemo(
     () => Object.fromEntries(trainingCatalog.map((c) => [c.id, c.deliveryModes ?? []])),
     [trainingCatalog],
@@ -86,7 +90,9 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
   const [catalogLoading, setCatalogLoading] = useState(false)
   const [selectedCourseId, setSelectedCourseId] = useState(null)
   const [selectedSessionId, setSelectedSessionId] = useState(null)
-  const [paymentMethod, setPaymentMethod] = useState('bank')
+  const [paymentMethods, setPaymentMethods] = useState([])
+  const [paymentLoading, setPaymentLoading] = useState(false)
+  const [selectedPaymentMethodId, setSelectedPaymentMethodId] = useState(null)
   const [form, setForm] = useState(INITIAL_FORM)
   const [showModal, setShowModal] = useState(false)
   const [referenceCode, setReferenceCode] = useState('')
@@ -94,16 +100,11 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
   const [submitError, setSubmitError] = useState('')
   const [hoveredId, setHoveredId] = useState(null)
   const [deliveryMode, setDeliveryMode] = useState(defaultMode ?? 'classroom')
+  const [authModalOpen, setAuthModalOpen] = useState(false)
 
   // Catalog tab (training | consulting) — shown when no specific service context
   const [catalogTab, setCatalogTab] = useState('training')
   const [selectedConsultingId, setSelectedConsultingId] = useState(null)
-
-  // Auth step state
-  const [authMode, setAuthMode] = useState('login')
-  const [authForm, setAuthForm] = useState(INITIAL_AUTH_FORM)
-  const [authError, setAuthError] = useState('')
-  const [authLoading, setAuthLoading] = useState(false)
 
   const fileRef = useRef(null)
   const panelRef = useRef(null)
@@ -132,23 +133,51 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
 
   // Delivery modes: always follow the selected service/course; fall back to prop
   const courseDeliveryModes = useMemo(() => {
+    let modes
     if (isConsulting) {
-      if (consultingService?.id) return consultingModesBySlug[consultingService.id] ?? []
-      return availableModes ?? []
+      if (consultingService?.id) modes = consultingModesBySlug[consultingService.id] ?? []
+      else modes = availableModes ?? []
+    } else if (course?.slug) modes = deliveryModesBySlug[course.slug] ?? []
+    else modes = availableModes ?? []
+
+    if (guestClassroomOnly && !isConsulting) {
+      const classroom = modes.filter((m) => m.mode === 'classroom')
+      return classroom.length > 0 ? classroom : modes
     }
-    if (course?.slug) return deliveryModesBySlug[course.slug] ?? []
-    return availableModes ?? []
-  }, [availableModes, course, consultingService, isConsulting, consultingModesBySlug, deliveryModesBySlug])
+    return modes
+  }, [availableModes, course, consultingService, isConsulting, consultingModesBySlug, deliveryModesBySlug, guestClassroomOnly])
 
   // Active steps adapt based on whether a consulting service is selected
   const activeBaseSteps = isConsulting ? CONSULTING_STEPS : TRAINING_STEPS
   const maxStep = activeBaseSteps[activeBaseSteps.length - 1].id
+  const totalSteps = activeBaseSteps.length
+  const needsOnlineAuth = !guestClassroomOnly && !isConsulting && (deliveryMode === 'elearning' || deliveryMode === 'webinar')
 
-  const needsAuthStep = Boolean(availableModes) && (deliveryMode === 'elearning' || deliveryMode === 'webinar')
-  const effectiveSteps = needsAuthStep ? [AUTH_STEP, ...activeBaseSteps] : activeBaseSteps
-  const startStep = needsAuthStep ? 0 : 1
-  const totalSteps = effectiveSteps.length
-  const stepN = needsAuthStep ? step + 1 : step
+  const prefillFromUser = (user) => {
+    if (!user) return
+    setForm((f) => ({
+      ...f,
+      firstName: user.firstName || f.firstName,
+      lastName: user.lastName || f.lastName,
+      email: user.email || f.email,
+    }))
+  }
+
+  const ensureOnlineAuth = () => {
+    if (needsOnlineAuth && !authUser) {
+      setAuthModalOpen(true)
+      return false
+    }
+    return true
+  }
+
+  const pickDeliveryMode = (mode) => {
+    if (guestClassroomOnly && mode !== 'classroom') return
+    setDeliveryMode(mode)
+    if (!guestClassroomOnly && (mode === 'elearning' || mode === 'webinar') && !authUser) {
+      setAuthModalOpen(true)
+    }
+  }
 
   useEffect(() => {
     if (!open) return
@@ -179,31 +208,42 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
     return () => { cancelled = true }
   }, [open])
 
+  useEffect(() => {
+    if (!open || isConsulting) return
+    let cancelled = false
+    setPaymentLoading(true)
+    fetchPublicPaymentMethods()
+      .then((items) => {
+        if (cancelled) return
+        const list = Array.isArray(items) ? items : []
+        setPaymentMethods(list)
+        if (list.length > 0) setSelectedPaymentMethodId(list[0].id)
+      })
+      .catch(() => { if (!cancelled) setPaymentMethods([]) })
+      .finally(() => { if (!cancelled) setPaymentLoading(false) })
+    return () => { cancelled = true }
+  }, [open, isConsulting])
+
   // Set initial step + sync delivery mode when drawer opens; full reset on close
   useEffect(() => {
     if (open) {
-      const mode = defaultMode ?? 'classroom'
+      const mode = guestClassroomOnly ? 'classroom' : (defaultMode ?? 'classroom')
       setDeliveryMode(mode)
-      // Prefill from the unified (global) session if already signed in.
-      if (authUser) {
-        setForm((f) => ({
-          ...f,
-          firstName: authUser.firstName || f.firstName,
-          lastName: authUser.lastName || f.lastName,
-          email: authUser.email || f.email,
-        }))
+      if (authUser) prefillFromUser(authUser)
+      setStep(1)
+      if (!guestClassroomOnly && (mode === 'elearning' || mode === 'webinar') && !authUser) {
+        setAuthModalOpen(true)
       }
-      const isNeedsAuth = Boolean(availableModes) && (mode === 'elearning' || mode === 'webinar')
-      setStep(isNeedsAuth && !authUser ? 0 : 1)
       return
     }
     // close: full reset (global session NOT cleared)
     setStep(1); setSelectedCourseId(null); setSelectedSessionId(null)
-    setPaymentMethod('bank'); setForm(INITIAL_FORM); setShowModal(false)
+    setPaymentMethods([]); setSelectedPaymentMethodId(null); setPaymentLoading(false)
+    setForm(INITIAL_FORM); setShowModal(false)
     setReferenceCode(''); setSubmitError(''); setHoveredId(null)
-    setDeliveryMode(defaultMode ?? 'classroom')
+    setDeliveryMode(guestClassroomOnly ? 'classroom' : (defaultMode ?? 'classroom'))
     setCatalogTab('training'); setSelectedConsultingId(null)
-    setAuthMode('login'); setAuthForm(INITIAL_AUTH_FORM); setAuthError('')
+    setAuthModalOpen(false)
   }, [open]) // eslint-disable-line
 
   // When the selected course/service changes, keep current mode if valid; else reset
@@ -241,51 +281,41 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
   }
 
   const set = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.value }))
-  const setAuth = (field) => (e) => setAuthForm((f) => ({ ...f, [field]: e.target.value }))
   const handleFile = (e) => {
     const file = e.target.files?.[0]
     if (file) setForm((f) => ({ ...f, screenshot: file }))
   }
 
-  const handleAuth = async () => {
-    setAuthError('')
-    if (authMode === 'signup') {
-      if (!authForm.firstName || !authForm.lastName || !authForm.email || !authForm.password) {
-        setAuthError('All fields are required.'); return
-      }
-      if (authForm.password.length < 6) { setAuthError('Password must be at least 6 characters.'); return }
-      if (authForm.password !== authForm.confirmPassword) { setAuthError('Passwords do not match.'); return }
-    } else {
-      if (!authForm.email || !authForm.password) { setAuthError('Email and password are required.'); return }
-    }
-    setAuthLoading(true)
-    try {
-      // Unified auth: persists into the global session (header reflects it too).
-      const user = authMode === 'signup'
-        ? await register(authForm.firstName, authForm.lastName, authForm.email, authForm.password)
-        : await login(authForm.email, authForm.password)
-      setForm((f) => ({
-        ...f,
-        firstName: user.firstName || f.firstName,
-        lastName: user.lastName || f.lastName,
-        email: user.email || f.email,
-      }))
-    } catch (err) {
-      setAuthError(err.message || 'Authentication failed. Please try again.')
-    } finally {
-      setAuthLoading(false)
-    }
+  const handleContinue = () => {
+    if (!ensureOnlineAuth()) return
+    setStep((s) => s + 1)
   }
 
+  const selectedPaymentMethod = useMemo(() => {
+    if (!paymentMethods.length) return null
+    return paymentMethods.find((m) => m.id === selectedPaymentMethodId) ?? paymentMethods[0]
+  }, [paymentMethods, selectedPaymentMethodId])
+
+  const transferAmount = useMemo(() => {
+    if (!course) return null
+    if (course.price) return course.price
+    if (course.priceAmount != null) {
+      return `${course.priceCurrency || 'ETB'} ${Number(course.priceAmount).toLocaleString()}`
+    }
+    return null
+  }, [course])
+
   const canContinue =
-    step === 0 ? Boolean(authUser) :
     step === 1 ? (isConsulting ? Boolean(consultingService) : Boolean(course && session)) :
     step === 2 ? Boolean(form.firstName && form.lastName && form.email && form.phone) :
-    step === 3 ? (isConsulting ? true : (paymentMethod === 'chapa' || form.txRef.trim().length >= 4)) :
+    step === 3 ? (isConsulting ? true : Boolean(selectedPaymentMethodId) && (
+      selectedPaymentMethod?.type === 'chapa' || form.txRef.trim().length >= 4
+    )) :
     true
 
   const handleConfirm = async () => {
     if (submitting) return
+    if (!ensureOnlineAuth()) return
     setSubmitting(true)
     setSubmitError('')
     try {
@@ -311,7 +341,7 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
         body.append('lastName', form.lastName)
         body.append('email', form.email)
         body.append('phone', form.phone)
-        body.append('paymentMethod', paymentMethod)
+        body.append('paymentMethodId', String(selectedPaymentMethodId))
         if (form.organization) body.append('organization', form.organization)
         if (form.role) body.append('roleTitle', form.role)
         if (form.note) body.append('note', form.note)
@@ -329,7 +359,7 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
   }
 
   const fullName = [form.firstName, form.lastName].filter(Boolean).join(' ')
-  const pmLabel = PAYMENT_METHODS.find((m) => m.id === paymentMethod)?.label ?? ''
+  const pmLabel = selectedPaymentMethod?.name ?? ''
   const consultingTitle = consultingService
     ? (consultingService.titleLines ? consultingService.titleLines.join(' ') : consultingService.title)
     : ''
@@ -374,7 +404,7 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
             <div className="relative flex items-center justify-between gap-4 px-6 py-4">
               <div className="flex items-center gap-3">
                 <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent/18 text-accent">
-                  {step === 0 ? <LogIn size={17} /> : isConsulting ? <Briefcase size={17} /> : <GraduationCap size={17} />}
+                  {isConsulting ? <Briefcase size={17} /> : <GraduationCap size={17} />}
                 </div>
                 <div>
                   <p className="text-[9px] font-bold uppercase tracking-[0.26em] text-accent/90">
@@ -384,137 +414,27 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
                      'Training Enrollment'}
                   </p>
                   <h2 className="font-display text-[15px] font-bold leading-tight text-white">
-                    {step === 0 ? 'Your Account' : isConsulting ? 'Request a Consultation' : 'Apply & Book'}
+                    {isConsulting ? 'Request a Consultation' : 'Apply & Book'}
                   </h2>
                 </div>
               </div>
-              <div className="hidden sm:block"><StepBar current={step} steps={effectiveSteps} /></div>
+              <div className="hidden sm:block"><StepBar current={step} steps={activeBaseSteps} /></div>
               <button type="button" onClick={onClose}
                 className="grid size-8 shrink-0 place-items-center rounded-xl bg-white/8 text-white/50 transition hover:bg-white/14 hover:text-white">
                 <X size={15} />
               </button>
             </div>
-            <div className="px-6 pb-4 sm:hidden"><StepBar current={step} steps={effectiveSteps} /></div>
+            <div className="px-6 pb-4 sm:hidden"><StepBar current={step} steps={activeBaseSteps} /></div>
           </header>
 
           {/* ── Body ── */}
           <div className="min-h-0 flex-1 overflow-y-auto">
 
-            {/* ══════ STEP 0 — Account / Auth ══════ */}
-            {step === 0 && (
-              <div className="px-6 py-6 pb-24">
-                <div className="mb-7">
-                  <div className="flex items-center gap-2">
-                    <div className="h-1 w-6 rounded-full bg-accent" />
-                    <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-accent">Step 1 of {totalSteps}</p>
-                  </div>
-                  <h3 className="mt-2 font-display text-[18px] font-bold text-navy">
-                    {authUser ? `Welcome, ${authUser.firstName}!` : authMode === 'login' ? 'Welcome back' : 'Create your account'}
-                  </h3>
-                  <p className="mt-1 text-[13px] leading-relaxed text-navy/50">
-                    {authUser
-                      ? `You're signed in as ${authUser.email}. Click Continue to proceed.`
-                      : authMode === 'login'
-                      ? 'Sign in to your Afriosh account to continue with enrollment.'
-                      : 'Create your account to access Afriosh training and track your certifications.'}
-                  </p>
-                </div>
-
-                {authUser ? (
-                  <div className="space-y-4">
-                    <div className="overflow-hidden rounded-2xl bg-white shadow-[0_6px_24px_rgba(6,14,103,0.08)] border border-navy/5">
-                      <div className="h-1 w-full bg-gradient-to-r from-emerald-400 to-emerald-500" />
-                      <div className="flex items-center gap-4 p-5">
-                        <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-navy text-white font-display text-[18px] font-bold shadow-[0_4px_14px_rgba(6,14,103,0.28)]">
-                          {authUser.firstName?.[0]?.toUpperCase()}
-                        </div>
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2">
-                            <p className="font-display text-[14px] font-bold text-navy">{authUser.firstName} {authUser.lastName}</p>
-                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
-                              <Check size={9} strokeWidth={3} /> Verified
-                            </span>
-                          </div>
-                          <p className="mt-0.5 text-[12px] text-navy/50">{authUser.email}</p>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="rounded-2xl bg-[#f0f8f4] border border-emerald-100 p-4">
-                      <p className="text-[12px] leading-relaxed text-emerald-800">
-                        Your account is verified. Click <strong>Continue</strong> below to proceed.
-                      </p>
-                    </div>
-                    <button type="button" onClick={() => { logout(); setAuthForm(INITIAL_AUTH_FORM) }}
-                      className="text-[11px] font-semibold text-navy/70 hover:text-accent transition">
-                      Sign in with a different account
-                    </button>
-                  </div>
-                ) : (
-                  <div className="space-y-5">
-                    <div className="flex rounded-2xl bg-[#eef0f8] p-1">
-                      {[['login', LogIn, 'Sign In'], ['signup', UserPlus, 'Create Account']].map(([mode, Icon, label]) => (
-                        <button key={mode} type="button"
-                          onClick={() => { setAuthMode(mode); setAuthError('') }}
-                          className={cx(
-                            'flex flex-1 items-center justify-center gap-2 rounded-xl py-2.5 text-[12px] font-bold transition-all duration-200',
-                            authMode === mode ? 'bg-white text-navy shadow-[0_2px_10px_rgba(6,14,103,0.12)]' : 'text-navy/70 hover:text-navy/70',
-                          )}>
-                          <Icon size={13} />{label}
-                        </button>
-                      ))}
-                    </div>
-
-                    {authError && (
-                      <div className="flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3">
-                        <X size={14} className="mt-0.5 shrink-0 text-rose-500" />
-                        <p className="text-[12px] font-semibold text-rose-700">{authError}</p>
-                      </div>
-                    )}
-
-                    {authMode === 'signup' && (
-                      <div className="grid gap-5 sm:grid-cols-2">
-                        <ModernField label="First Name" value={authForm.firstName} onChange={setAuth('firstName')} placeholder="Abebe" icon={User} required />
-                        <ModernField label="Last Name" value={authForm.lastName} onChange={setAuth('lastName')} placeholder="Kebede" icon={User} required />
-                      </div>
-                    )}
-                    <ModernField label="Email Address" value={authForm.email} onChange={setAuth('email')} placeholder="name@company.com" icon={Mail} type="email" required />
-                    <PasswordField label="Password" value={authForm.password} onChange={setAuth('password')} placeholder={authMode === 'login' ? '••••••••' : 'Min 6 characters'} />
-
-                    {authMode === 'login' && (
-                      <div className="-mt-2 text-right">
-                        <button type="button" className="text-[11px] font-semibold text-accent hover:underline">Forgot your password?</button>
-                      </div>
-                    )}
-                    {authMode === 'signup' && (
-                      <PasswordField label="Confirm Password" value={authForm.confirmPassword} onChange={setAuth('confirmPassword')} placeholder="Re-enter password" />
-                    )}
-
-                    <button type="button" onClick={handleAuth} disabled={authLoading}
-                      className="flex w-full items-center justify-center gap-2.5 rounded-xl bg-navy py-3.5 text-[13px] font-bold text-white shadow-[0_4px_18px_rgba(6,14,103,0.22)] transition hover:bg-[#0c157f] disabled:cursor-not-allowed disabled:opacity-55">
-                      {authLoading
-                        ? <><Loader2 size={15} className="animate-spin" /> Please wait…</>
-                        : authMode === 'login'
-                        ? <><LogIn size={15} /> Sign In to Afriosh</>
-                        : <><UserPlus size={15} /> Create My Account</>}
-                    </button>
-
-                    <p className="text-center text-[10px] text-navy/60">
-                      {authMode === 'login' ? "Don't have an account? " : 'Already have an account? '}
-                      <button type="button" onClick={() => { setAuthMode(authMode === 'login' ? 'signup' : 'login'); setAuthError('') }}
-                        className="font-bold text-accent hover:underline">
-                        {authMode === 'login' ? 'Create one now' : 'Sign in'}
-                      </button>
-                    </p>
-                  </div>
-                )}
-              </div>
-            )}
-
             {/* ══════ STEP 1 — Training / Consulting grid ══════ */}
             {step === 1 && (
               <div className="px-6 py-6">
                 <div className="mb-5">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-accent">Step {stepN} of {totalSteps}</p>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-accent">Step {step} of {totalSteps}</p>
                   <h3 className="mt-1 font-display text-[17px] font-bold text-navy">
                     {showAllTypes ? 'Choose your programme' : isConsulting ? 'Choose a consulting service' : 'Choose your program'}
                   </h3>
@@ -653,7 +573,7 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
                         const { Icon } = cfg
                         const isActive = deliveryMode === dm.mode
                         return (
-                          <button key={dm.mode} type="button" onClick={() => setDeliveryMode(dm.mode)}
+                          <button key={dm.mode} type="button" onClick={() => pickDeliveryMode(dm.mode)}
                             className={cx('flex flex-col items-center gap-1.5 rounded-xl border-2 px-3 py-3.5 text-[11px] font-bold transition-all',
                               isActive ? cfg.activeClass : cfg.inactiveClass)}>
                             <Icon size={17} />
@@ -703,7 +623,7 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
                 <div className="mb-8">
                   <div className="flex items-center gap-2">
                     <div className="h-1 w-6 rounded-full bg-accent" />
-                    <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-accent">Step {stepN} of {totalSteps}</p>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-accent">Step {step} of {totalSteps}</p>
                   </div>
                   <h3 className="mt-2 font-display text-[18px] font-bold text-navy">Tell us about you</h3>
                   <p className="mt-1 text-[13px] leading-relaxed text-navy/50">
@@ -814,106 +734,149 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
             {step === 3 && !isConsulting && (
               <div className="px-6 py-6 space-y-6">
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-accent">Step {stepN} of {totalSteps}</p>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-accent">Step {step} of {totalSteps}</p>
                   <h3 className="mt-1 font-display text-[17px] font-bold text-navy">How would you like to pay?</h3>
-                  <p className="mt-1 text-[12px] text-navy/48">Choose your preferred payment method.</p>
+                  <p className="mt-1 text-[12px] text-navy/48">Select a payment option and transfer the course fee.</p>
                 </div>
 
-                <div className="grid gap-3 sm:grid-cols-3">
-                  {PAYMENT_METHODS.map((m) => {
-                    const active = paymentMethod === m.id
-                    const Icon = m.icon
-                    const disabled = Boolean(m.comingSoon)
-                    return (
-                      <button key={m.id} type="button" disabled={disabled}
-                        onClick={() => !disabled && setPaymentMethod(m.id)}
-                        aria-disabled={disabled}
-                        title={disabled ? 'Coming soon' : undefined}
-                        className={cx('group relative overflow-hidden rounded-2xl border-2 p-4 text-left transition-all duration-250',
-                          disabled ? 'cursor-not-allowed border-[#e4eaf5] bg-[#f7f9fd] opacity-60'
-                          : active ? 'border-navy bg-navy shadow-[0_8px_28px_rgba(6,14,103,0.22)]' : 'border-[#e4eaf5] bg-white hover:border-navy/25 hover:shadow-md')}>
-                        {active && !disabled && <div className="pointer-events-none absolute -right-6 -top-6 size-24 rounded-full opacity-20 blur-2xl" style={{ background: m.color }} />}
-                        <div className="relative space-y-3">
-                          <div className={cx('flex size-10 items-center justify-center rounded-xl transition-all', active && !disabled ? 'bg-white/15 text-white' : 'bg-navy/7 text-navy')}>
-                            <Icon size={18} />
-                          </div>
+
+                {transferAmount && (
+                  <div className="overflow-hidden rounded-2xl border-2 border-accent/25 bg-gradient-to-r from-accent/10 to-white p-5">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-navy/55">Amount to transfer</p>
+                    <p className="mt-1 font-display text-[22px] font-bold text-navy">{transferAmount}</p>
+                    <p className="mt-2 text-[12px] leading-relaxed text-navy/60">
+                      Please transfer exactly this amount using your chosen method below, then upload your payment proof.
+                    </p>
+                  </div>
+                )}
+
+                {paymentLoading ? (
+                  <div className="flex items-center justify-center py-16">
+                    <div className="size-8 animate-spin rounded-full border-2 border-navy/15 border-t-accent" />
+                  </div>
+                ) : paymentMethods.length === 0 ? (
+                  <div className="rounded-2xl border border-amber-100 bg-amber-50/60 p-5 text-[13px] text-navy/70">
+                    Payment methods are not available right now. Please contact support or try again later.
+                  </div>
+                ) : (
+                  <>
+                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                      {paymentMethods.map((method) => {
+                        const active = selectedPaymentMethod?.id === method.id
+                        const logo = paymentLogoUrl(method.logoUrl)
+                        const meta = PAYMENT_TYPE_META[method.type] || PAYMENT_TYPE_META.bank
+                        const FallbackIcon = meta.icon
+                        return (
+                          <button
+                            key={method.id}
+                            type="button"
+                            onClick={() => setSelectedPaymentMethodId(method.id)}
+                            className={cx(
+                              'group relative overflow-hidden rounded-2xl border-2 p-4 text-left transition-all duration-250',
+                              active ? 'border-navy bg-navy shadow-[0_8px_28px_rgba(6,14,103,0.22)]' : 'border-[#e4eaf5] bg-white hover:border-navy/25 hover:shadow-md',
+                            )}
+                          >
+                            <div className="relative flex items-start gap-3">
+                              <div className={cx(
+                                'flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-xl',
+                                active ? 'bg-white/15' : 'bg-navy/7',
+                              )}>
+                                {logo ? (
+                                  <img src={logo} alt="" className="size-full object-contain p-1.5" />
+                                ) : (
+                                  <FallbackIcon size={18} className={active ? 'text-white' : 'text-navy'} />
+                                )}
+                              </div>
+                              <div className="min-w-0 flex-1">
+                                <p className={cx('text-[13px] font-bold truncate', active ? 'text-white' : 'text-navy')}>{method.name}</p>
+                                <p className={cx('mt-0.5 text-[11px] truncate capitalize', active ? 'text-white/55' : 'text-navy/42')}>{method.type}</p>
+                              </div>
+                              <div className={cx('flex size-4 shrink-0 items-center justify-center rounded-full border-2 transition-all', active ? 'border-accent bg-accent' : 'border-[#d5dff0]')}>
+                                {active && <Check size={7} className="text-white" strokeWidth={3} />}
+                              </div>
+                            </div>
+                          </button>
+                        )
+                      })}
+                    </div>
+
+                    {selectedPaymentMethod && selectedPaymentMethod.type === 'chapa' && (
+                      <div className="overflow-hidden rounded-2xl bg-white shadow-[0_6px_24px_rgba(6,14,103,0.07)]">
+                        <div className="h-1 w-full" style={{ background: 'linear-gradient(90deg, #fa7304, #ffa04d)' }} />
+                        <div className="flex items-start gap-5 p-5">
+                          <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-accent/10 text-accent"><Zap size={20} /></div>
                           <div>
-                            <div className="flex items-center gap-2">
-                              <p className={cx('text-[13px] font-bold', active && !disabled ? 'text-white' : 'text-navy')}>{m.label}</p>
-                              <span className={cx('rounded-md px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide',
-                                disabled ? 'bg-amber-100 text-amber-700' : active ? 'bg-white/18 text-white/80' : 'bg-navy/8 text-navy/50')}>{m.badge}</span>
-                            </div>
-                            <p className={cx('mt-0.5 text-[11px]', active && !disabled ? 'text-white/55' : 'text-navy/42')}>{m.sub}</p>
+                            <p className="font-display text-[13px] font-bold text-navy">{selectedPaymentMethod.name}</p>
+                            {transferAmount && (
+                              <p className="mt-1.5 text-[13px] font-bold text-accent">Pay {transferAmount}</p>
+                            )}
+                            <p className="mt-1.5 text-[12px] leading-relaxed text-navy/55">
+                              After confirming, you will be redirected to complete payment online.
+                            </p>
+                            <div className="mt-3 flex items-center gap-1.5 text-[11px] font-semibold text-emerald-600"><Shield size={11} /> Instant confirmation after payment</div>
                           </div>
-                          {!disabled && (
-                            <div className={cx('flex size-4 items-center justify-center rounded-full border-2 transition-all', active ? 'border-accent bg-accent' : 'border-[#d5dff0]')}>
-                              {active && <Check size={7} className="text-white" strokeWidth={3} />}
-                            </div>
-                          )}
-                        </div>
-                      </button>
-                    )
-                  })}
-                </div>
-
-                {paymentMethod === 'chapa' && (
-                  <div className="overflow-hidden rounded-2xl bg-white shadow-[0_6px_24px_rgba(6,14,103,0.07)]">
-                    <div className="h-1 w-full" style={{ background: 'linear-gradient(90deg, #fa7304, #ffa04d)' }} />
-                    <div className="flex items-start gap-5 p-5">
-                      <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-accent/10 text-accent"><Zap size={20} /></div>
-                      <div>
-                        <p className="font-display text-[13px] font-bold text-navy">Redirect to Chapa</p>
-                        <p className="mt-1.5 text-[12px] leading-relaxed text-navy/55">After confirming, you'll be securely redirected to Chapa's checkout.</p>
-                        <div className="mt-3 flex flex-wrap gap-2">
-                          {['Telebirr', 'CBE Birr', 'Bank Cards', 'Hello Cash'].map((t) => (
-                            <span key={t} className="rounded-full bg-[#f4f6fc] px-2.5 py-1 text-[10px] font-semibold text-navy/60">{t}</span>
-                          ))}
-                        </div>
-                        <div className="mt-3 flex items-center gap-1.5 text-[11px] font-semibold text-emerald-600"><Shield size={11} /> Instant confirmation after payment</div>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {paymentMethod === 'bank' && (
-                  <div className="space-y-4">
-                    <div className="overflow-hidden rounded-2xl bg-white shadow-[0_6px_24px_rgba(6,14,103,0.07)]">
-                      <div className="h-1 w-full bg-[#1a56db]" />
-                      <div className="p-5">
-                        <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.18em] text-navy/65">Transfer funds to</p>
-                        <div className="space-y-3">
-                          {[{ k: 'Bank', v: 'Commercial Bank of Ethiopia' }, { k: 'Account name', v: 'Africon Training Center' }, { k: 'Account number', v: '1000XXXXXXXXXX' }].map(({ k, v }) => (
-                            <div key={k} className="flex items-center justify-between gap-4 border-b border-[#f0f3fa] pb-2.5 last:border-0 last:pb-0">
-                              <span className="text-[12px] text-navy/70">{k}</span>
-                              <span className="text-[13px] font-bold text-navy">{v}</span>
-                            </div>
-                          ))}
                         </div>
                       </div>
-                    </div>
-                    <ProofUploadSection label="Transaction reference" placeholder="e.g. FT2406XXXXXXX" form={form} set={set} handleFile={handleFile} fileRef={fileRef} setForm={setForm} />
-                  </div>
-                )}
+                    )}
 
-                {paymentMethod === 'mobile' && (
-                  <div className="space-y-4">
-                    <div className="overflow-hidden rounded-2xl bg-white shadow-[0_6px_24px_rgba(6,14,103,0.07)]">
-                      <div className="h-1 w-full bg-[#059669]" />
-                      <div className="p-5">
-                        <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.18em] text-navy/65">Send to wallet number</p>
-                        <div className="grid gap-3 sm:grid-cols-3">
-                          {[{ name: 'Telebirr', num: '+251 9XX XXX XXX', icon: '📱' }, { name: 'M-Pesa', num: '+251 9XX XXX XXX', icon: '💚' }, { name: 'Hello Cash', num: '+251 9XX XXX XXX', icon: '💛' }].map((w) => (
-                            <div key={w.name} className="rounded-xl bg-[#f4f6fc] p-3 text-center">
-                              <p className="text-lg">{w.icon}</p>
-                              <p className="mt-1 text-[12px] font-bold text-navy">{w.name}</p>
-                              <p className="mt-0.5 text-[10px] text-navy/45">{w.num}</p>
+                    {selectedPaymentMethod && selectedPaymentMethod.type === 'bank' && (
+                      <div className="space-y-4">
+                        <div className="overflow-hidden rounded-2xl bg-white shadow-[0_6px_24px_rgba(6,14,103,0.07)]">
+                          <div className="h-1 w-full bg-[#1a56db]" />
+                          <div className="p-5">
+                            {transferAmount && (
+                              <p className="mb-4 rounded-xl bg-accent/10 px-4 py-3 text-[13px] font-bold text-navy">
+                                Transfer {transferAmount} to the account below
+                              </p>
+                            )}
+                            <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.18em] text-navy/65">Bank details</p>
+                            <div className="space-y-3">
+                              {[
+                                selectedPaymentMethod.bankName && { k: 'Bank', v: selectedPaymentMethod.bankName },
+                                selectedPaymentMethod.accountHolder && { k: 'Account name', v: selectedPaymentMethod.accountHolder },
+                                selectedPaymentMethod.accountNumber && { k: 'Account number', v: selectedPaymentMethod.accountNumber },
+                              ].filter(Boolean).map(({ k, v }) => (
+                                <div key={k} className="flex items-center justify-between gap-4 border-b border-[#f0f3fa] pb-2.5 last:border-0 last:pb-0">
+                                  <span className="text-[12px] text-navy/70">{k}</span>
+                                  <span className="text-[13px] font-bold text-navy">{v}</span>
+                                </div>
+                              ))}
                             </div>
-                          ))}
+                          </div>
                         </div>
+                        <ProofUploadSection label="Transaction reference" placeholder="e.g. FT2406XXXXXXX" form={form} set={set} handleFile={handleFile} fileRef={fileRef} setForm={setForm} />
                       </div>
-                    </div>
-                    <ProofUploadSection label="Transaction number" placeholder="e.g. TBER24XXXXXXXXX" form={form} set={set} handleFile={handleFile} fileRef={fileRef} setForm={setForm} />
-                  </div>
+                    )}
+
+                    {selectedPaymentMethod && selectedPaymentMethod.type === 'mobile' && (
+                      <div className="space-y-4">
+                        <div className="overflow-hidden rounded-2xl bg-white shadow-[0_6px_24px_rgba(6,14,103,0.07)]">
+                          <div className="h-1 w-full bg-[#059669]" />
+                          <div className="p-5">
+                            {transferAmount && (
+                              <p className="mb-4 rounded-xl bg-accent/10 px-4 py-3 text-[13px] font-bold text-navy">
+                                Send {transferAmount} to the wallet below
+                              </p>
+                            )}
+                            <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.18em] text-navy/65">Wallet details</p>
+                            <div className="rounded-xl bg-[#f4f6fc] p-4 text-center">
+                              {selectedPaymentMethod.logoUrl && (
+                                <img src={paymentLogoUrl(selectedPaymentMethod.logoUrl)} alt="" className="mx-auto mb-2 h-10 w-auto object-contain" />
+                              )}
+                              <p className="text-[14px] font-bold text-navy">{selectedPaymentMethod.name}</p>
+                              {selectedPaymentMethod.walletNumber && (
+                                <p className="mt-1 text-[13px] font-bold text-accent">{selectedPaymentMethod.walletNumber}</p>
+                              )}
+                              {selectedPaymentMethod.accountHolder && (
+                                <p className="mt-1 text-[11px] text-navy/50">{selectedPaymentMethod.accountHolder}</p>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                        <ProofUploadSection label="Transaction number" placeholder="e.g. TBER24XXXXXXXXX" form={form} set={set} handleFile={handleFile} fileRef={fileRef} setForm={setForm} />
+                      </div>
+                    )}
+                  </>
                 )}
               </div>
             )}
@@ -924,7 +887,7 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
                 <div className="mb-4">
                   <div className="flex items-center gap-2">
                     <div className="h-1 w-6 rounded-full bg-accent" />
-                    <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-accent">Step {stepN} of {totalSteps}</p>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-accent">Step {step} of {totalSteps}</p>
                   </div>
                   <h3 className="mt-2 font-display text-[18px] font-bold text-navy">Review & Submit</h3>
                   <p className="mt-1 text-[13px] leading-relaxed text-navy/50">Confirm your details before sending the inquiry to our team.</p>
@@ -995,7 +958,7 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
                 <div className="mb-4">
                   <div className="flex items-center gap-2">
                     <div className="h-1 w-6 rounded-full bg-accent" />
-                    <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-accent">Step {stepN} of {totalSteps}</p>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-accent">Step {step} of {totalSteps}</p>
                   </div>
                   <h3 className="mt-2 font-display text-[18px] font-bold text-navy">Review Details</h3>
                   <p className="mt-1 text-[13px] leading-relaxed text-navy/50">Verify everything is correct before final submission.</p>
@@ -1049,6 +1012,7 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
                     </div>
                     <div className="space-y-3">
                       <ReviewRow label="Method" value={pmLabel} accent />
+                      {transferAmount && <ReviewRow label="Amount" value={transferAmount} accent />}
                       <ReviewRow label="Delivery" value={deliveryMode === 'elearning' ? 'E-Learning' : deliveryMode === 'webinar' ? 'Webinar' : 'Classroom'} />
                       {form.txRef && <ReviewRow label="Ref ID" value={form.txRef} />}
                       {form.screenshot && (
@@ -1074,7 +1038,7 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
               <p className="mb-2 text-center text-[11px] font-semibold text-rose-600">{submitError}</p>
             )}
             <div className="flex items-center justify-between gap-3">
-              {step > startStep ? (
+              {step > 1 ? (
                 <button type="button" onClick={() => setStep((s) => s - 1)}
                   className="inline-flex items-center gap-1.5 rounded-xl border border-[#e4eaf5] px-4 py-2 text-[12px] font-bold text-navy/55 transition hover:border-accent/25 hover:text-accent">
                   <ChevronLeft size={13} /> Back
@@ -1087,7 +1051,7 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
               )}
               <button
                 type="button"
-                onClick={step === maxStep ? handleConfirm : () => setStep((s) => s + 1)}
+                onClick={step === maxStep ? handleConfirm : handleContinue}
                 disabled={!canContinue || submitting}
                 className="inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-[12px] font-bold text-white shadow-[0_4px_14px_rgba(250,115,4,0.30)] transition hover:bg-accent-dark hover:shadow-[0_6px_18px_rgba(250,115,4,0.38)] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
               >
@@ -1110,6 +1074,17 @@ export function TrainingEnrollmentDrawer({ open, onClose, defaultMode = null, av
           consultingTitle={consultingTitle}
         />
       )}
+
+      <AuthModal
+        open={authModalOpen}
+        onClose={() => setAuthModalOpen(false)}
+        onSuccess={prefillFromUser}
+        subtitle={
+          deliveryMode === 'webinar'
+            ? 'Sign in or register to enroll in this webinar.'
+            : 'Sign in or register to enroll in e-learning.'
+        }
+      />
     </>
   )
 }
@@ -1141,39 +1116,6 @@ function ModernField({ label, icon: Icon, required, ...props }) {
     </div>
   )
 }
-
-/* ─────────────── PasswordField ─────────────── */
-function PasswordField({ label, value, onChange, placeholder }) {
-  const [show, setShow] = useState(false)
-  const [focused, setFocused] = useState(false)
-  return (
-    <div className="group relative">
-      <label className="flex items-center gap-1.5 px-0.5 text-[10px] font-[900] uppercase tracking-[0.18em] text-navy/65 transition-colors group-focus-within:text-accent">
-        <Lock size={10} className={cx('transition-colors', focused ? 'text-accent' : 'text-navy/55')} />
-        {label}<span className="text-accent">*</span>
-      </label>
-      <div className="relative mt-2">
-        <input
-          type={show ? 'text' : 'password'}
-          value={value}
-          onChange={onChange}
-          placeholder={placeholder}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
-          className={cx(
-            'h-12 w-full rounded-xl border-2 bg-white pl-4 pr-12 text-[13px] font-semibold text-navy outline-none transition-all duration-250',
-            focused ? 'border-accent/40 shadow-[0_4px_16px_rgba(250,115,4,0.08)]' : 'border-[#f0f2f8] group-hover:border-[#e2e8f5]',
-          )}
-        />
-        <button type="button" tabIndex={-1} onClick={() => setShow((v) => !v)}
-          className="absolute right-3.5 top-1/2 -translate-y-1/2 text-navy/60 transition hover:text-navy/60">
-          {show ? <EyeOff size={15} /> : <Eye size={15} />}
-        </button>
-      </div>
-    </div>
-  )
-}
-
 /* ─────────────── OpenField ─────────────── */
 function OpenField({ label, icon: Icon, ...props }) {
   return (

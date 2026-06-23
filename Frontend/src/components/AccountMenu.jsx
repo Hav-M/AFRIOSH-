@@ -1,7 +1,8 @@
 import { useState, useRef, useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { User, LogOut, ClipboardList, LayoutDashboard, ChevronDown } from 'lucide-react'
+import { User, LogOut, ClipboardList, LayoutDashboard, ChevronDown, BookOpen } from 'lucide-react'
 import { useAuth } from '../context/AuthContext.jsx'
+import { useSignOut } from '../hooks/useSignOut.js'
 
 function MenuLink({ to, icon: Icon, label, onClick }) {
   return (
@@ -16,7 +17,8 @@ function MenuLink({ to, icon: Icon, label, onClick }) {
 // out, or an avatar dropdown (My Account / My Submissions / Dashboard / Sign
 // out) when logged in. Reads the unified global session.
 export function AccountMenu({ overlay = false }) {
-  const { isAuthenticated, user, logout } = useAuth()
+  const { isAuthenticated, user } = useAuth()
+  const signOut = useSignOut()
   const [open, setOpen] = useState(false)
   const ref = useRef(null)
 
@@ -58,10 +60,11 @@ export function AccountMenu({ overlay = false }) {
             <p className="truncate text-[11px] text-navy/50">{user.email}</p>
           </div>
           <div className="p-1.5">
+            <MenuLink to="/my-learning" icon={BookOpen} label="My Learning" onClick={() => setOpen(false)} />
             <MenuLink to="/account" icon={User} label="My Account" onClick={() => setOpen(false)} />
             <MenuLink to="/account/submissions" icon={ClipboardList} label="My Submissions" onClick={() => setOpen(false)} />
             {isAdmin && <MenuLink to="/dashboard" icon={LayoutDashboard} label="Admin Dashboard" onClick={() => setOpen(false)} />}
-            <button type="button" onClick={() => { setOpen(false); logout() }}
+            <button type="button" onClick={() => { setOpen(false); signOut() }}
               className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-[13px] font-semibold text-danger/80 transition hover:bg-danger/10 hover:text-danger">
               <LogOut size={15} /> Sign out
             </button>

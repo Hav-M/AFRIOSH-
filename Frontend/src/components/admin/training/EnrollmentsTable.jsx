@@ -56,7 +56,9 @@ export function EnrollmentsTable({ enrollments, loading, onSelect, actionLabel =
                 <div className="flex items-center gap-2">
                   <div className={`size-3 rounded-full ${row.proofFilePath ? 'bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.4)]' : 'bg-slate-200'}`} />
                   <div>
-                    <p className="text-[12px] font-bold text-navy">{PAYMENT_METHOD_LABELS[row.paymentMethod] || row.paymentMethod}</p>
+                    <p className="text-[12px] font-bold text-navy">
+                      {row.paymentMethodName || PAYMENT_METHOD_LABELS[row.paymentMethod] || row.paymentMethod}
+                    </p>
                     {row.proofFilePath && (
                       <p className="text-[10px] font-black uppercase tracking-wider text-emerald-600">Proof uploaded</p>
                     )}

@@ -1,6 +1,6 @@
 const jwt = require('jsonwebtoken');
 
-const { pool } = require('../config/db');
+const { prisma } = require('../config/db');
 const { hashPassword, comparePassword } = require('../utils/password');
 
 const signToken = (user) =>
@@ -29,9 +29,9 @@ const register = async (req, res, next) => {
     }
 
     const normalizedEmail = email.trim().toLowerCase();
-    const [existingRows] = await pool.query('SELECT id FROM users WHERE email = ?', [normalizedEmail]);
+    const existing = await prisma.user.findUnique({ where: { email: normalizedEmail } });
 
-    if (existingRows.length > 0) {
+    if (existing) {
       return res.status(409).json({
         success: false,
         message: 'Email is already registered',
@@ -39,18 +39,23 @@ const register = async (req, res, next) => {
     }
 
     const passwordHash = await hashPassword(password);
-    const [result] = await pool.query(
-      'INSERT INTO users (first_name, last_name, email, password_hash) VALUES (?, ?, ?, ?)',
-      [firstName.trim(), lastName.trim(), normalizedEmail, passwordHash]
-    );
+    const created = await prisma.user.create({
+      data: {
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+        email: normalizedEmail,
+        passwordHash,
+        role: 'user',
+      },
+    });
 
     const user = {
-      id: result.insertId,
-      firstName: firstName.trim(),
-      lastName: lastName.trim(),
-      email: normalizedEmail,
-      phone: null,
-      role: 'user',
+      id: created.id,
+      firstName: created.firstName,
+      lastName: created.lastName,
+      email: created.email,
+      phone: created.phone ?? null,
+      role: created.role,
     };
 
     return res.status(201).json({
@@ -77,22 +82,29 @@ const me = async (req, res, next) => {
     }
 
     const payload = jwt.verify(token, process.env.JWT_SECRET);
-    const [rows] = await pool.query(
-      'SELECT id, first_name AS firstName, last_name AS lastName, email, phone, role, is_active AS isActive, last_login_at AS lastLoginAt, created_at AS createdAt FROM users WHERE id = ? LIMIT 1',
-      [payload.sub]
-    );
+    const user = await prisma.user.findUnique({
+      where: { id: payload.sub },
+      select: {
+        id: true,
+        firstName: true,
+        lastName: true,
+        email: true,
+        phone: true,
+        role: true,
+        isActive: true,
+        lastLoginAt: true,
+        createdAt: true,
+      },
+    });
 
-    if (rows.length === 0) {
+    if (!user) {
       return res.status(404).json({
         success: false,
         message: 'User not found',
       });
     }
 
-    return res.status(200).json({
-      success: true,
-      user: rows[0],
-    });
+    return res.status(200).json({ success: true, user });
   } catch (error) {
     return res.status(401).json({
       success: false,
@@ -113,19 +125,15 @@ const login = async (req, res, next) => {
     }
 
     const normalizedEmail = email.trim().toLowerCase();
-    const [rows] = await pool.query(
-      'SELECT id, first_name AS firstName, last_name AS lastName, email, phone, password_hash AS passwordHash, role, is_active AS isActive FROM users WHERE email = ? LIMIT 1',
-      [normalizedEmail]
-    );
+    const user = await prisma.user.findUnique({ where: { email: normalizedEmail } });
 
-    if (rows.length === 0) {
+    if (!user) {
       return res.status(401).json({
         success: false,
         message: 'Invalid email or password',
       });
     }
 
-    const user = rows[0];
     const isPasswordValid = await comparePassword(password, user.passwordHash);
 
     if (!isPasswordValid) {
@@ -135,7 +143,7 @@ const login = async (req, res, next) => {
       });
     }
 
-    if (user.isActive === 0) {
+    if (user.isActive === false) {
       return res.status(403).json({
         success: false,
         message: 'This account has been deactivated. Please contact support.',
@@ -151,7 +159,10 @@ const login = async (req, res, next) => {
       role: user.role,
     };
 
-    await pool.query('UPDATE users SET last_login_at = CURRENT_TIMESTAMP WHERE id = ?', [user.id]);
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { lastLoginAt: new Date() },
+    });
 
     return res.status(200).json({
       success: true,

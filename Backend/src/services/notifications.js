@@ -1,7 +1,14 @@
 /**
- * Notification hooks for enrollment status changes.
- * Wire SMS_EMAIL_PROVIDER env vars when integrating Twilio, Africa's Talking, etc.
+ * Enrollment notifications — email (and optional SMS stub).
+ * Configure SMTP_* in .env for real delivery; otherwise messages log to console.
  */
+
+const { sendMail } = require('../utils/email');
+const {
+  buildEnrollmentApprovedEmail,
+  buildEnrollmentRejectedEmail,
+  buildEnrollmentReceivedEmail,
+} = require('../emails/enrollmentEmails');
 
 const logNotification = (channel, payload) => {
   if (process.env.NODE_ENV !== 'test') {
@@ -9,34 +16,54 @@ const logNotification = (channel, payload) => {
   }
 };
 
-async function sendEnrollmentStatusEmail({ to, firstName, referenceCode, status, courseTitle, sessionDate }) {
-  const subjectMap = {
-    payment_verified: 'Payment verified — Afriosh Training',
-    approved: 'Enrollment confirmed — your seat is reserved',
-    rejected: 'Training enrollment update',
-    cancelled: 'Training enrollment cancelled',
-  };
+async function sendEnrollmentStatusEmail(enrollment, status) {
+  let template;
+  if (status === 'approved' || status === 'payment_verified') {
+    template = buildEnrollmentApprovedEmail(enrollment);
+  } else if (status === 'rejected' || status === 'cancelled') {
+    template = buildEnrollmentRejectedEmail(enrollment);
+  } else {
+    return { sent: false, channel: 'email', reason: 'no_template' };
+  }
 
-  logNotification('email', {
-    to,
-    subject: subjectMap[status] || 'Training enrollment update',
-    body: {
-      firstName,
-      referenceCode,
-      status,
-      courseTitle,
-      sessionDate,
-    },
+  const result = await sendMail({
+    to: enrollment.email,
+    subject: template.subject,
+    text: template.text,
+    html: template.html,
   });
 
-  return { sent: Boolean(process.env.SMTP_HOST), channel: 'email' };
+  if (result.delivered) {
+    console.log(`[email:enrollment] Confirmation sent to ${enrollment.email} (${enrollment.referenceCode})`);
+  } else {
+    console.warn(`[email:enrollment] NOT delivered to ${enrollment.email} — ${result.reason || result.error || 'unknown'}`);
+  }
+
+  return { sent: result.delivered, channel: 'email' };
+}
+
+async function sendEnrollmentReceivedEmail(enrollment) {
+  const template = buildEnrollmentReceivedEmail(enrollment);
+  const result = await sendMail({
+    to: enrollment.email,
+    subject: template.subject,
+    text: template.text,
+    html: template.html,
+  });
+
+  if (result.delivered) {
+    console.log(`[email:enrollment] Received notice sent to ${enrollment.email} (${enrollment.referenceCode})`);
+  } else {
+    console.warn(`[email:enrollment] Received notice NOT delivered to ${enrollment.email}`);
+  }
+  return { sent: result.delivered, channel: 'email' };
 }
 
 async function sendEnrollmentStatusSms({ phone, firstName, referenceCode, status, courseTitle }) {
   const messageMap = {
-    payment_verified: `Hi ${firstName}, your payment for ${courseTitle} (${referenceCode}) was verified. We will confirm your seat shortly.`,
-    approved: `Hi ${firstName}, your seat for ${courseTitle} is confirmed. Ref: ${referenceCode}. See you in class!`,
-    rejected: `Hi ${firstName}, we could not approve enrollment ${referenceCode}. Please contact Afriosh support.`,
+    approved: `Hi ${firstName}, your seat for ${courseTitle} is confirmed. Ref: ${referenceCode}.`,
+    payment_verified: `Hi ${firstName}, your payment for ${courseTitle} (${referenceCode}) was verified.`,
+    rejected: `Hi ${firstName}, we could not approve enrollment ${referenceCode}. Contact Afriosh support.`,
     cancelled: `Hi ${firstName}, enrollment ${referenceCode} was cancelled. Contact us if you have questions.`,
   };
 
@@ -49,22 +76,24 @@ async function sendEnrollmentStatusSms({ phone, firstName, referenceCode, status
 }
 
 async function notifyEnrollmentStatusChange(enrollment, status) {
+  const normalized = status === 'payment_verified' ? 'approved' : status;
   const payload = {
     to: enrollment.email,
     phone: enrollment.phone,
     firstName: enrollment.firstName,
     referenceCode: enrollment.referenceCode,
-    status,
+    status: normalized,
     courseTitle: enrollment.courseTitle,
     sessionDate: enrollment.sessionStartsAt,
   };
 
   await Promise.all([
-    sendEnrollmentStatusEmail(payload),
+    sendEnrollmentStatusEmail(enrollment, normalized),
     sendEnrollmentStatusSms(payload),
   ]);
 }
 
 module.exports = {
   notifyEnrollmentStatusChange,
+  sendEnrollmentReceivedEmail,
 };

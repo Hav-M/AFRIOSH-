@@ -1,4 +1,5 @@
-export const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+// Default to /api so Vite dev proxy handles requests (avoids CORS on localhost vs 127.0.0.1).
+export const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
 export class ApiError extends Error {
   constructor(message, status) {
