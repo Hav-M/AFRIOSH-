@@ -10,12 +10,15 @@ import { CtaSection } from '../components/CtaSection.jsx'
 import { Footer } from '../components/Footer.jsx'
 import { TrainingEnrollmentDrawer } from '../components/training/TrainingEnrollmentDrawer.jsx'
 import { ConsultingEnquiryDrawer } from '../components/consulting/ConsultingEnquiryDrawer.jsx'
-import { startPublicTrainingEnrollment } from '../lib/trainingEnrollmentFlow.js'
+import { startPublicTrainingEnrollment, isOnlineDeliveryMode } from '../lib/trainingEnrollmentFlow.js'
+import { useAuth } from '../context/AuthContext.jsx'
 
 export function HomePage() {
   const navigate = useNavigate()
   const location = useLocation()
+  const { isAuthenticated } = useAuth()
   const [trainingDrawerOpen, setTrainingDrawerOpen] = useState(false)
+  const [drawerDefaultMode, setDrawerDefaultMode] = useState('classroom')
   const [drawerModes, setDrawerModes] = useState(null)
   const [drawerServiceId, setDrawerServiceId] = useState(null)
 
@@ -42,18 +45,22 @@ export function HomePage() {
       return
     }
 
-    startPublicTrainingEnrollment({
-      mode,
-      modes,
-      serviceId,
-      isAuthenticated: false,
-      navigate,
-      openClassroomDrawer: ({ serviceId: sid, modes: classroomModes }) => {
-        setDrawerModes(classroomModes)
-        setDrawerServiceId(sid)
-        setTrainingDrawerOpen(true)
-      },
-    })
+    if (isOnlineDeliveryMode(mode)) {
+      startPublicTrainingEnrollment({
+        mode,
+        modes,
+        serviceId,
+        isAuthenticated,
+        navigate,
+        openClassroomDrawer: () => {},
+      })
+      return
+    }
+
+    setDrawerDefaultMode(mode || 'classroom')
+    setDrawerModes(modes)
+    setDrawerServiceId(serviceId)
+    setTrainingDrawerOpen(true)
   }
 
   return (
@@ -69,10 +76,9 @@ export function HomePage() {
       <TrainingEnrollmentDrawer
         open={trainingDrawerOpen}
         onClose={() => setTrainingDrawerOpen(false)}
-        defaultMode="classroom"
+        defaultMode={drawerDefaultMode}
         availableModes={drawerModes}
         defaultServiceId={drawerServiceId}
-        guestClassroomOnly
       />
       <ConsultingEnquiryDrawer
         open={consultingDrawerOpen}

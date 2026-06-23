@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import {
   ArrowRight,
   Banknote,
   Briefcase,
+  CalendarDays,
+  CalendarX,
   Check,
   ChevronLeft,
   Clock,
@@ -11,12 +14,14 @@ import {
   GraduationCap,
   Loader2,
   Mail,
+  MapPin,
   MessageSquare,
   Monitor,
   Phone,
   Smartphone,
   Upload,
   User,
+  Users,
   Video,
   X,
   ZoomIn,
@@ -31,6 +36,8 @@ import { useAuth } from '../../context/AuthContext.jsx'
 import { AuthModal } from '../auth/AuthModal.jsx'
 import {
   MODE_SELECTOR_CONFIG,
+  DELIVERY_MODE_META,
+  TRAINING_DELIVERY_MODES,
   cx,
 } from '../enquiry/enquiryShared.js'
 import { StepBar } from '../enquiry/StepBar.jsx'
@@ -43,10 +50,11 @@ const courseImageBySlug = Object.fromEntries(
 /* ─────────────── constants ─────────────── */
 
 const TRAINING_STEPS = [
-  { id: 1, label: 'Training' },
-  { id: 2, label: 'Details' },
-  { id: 3, label: 'Payment' },
-  { id: 4, label: 'Review' },
+  { id: 1, label: 'Program' },
+  { id: 2, label: 'Delivery' },
+  { id: 3, label: 'Details' },
+  { id: 4, label: 'Payment' },
+  { id: 5, label: 'Review' },
 ]
 
 const CONSULTING_STEPS = [
@@ -74,12 +82,9 @@ export function TrainingEnrollmentDrawer({
   defaultServiceId = null,
   guestClassroomOnly = false,
 }) {
-  const { training: trainingCatalog, consulting: consultingCatalog } = useCatalog()
+  const { consulting: consultingCatalog } = useCatalog()
   const { user: authUser, token } = useAuth()
-  const deliveryModesBySlug = useMemo(
-    () => Object.fromEntries(trainingCatalog.map((c) => [c.id, c.deliveryModes ?? []])),
-    [trainingCatalog],
-  )
+  const navigate = useNavigate()
   const consultingModesBySlug = useMemo(
     () => Object.fromEntries(consultingCatalog.map((c) => [c.id, c.deliveryModes ?? []])),
     [consultingCatalog],
@@ -131,27 +136,20 @@ export function TrainingEnrollmentDrawer({
   // Whether the user has picked a consulting service (drives the consulting flow)
   const isConsulting = Boolean(selectedConsultingId)
 
-  // Delivery modes: always follow the selected service/course; fall back to prop
+  // Training: always classroom + webinar + e-learning; consulting follows catalog
   const courseDeliveryModes = useMemo(() => {
-    let modes
     if (isConsulting) {
-      if (consultingService?.id) modes = consultingModesBySlug[consultingService.id] ?? []
-      else modes = availableModes ?? []
-    } else if (course?.slug) modes = deliveryModesBySlug[course.slug] ?? []
-    else modes = availableModes ?? []
-
-    if (guestClassroomOnly && !isConsulting) {
-      const classroom = modes.filter((m) => m.mode === 'classroom')
-      return classroom.length > 0 ? classroom : modes
+      if (consultingService?.id) return consultingModesBySlug[consultingService.id] ?? []
+      return availableModes ?? []
     }
-    return modes
-  }, [availableModes, course, consultingService, isConsulting, consultingModesBySlug, deliveryModesBySlug, guestClassroomOnly])
+    return TRAINING_DELIVERY_MODES
+  }, [availableModes, consultingService, isConsulting, consultingModesBySlug])
 
-  // Active steps adapt based on whether a consulting service is selected
   const activeBaseSteps = isConsulting ? CONSULTING_STEPS : TRAINING_STEPS
   const maxStep = activeBaseSteps[activeBaseSteps.length - 1].id
   const totalSteps = activeBaseSteps.length
-  const needsOnlineAuth = !guestClassroomOnly && !isConsulting && (deliveryMode === 'elearning' || deliveryMode === 'webinar')
+  const isOnlineMode = deliveryMode === 'elearning' || deliveryMode === 'webinar'
+  const needsOnlineAuth = !isConsulting && isOnlineMode
 
   const prefillFromUser = (user) => {
     if (!user) return
@@ -172,9 +170,8 @@ export function TrainingEnrollmentDrawer({
   }
 
   const pickDeliveryMode = (mode) => {
-    if (guestClassroomOnly && mode !== 'classroom') return
     setDeliveryMode(mode)
-    if (!guestClassroomOnly && (mode === 'elearning' || mode === 'webinar') && !authUser) {
+    if ((mode === 'elearning' || mode === 'webinar') && !authUser) {
       setAuthModalOpen(true)
     }
   }
@@ -227,11 +224,12 @@ export function TrainingEnrollmentDrawer({
   // Set initial step + sync delivery mode when drawer opens; full reset on close
   useEffect(() => {
     if (open) {
-      const mode = guestClassroomOnly ? 'classroom' : (defaultMode ?? 'classroom')
+      const mode = defaultMode ?? 'classroom'
       setDeliveryMode(mode)
       if (authUser) prefillFromUser(authUser)
-      setStep(1)
-      if (!guestClassroomOnly && (mode === 'elearning' || mode === 'webinar') && !authUser) {
+      setStep(defaultServiceId ? 2 : 1)
+      setShowModal(false)
+      if ((mode === 'elearning' || mode === 'webinar') && !authUser) {
         setAuthModalOpen(true)
       }
       return
@@ -241,27 +239,19 @@ export function TrainingEnrollmentDrawer({
     setPaymentMethods([]); setSelectedPaymentMethodId(null); setPaymentLoading(false)
     setForm(INITIAL_FORM); setShowModal(false)
     setReferenceCode(''); setSubmitError(''); setHoveredId(null)
-    setDeliveryMode(guestClassroomOnly ? 'classroom' : (defaultMode ?? 'classroom'))
+    setDeliveryMode(defaultMode ?? 'classroom')
     setCatalogTab('training'); setSelectedConsultingId(null)
     setAuthModalOpen(false)
   }, [open]) // eslint-disable-line
 
-  // When the selected course/service changes, keep current mode if valid; else reset
+  // Consulting only: keep delivery mode valid when service changes
   useEffect(() => {
-    if (isConsulting) {
-      if (!consultingService) return
-      const modes = consultingModesBySlug[consultingService.id] ?? []
-      if (modes.length === 0) return
-      const available = modes.map((m) => m.mode)
-      if (!available.includes(deliveryMode)) setDeliveryMode(modes[0].mode)
-    } else {
-      if (!course?.slug) return
-      const modes = deliveryModesBySlug[course.slug] ?? []
-      if (modes.length === 0) return
-      const available = modes.map((m) => m.mode)
-      if (!available.includes(deliveryMode)) setDeliveryMode(modes[0].mode)
-    }
-  }, [course?.id, consultingService?.id]) // eslint-disable-line
+    if (!isConsulting || !consultingService) return
+    const modes = consultingModesBySlug[consultingService.id] ?? []
+    if (modes.length === 0) return
+    const available = modes.map((m) => m.mode)
+    if (!available.includes(deliveryMode)) setDeliveryMode(modes[0].mode)
+  }, [consultingService?.id]) // eslint-disable-line
 
   // Auto-select the training course that matches defaultServiceId once the catalog loads
   useEffect(() => {
@@ -305,13 +295,21 @@ export function TrainingEnrollmentDrawer({
     return null
   }, [course])
 
-  const canContinue =
-    step === 1 ? (isConsulting ? Boolean(consultingService) : Boolean(course && session)) :
-    step === 2 ? Boolean(form.firstName && form.lastName && form.email && form.phone) :
-    step === 3 ? (isConsulting ? true : Boolean(selectedPaymentMethodId) && (
-      selectedPaymentMethod?.type === 'chapa' || form.txRef.trim().length >= 4
-    )) :
-    true
+  const canContinue = isConsulting
+    ? (
+      step === 1 ? Boolean(consultingService) :
+      step === 2 ? Boolean(form.firstName && form.lastName && form.email && form.phone) :
+      true
+    )
+    : (
+      step === 1 ? Boolean(course) :
+      step === 2 ? Boolean(deliveryMode && session) :
+      step === 3 ? Boolean(form.firstName && form.lastName && form.email && form.phone) :
+      step === 4 ? Boolean(selectedPaymentMethodId) && (
+        selectedPaymentMethod?.type === 'chapa' || form.txRef.trim().length >= 4
+      ) :
+      true
+    )
 
   const handleConfirm = async () => {
     if (submitting) return
@@ -414,22 +412,42 @@ export function TrainingEnrollmentDrawer({
                      'Training Enrollment'}
                   </p>
                   <h2 className="font-display text-[15px] font-bold leading-tight text-white">
-                    {isConsulting ? 'Request a Consultation' : 'Apply & Book'}
+                    {showModal ? 'Application received' : isConsulting ? 'Request a Consultation' : 'Apply & Book'}
                   </h2>
                 </div>
               </div>
-              <div className="hidden sm:block"><StepBar current={step} steps={activeBaseSteps} /></div>
+              <div className="hidden sm:block">
+                {!showModal && <StepBar current={step} steps={activeBaseSteps} />}
+              </div>
               <button type="button" onClick={onClose}
                 className="grid size-8 shrink-0 place-items-center rounded-xl bg-white/8 text-white/50 transition hover:bg-white/14 hover:text-white">
                 <X size={15} />
               </button>
             </div>
-            <div className="px-6 pb-4 sm:hidden"><StepBar current={step} steps={activeBaseSteps} /></div>
+            <div className="px-6 pb-4 sm:hidden">
+              {!showModal && <StepBar current={step} steps={activeBaseSteps} />}
+            </div>
           </header>
 
           {/* ── Body ── */}
           <div className="min-h-0 flex-1 overflow-y-auto">
-
+            {showModal ? (
+              <EnrollmentSuccessView
+                email={form.email}
+                referenceCode={referenceCode}
+                isConsulting={isConsulting}
+                consultingTitle={consultingTitle}
+                isAuthenticated={Boolean(authUser)}
+                onClose={() => { setShowModal(false); onClose() }}
+                onMyLearning={() => {
+                  setShowModal(false)
+                  onClose()
+                  if (authUser) navigate('/my-learning')
+                  else navigate('/login', { state: { from: '/my-learning' } })
+                }}
+              />
+            ) : (
+            <>
             {/* ══════ STEP 1 — Training / Consulting grid ══════ */}
             {step === 1 && (
               <div className="px-6 py-6">
@@ -439,7 +457,7 @@ export function TrainingEnrollmentDrawer({
                     {showAllTypes ? 'Choose your programme' : isConsulting ? 'Choose a consulting service' : 'Choose your program'}
                   </h3>
                   <p className="mt-1 text-[12px] text-navy/48">
-                    {isConsulting ? 'Select the consulting service that fits your needs.' : 'Select a course and an upcoming session.'}
+                    {isConsulting ? 'Select the consulting service that fits your needs.' : 'Pick a course — delivery mode and session come next.'}
                   </p>
                 </div>
 
@@ -562,48 +580,120 @@ export function TrainingEnrollmentDrawer({
                   </div>
                 )}
 
-                {/* ── Delivery mode selector ── */}
-                {(course || consultingService) && courseDeliveryModes.length > 0 && (
+                {/* ── Delivery mode (consulting only on step 1) ── */}
+                {isConsulting && consultingService && courseDeliveryModes.length > 0 && (
                   <div className="mt-7">
-                    <h4 className="mb-3 font-display text-[13px] font-bold text-navy">Delivery Mode</h4>
-                    <div className="grid grid-cols-3 gap-2">
-                      {courseDeliveryModes.map((dm) => {
-                        const cfg = MODE_SELECTOR_CONFIG[dm.mode]
-                        if (!cfg) return null
-                        const { Icon } = cfg
-                        const isActive = deliveryMode === dm.mode
-                        return (
-                          <button key={dm.mode} type="button" onClick={() => pickDeliveryMode(dm.mode)}
-                            className={cx('flex flex-col items-center gap-1.5 rounded-xl border-2 px-3 py-3.5 text-[11px] font-bold transition-all',
-                              isActive ? cfg.activeClass : cfg.inactiveClass)}>
-                            <Icon size={17} />
-                            <span>{dm.label}</span>
-                            {dm.duration && <span className="text-[9px] font-medium opacity-60">{dm.duration}</span>}
-                          </button>
-                        )
-                      })}
-                    </div>
+                    <h4 className="mb-3 font-display text-[13px] font-bold text-navy">Delivery mode</h4>
+                    <DeliveryModeCards modes={courseDeliveryModes} deliveryMode={deliveryMode} onPick={pickDeliveryMode} />
                   </div>
                 )}
+              </div>
+            )}
 
-                {/* ── Session picker (training only) ── */}
-                {!isConsulting && course && course.sessions?.length > 0 && (
-                  <div className="mt-8 space-y-3">
-                    <h4 className="font-display text-[13px] font-bold text-navy">Select session</h4>
-                    <div className="space-y-2">
+            {/* ══════ STEP 2 — Delivery & session (training) ══════ */}
+            {step === 2 && !isConsulting && (
+              <div className="px-6 py-6">
+
+                {/* Delivery Mode Section */}
+                <div className="mb-10">
+                  <div className="mb-5">
+                    <h4 className="flex items-center gap-2 font-display text-[14px] font-bold text-navy">
+                      <div className="flex size-6 items-center justify-center rounded-lg bg-accent/15 text-accent">
+                        <Monitor size={13} />
+                      </div>
+                      How do you prefer to learn?
+                    </h4>
+                    <p className="mt-1 pl-8 text-[12px] text-navy/50">Choose the format that fits your schedule best.</p>
+                  </div>
+                  <DeliveryModeCards modes={courseDeliveryModes} deliveryMode={deliveryMode} onPick={pickDeliveryMode} />
+                </div>
+
+                {/* Session Selection */}
+                {course && course.sessions?.length > 0 && (
+                  <div className="mb-6">
+                    <div className="mb-5">
+                      <h4 className="flex items-center gap-2 font-display text-[14px] font-bold text-navy">
+                        <div className="flex size-6 items-center justify-center rounded-lg bg-accent/15 text-accent">
+                          <CalendarDays size={13} />
+                        </div>
+                        Select Your Session
+                      </h4>
+                      <p className="mt-1 pl-8 text-[12px] text-navy/50">Pick an upcoming session that works for you.</p>
+                    </div>
+                    <div className="grid gap-3 md:grid-cols-2">
                       {course.sessions.map((s) => {
                         const sel = selectedSessionId === s.id
+                        const date = new Date(s.startsAt)
+                        const formattedDate = date.toLocaleDateString(undefined, { 
+                          weekday: 'short', 
+                          month: 'short', 
+                          day: 'numeric' 
+                        })
+                        const formattedTime = date.toLocaleTimeString(undefined, { 
+                          hour: '2-digit', 
+                          minute: '2-digit' 
+                        })
+                        const isSoon = (date.getTime() - Date.now()) < 7 * 24 * 60 * 60 * 1000 // within 7 days
+                        
                         return (
-                          <button key={s.id} type="button" onClick={() => setSelectedSessionId(s.id)}
-                            className={cx('flex w-full items-center justify-between rounded-xl border-2 px-4 py-3 text-left transition',
-                              sel ? 'border-accent bg-accent/5' : 'border-[#e4eaf5] bg-white hover:border-navy/20')}>
-                            <div>
-                              <p className="text-[13px] font-bold text-navy">
-                                {new Date(s.startsAt).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}
-                              </p>
-                              <p className="text-[11px] text-navy/50">{s.location || 'TBA'} · {s.seatsAvailable} seats left</p>
+                          <button
+                            key={s.id}
+                            type="button"
+                            onClick={() => setSelectedSessionId(s.id)}
+                            className={cx(
+                              'group relative overflow-hidden rounded-xl border-2 text-left transition-all duration-300',
+                              sel
+                                ? 'border-accent bg-gradient-to-br from-accent/5 to-accent/10 shadow-[0_8px_28px_rgba(250,115,4,0.22)]'
+                                : 'border-line bg-white hover:border-accent/30 hover:shadow-[0_8px_20px_rgba(6,14,103,0.12)]'
+                            )}
+                          >
+                            <div className="p-4">
+                              <div className="flex items-start justify-between gap-3">
+                                <div className="flex-1">
+                                  <div className="flex items-center gap-2 mb-2">
+                                    <div className={cx(
+                                      'flex size-9 shrink-0 items-center justify-center rounded-lg',
+                                      sel ? 'bg-accent text-white' : 'bg-navy/5 text-navy'
+                                    )}>
+                                      <CalendarDays size={15} />
+                                    </div>
+                                    <div>
+                                      <p className="font-display text-[13px] font-bold text-navy">{formattedDate}</p>
+                                      <p className="text-[11px] text-navy/50">{formattedTime}</p>
+                                    </div>
+                                  </div>
+                                  <div className="pl-11 space-y-1.5">
+                                    {s.location && (
+                                      <p className="flex items-center gap-1.5 text-[11px] text-navy/70">
+                                        <MapPin size={11} className="text-navy/50" /> {s.location}
+                                      </p>
+                                    )}
+                                    <p className="flex items-center gap-1.5 text-[11px]">
+                                      <span className={cx(
+                                        'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-bold',
+                                        s.seatsAvailable > 10
+                                          ? 'bg-emerald-100 text-emerald-700'
+                                          : s.seatsAvailable > 3
+                                          ? 'bg-amber-100 text-amber-700'
+                                          : 'bg-rose-100 text-rose-700'
+                                      )}>
+                                        <Users size={9} /> {s.seatsAvailable} seats left
+                                      </span>
+                                      {isSoon && (
+                                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[9px] font-bold text-amber-700">
+                                          <Clock size={9} /> Soon
+                                        </span>
+                                      )}
+                                    </p>
+                                  </div>
+                                </div>
+                                {sel && (
+                                  <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-accent shadow-lg">
+                                    <Check size={12} className="text-white" strokeWidth={3} />
+                                  </div>
+                                )}
+                              </div>
                             </div>
-                            {sel && <Check size={16} className="text-accent" strokeWidth={3} />}
                           </button>
                         )
                       })}
@@ -611,428 +701,799 @@ export function TrainingEnrollmentDrawer({
                   </div>
                 )}
 
-                {!isConsulting && course && (!course.sessions || course.sessions.length === 0) && (
-                  <p className="mt-6 text-sm text-amber-700">No open sessions for this course yet.</p>
-                )}
-              </div>
-            )}
-
-            {/* ══════ STEP 2 — Identity & Context ══════ */}
-            {step === 2 && (
-              <div className="px-6 py-6 pb-20">
-                <div className="mb-8">
-                  <div className="flex items-center gap-2">
-                    <div className="h-1 w-6 rounded-full bg-accent" />
-                    <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-accent">Step {step} of {totalSteps}</p>
-                  </div>
-                  <h3 className="mt-2 font-display text-[18px] font-bold text-navy">Tell us about you</h3>
-                  <p className="mt-1 text-[13px] leading-relaxed text-navy/50">
-                    {isConsulting ? 'Provide your details and a brief about your project.' : 'Provide your professional details to personalize your experience.'}
-                  </p>
-                </div>
-
-                {/* Selected course/service pill */}
-                {(course || consultingService) && (
-                  <div className="group relative mb-10 overflow-hidden rounded-[24px] bg-white p-4 shadow-[0_10px_30px_-10px_rgba(6,14,103,0.12)] border border-navy/5">
-                    <div className="absolute right-0 top-0 -mr-4 -mt-4 size-24 rounded-full bg-accent/5 blur-2xl" />
-                    <div className="flex items-center gap-4">
-                      <div className="relative size-14 shrink-0 overflow-hidden rounded-2xl shadow-sm">
-                        <img
-                          src={isConsulting ? consultingService.image : (course.imageUrl || courseImageBySlug[course.slug])}
-                          alt=""
-                          className="h-full w-full object-cover"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-accent">
-                          {isConsulting ? 'Selected Service' : 'Reserved Course'}
-                        </p>
-                        <h4 className="mt-1 truncate font-display text-[14px] font-bold text-navy">
-                          {isConsulting ? consultingTitle : course?.title}
-                        </h4>
-                        <div className="mt-1.5 flex flex-wrap items-center gap-3">
-                          <span className="flex items-center gap-1 text-[11px] font-medium text-navy/70">
-                            <Clock size={11} className="text-accent" />
-                            {isConsulting ? consultingService.duration : course?.duration || 'Flexible'}
-                          </span>
-                          <span className="h-3 w-px bg-navy/10" />
-                          <span className="flex items-center gap-1 text-[11px] font-medium text-navy/70">
-                            {deliveryMode === 'elearning' ? <Monitor size={11} className="text-emerald-500" />
-                              : deliveryMode === 'webinar' ? <Video size={11} className="text-violet-500" />
-                              : <GraduationCap size={11} className="text-royal" />}
-                            {deliveryMode === 'elearning' ? 'E-Learning' : deliveryMode === 'webinar' ? 'Webinar' : isConsulting ? 'On-Site' : 'Classroom'}
-                          </span>
-                          <span className="h-3 w-px bg-navy/10" />
-                          <span className="flex items-center gap-1 text-[11px] font-medium text-navy/70">
-                            <Shield size={11} className="text-emerald-500" />{isConsulting ? 'Expert Team' : 'Secure Seat'}
-                          </span>
-                        </div>
-                      </div>
+                {course && (!course.sessions || course.sessions.length === 0) && (
+                  <div className="rounded-2xl border border-amber-100 bg-amber-50/60 p-5 text-center">
+                    <div className="mx-auto mb-3 flex size-12 items-center justify-center rounded-full bg-amber-100 text-amber-600">
+                      <CalendarX size={20} />
                     </div>
-                  </div>
-                )}
-
-                <div className="space-y-10">
-                  {/* Personal Info */}
-                  <div className="relative">
-                    <div className="mb-6 flex items-center gap-3">
-                      <div className="flex size-8 items-center justify-center rounded-lg bg-navy text-white shadow-[0_4px_12px_rgba(6,14,103,0.2)]">
-                        <User size={14} />
-                      </div>
-                      <h4 className="font-display text-[12px] font-bold uppercase tracking-wider text-navy">Identity Profile</h4>
-                      <div className="h-px flex-1 bg-gradient-to-r from-navy/10 to-transparent" />
-                    </div>
-                    <div className="grid gap-x-5 gap-y-7 sm:grid-cols-2">
-                      <ModernField label="First Name" value={form.firstName} onChange={set('firstName')} placeholder="e.g. Abebe" icon={User} required />
-                      <ModernField label="Last Name" value={form.lastName} onChange={set('lastName')} placeholder="e.g. Kebede" icon={User} required />
-                      <ModernField label="Email Address" value={form.email} onChange={set('email')} placeholder="name@company.com" icon={Mail} type="email" required />
-                      <ModernField label="WhatsApp / Phone" value={form.phone} onChange={set('phone')} placeholder="+251 9..." icon={Phone} required />
-                    </div>
-                  </div>
-
-                  {/* Career & Org */}
-                  <div className="relative">
-                    <div className="mb-6 flex items-center gap-3">
-                      <div className="flex size-8 items-center justify-center rounded-lg bg-accent text-white shadow-[0_4px_12px_rgba(250,115,4,0.2)]">
-                        {isConsulting ? <Briefcase size={14} /> : <GraduationCap size={14} />}
-                      </div>
-                      <h4 className="font-display text-[12px] font-bold uppercase tracking-wider text-navy">
-                        {isConsulting ? 'Organisation' : 'Professional Context'}
-                      </h4>
-                      <div className="h-px flex-1 bg-gradient-to-r from-accent/10 to-transparent" />
-                    </div>
-                    <div className="grid gap-x-5 gap-y-7 sm:grid-cols-2">
-                      <ModernField label="Organisation" value={form.organization} onChange={set('organization')} placeholder="Company, NGO or Self" icon={FileText} />
-                      <ModernField label="Your Current Role" value={form.role} onChange={set('role')} placeholder="e.g. Safety Manager" icon={Shield} />
-                    </div>
-                  </div>
-
-                  {/* Notes / Project brief */}
-                  <div className="rounded-2xl bg-white p-5 border border-navy/5">
-                    <div className="mb-4 flex items-center gap-2">
-                      <MessageSquare size={13} className="text-accent" />
-                      <label className="text-[11px] font-bold uppercase tracking-wider text-navy/60">
-                        {isConsulting ? 'Project Description (Optional)' : 'Additional Notes (Optional)'}
-                      </label>
-                    </div>
-                    <textarea
-                      value={form.note}
-                      onChange={set('note')}
-                      rows={3}
-                      placeholder={isConsulting
-                        ? 'Describe the scope, goals, or any specific requirements for your consulting project…'
-                        : 'Any specific goals or requirements for this training?'}
-                      className="w-full resize-none rounded-xl border-2 border-[#f0f2f8] bg-surface p-4 text-[13px] font-medium text-navy outline-none transition-all placeholder:text-navy/55 focus:border-accent/30 focus:bg-white"
-                    />
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* ══════ STEP 3 — Payment (training) OR Review (consulting) ══════ */}
-            {step === 3 && !isConsulting && (
-              <div className="px-6 py-6 space-y-6">
-                <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-accent">Step {step} of {totalSteps}</p>
-                  <h3 className="mt-1 font-display text-[17px] font-bold text-navy">How would you like to pay?</h3>
-                  <p className="mt-1 text-[12px] text-navy/48">Select a payment option and transfer the course fee.</p>
-                </div>
-
-
-                {transferAmount && (
-                  <div className="overflow-hidden rounded-2xl border-2 border-accent/25 bg-gradient-to-r from-accent/10 to-white p-5">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-navy/55">Amount to transfer</p>
-                    <p className="mt-1 font-display text-[22px] font-bold text-navy">{transferAmount}</p>
-                    <p className="mt-2 text-[12px] leading-relaxed text-navy/60">
-                      Please transfer exactly this amount using your chosen method below, then upload your payment proof.
+                    <h4 className="font-display text-[14px] font-bold text-amber-800">No Sessions Available</h4>
+                    <p className="mt-1 text-[12px] text-amber-700/80">
+                      There are no open sessions for this course at the moment. Please check back later or contact us for more information.
                     </p>
                   </div>
                 )}
 
+                {/* Help Text */}
+                <div className="mt-8 rounded-2xl bg-[#f4f6fc] p-4">
+                  <p className="text-[11px] leading-relaxed text-navy/60">
+                    <span className="font-bold text-accent">Tip:</span> Classroom sessions include hands-on training and networking opportunities. 
+                    Webinar sessions allow remote participation with live Q&A. E-learning provides flexible self-paced learning.
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {/* ══════ STEP 2/3 — Identity & Context ══════ */}
+            {(step === 2 && isConsulting) || (step === 3 && !isConsulting) ? (
+              <div className="px-6 py-6 pb-20">
+                {/* Step Header */}
+                <div className="mb-10">
+                  <div className="flex items-center gap-3 mb-5">
+                    <div className="flex size-9 items-center justify-center rounded-xl bg-accent/15 text-accent">
+                      <User size={17} />
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-accent/80">Step {step} of {totalSteps}</p>
+                      <h3 className="mt-1 font-display text-[18px] font-bold text-navy">Complete Your Profile</h3>
+                      <p className="mt-1 text-[13px] leading-relaxed text-navy/50">
+                        {isConsulting ? 'Tell us about yourself and your project needs.' : 'Share your details to personalize your learning experience.'}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Selection Summary Card */}
+                {(course || consultingService) && (
+                  <div className="mb-10 relative overflow-hidden rounded-2xl bg-gradient-to-r from-navy/97 to-navy/90 p-5 shadow-[0_12px_40px_-8px_rgba(6,14,103,0.35)]">
+                    <div className="absolute right-0 top-0 -mr-8 -mt-8 size-32 rounded-full bg-accent/10 blur-2xl" />
+                    <div className="relative z-10">
+                      <div className="flex items-start gap-5">
+                        <div className="relative size-16 shrink-0 overflow-hidden rounded-xl shadow-lg">
+                          <img
+                            src={isConsulting ? consultingService.image : (course.imageUrl || courseImageBySlug[course.slug])}
+                            alt=""
+                            className="h-full w-full object-cover"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
+                          <div className="absolute inset-0 flex items-center justify-center bg-black/20">
+                            {isConsulting ? (
+                              <Briefcase size={20} className="text-white/90" />
+                            ) : (
+                              <GraduationCap size={20} className="text-white/90" />
+                            )}
+                          </div>
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex flex-wrap items-center gap-2 mb-2">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-accent/25 px-3 py-1 text-[9px] font-bold uppercase tracking-[0.15em] text-accent">
+                              {isConsulting ? <Briefcase size={9} /> : <GraduationCap size={9} />}
+                              {isConsulting ? 'Service' : 'Course'}
+                            </span>
+                            <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1 text-[9px] font-bold uppercase tracking-[0.15em] text-white/90">
+                              <Clock size={9} />
+                              {isConsulting ? consultingService.duration : course?.duration || 'Flexible'}
+                            </span>
+                            <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1 text-[9px] font-bold uppercase tracking-[0.15em] text-white/90">
+                              {deliveryMode === 'elearning' ? <Monitor size={9} className="text-emerald-300" />
+                                : deliveryMode === 'webinar' ? <Video size={9} className="text-violet-300" />
+                                : <GraduationCap size={9} className="text-blue-300" />}
+                              {deliveryMode === 'elearning' ? 'E-Learning' : deliveryMode === 'webinar' ? 'Webinar' : isConsulting ? 'On-Site' : 'Classroom'}
+                            </span>
+                          </div>
+                          <h4 className="font-display text-[15px] font-bold leading-tight text-white truncate">
+                            {isConsulting ? consultingTitle : course?.title}
+                          </h4>
+                          <p className="mt-2 text-[11px] text-white/70">
+                            {isConsulting ? 'Expert consulting service tailored to your needs' : 'Comprehensive training program with practical applications'}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Form Sections */}
+                <div className="space-y-8">
+                  {/* Personal Information Section */}
+                  <div className="rounded-2xl bg-white p-6 border border-navy/5 shadow-[0_8px_30px_rgba(6,14,103,0.08)]">
+                    <div className="mb-6 flex items-center gap-3">
+                      <div className="flex size-10 items-center justify-center rounded-xl bg-navy text-white shadow-[0_4px_12px_rgba(6,14,103,0.25)]">
+                        <User size={18} />
+                      </div>
+                      <div>
+                        <h4 className="font-display text-[14px] font-bold text-navy">Personal Information</h4>
+                        <p className="mt-1 text-[12px] text-navy/50">Basic details we need to get in touch with you</p>
+                      </div>
+                    </div>
+                    <div className="grid gap-6 md:grid-cols-2">
+                      <EnhancedField
+                        label="First Name"
+                        value={form.firstName}
+                        onChange={set('firstName')}
+                        placeholder="e.g. Abebe"
+                        icon={User}
+                        required
+                        type="text"
+                        description="Your given name"
+                      />
+                      <EnhancedField
+                        label="Last Name"
+                        value={form.lastName}
+                        onChange={set('lastName')}
+                        placeholder="e.g. Kebede"
+                        icon={User}
+                        required
+                        type="text"
+                        description="Your family name"
+                      />
+                      <EnhancedField
+                        label="Email Address"
+                        value={form.email}
+                        onChange={set('email')}
+                        placeholder="name@company.com"
+                        icon={Mail}
+                        required
+                        type="email"
+                        description="We'll send confirmation here"
+                      />
+                      <EnhancedField
+                        label="WhatsApp / Phone"
+                        value={form.phone}
+                        onChange={set('phone')}
+                        placeholder="+251 9..."
+                        icon={Phone}
+                        required
+                        type="tel"
+                        description="For enrollment updates and support"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Professional Information Section */}
+                  <div className="rounded-2xl bg-white p-6 border border-navy/5 shadow-[0_8px_30px_rgba(6,14,103,0.08)]">
+                    <div className="mb-6 flex items-center gap-3">
+                      <div className="flex size-10 items-center justify-center rounded-xl bg-accent text-white shadow-[0_4px_12px_rgba(250,115,4,0.25)]">
+                        {isConsulting ? <Briefcase size={18} /> : <GraduationCap size={18} />}
+                      </div>
+                      <div>
+                        <h4 className="font-display text-[14px] font-bold text-navy">
+                          {isConsulting ? 'Organization Details' : 'Professional Context'}
+                        </h4>
+                        <p className="mt-1 text-[12px] text-navy/50">
+                          {isConsulting ? 'Tell us about your company and role' : 'Help us understand your professional background'}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="grid gap-6 md:grid-cols-2">
+                      <EnhancedField
+                        label="Organization"
+                        value={form.organization}
+                        onChange={set('organization')}
+                        placeholder="Company, NGO, or Self"
+                        icon={Briefcase}
+                        type="text"
+                        description="Your company or organization name"
+                      />
+                      <EnhancedField
+                        label="Current Role"
+                        value={form.role}
+                        onChange={set('role')}
+                        placeholder="e.g. Safety Manager, Engineer"
+                        icon={Shield}
+                        type="text"
+                        description="Your professional position"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Security Notice */}
+                  <div className="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-4">
+                    <div className="flex items-start gap-3">
+                      <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
+                        <Shield size={16} />
+                      </div>
+                      <div>
+                        <p className="text-[11px] font-bold text-emerald-800">Your Information is Secure</p>
+                        <p className="mt-1 text-[11px] text-emerald-700/80">
+                          All personal details are encrypted and will only be used for enrollment purposes. We respect your privacy.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Auto-fill Notice for Logged-in Users */}
+                  {authUser && (
+                    <div className="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-4">
+                      <div className="flex items-start gap-3">
+                        <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
+                          <Check size={16} />
+                        </div>
+                        <div>
+                          <p className="text-[11px] font-bold text-emerald-800">Profile Auto-filled</p>
+                          <p className="mt-1 text-[11px] text-emerald-700/80">
+                            Your profile information has been pre-filled from your account. You can update any details as needed.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            ) : null}
+
+            {/* ══════ STEP 4 — Payment (training) ══════ */}
+            {step === 4 && !isConsulting && (
+              <div className="px-6 py-6">
+
+                {/* Payment Loading State */}
                 {paymentLoading ? (
-                  <div className="flex items-center justify-center py-16">
-                    <div className="size-8 animate-spin rounded-full border-2 border-navy/15 border-t-accent" />
+                  <div className="flex flex-col items-center justify-center py-16">
+                    <div className="size-10 animate-spin rounded-full border-3 border-navy/10 border-t-accent" />
+                    <p className="mt-4 text-[13px] font-medium text-navy/60">Loading payment options...</p>
                   </div>
                 ) : paymentMethods.length === 0 ? (
-                  <div className="rounded-2xl border border-amber-100 bg-amber-50/60 p-5 text-[13px] text-navy/70">
-                    Payment methods are not available right now. Please contact support or try again later.
+                  <div className="rounded-2xl border border-amber-100 bg-amber-50/70 p-6 text-center">
+                    <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-amber-100 text-amber-600">
+                      <CreditCard size={24} />
+                    </div>
+                    <h4 className="font-display text-[15px] font-bold text-amber-800">Payment Options Unavailable</h4>
+                    <p className="mt-2 text-[12px] text-amber-700/80">
+                      We're temporarily unable to load payment methods. Please try again in a few minutes or contact support for assistance.
+                    </p>
                   </div>
                 ) : (
-                  <>
-                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                      {paymentMethods.map((method) => {
-                        const active = selectedPaymentMethod?.id === method.id
-                        const logo = paymentLogoUrl(method.logoUrl)
-                        const meta = PAYMENT_TYPE_META[method.type] || PAYMENT_TYPE_META.bank
-                        const FallbackIcon = meta.icon
-                        return (
-                          <button
-                            key={method.id}
-                            type="button"
-                            onClick={() => setSelectedPaymentMethodId(method.id)}
-                            className={cx(
-                              'group relative overflow-hidden rounded-2xl border-2 p-4 text-left transition-all duration-250',
-                              active ? 'border-navy bg-navy shadow-[0_8px_28px_rgba(6,14,103,0.22)]' : 'border-[#e4eaf5] bg-white hover:border-navy/25 hover:shadow-md',
-                            )}
-                          >
-                            <div className="relative flex items-start gap-3">
-                              <div className={cx(
-                                'flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-xl',
-                                active ? 'bg-white/15' : 'bg-navy/7',
-                              )}>
-                                {logo ? (
-                                  <img src={logo} alt="" className="size-full object-contain p-1.5" />
-                                ) : (
-                                  <FallbackIcon size={18} className={active ? 'text-white' : 'text-navy'} />
+                  <div className="space-y-8">
+                    {/* Payment Method Selection - Icon Only */}
+                    <div className="rounded-xl bg-white p-4 border border-navy/5">
+                      <div className="flex justify-center gap-3">
+                        {paymentMethods.map((method) => {
+                          const active = selectedPaymentMethod?.id === method.id
+                          const logo = paymentLogoUrl(method.logoUrl)
+                          const meta = PAYMENT_TYPE_META[method.type] || PAYMENT_TYPE_META.bank
+                          const FallbackIcon = meta.icon
+                          
+                          return (
+                            <button
+                              key={method.id}
+                              type="button"
+                              onClick={() => setSelectedPaymentMethodId(method.id)}
+                              className={cx(
+                                'group relative overflow-hidden rounded-lg p-2 transition-all duration-200',
+                                active
+                                  ? 'bg-accent/10 border border-accent/30'
+                                  : 'hover:bg-navy/5'
+                              )}
+                              title={method.name}
+                            >
+                              <div className="flex flex-col items-center justify-center">
+                                <div className={cx(
+                                  'flex size-12 items-center justify-center overflow-hidden rounded-lg transition-all duration-200 mb-1',
+                                  active ? 'bg-white shadow-sm' : 'bg-navy/5'
+                                )}>
+                                  {logo ? (
+                                    <img src={logo} alt="" className="size-full object-contain p-2" />
+                                  ) : (
+                                    <FallbackIcon size={20} className={active ? 'text-accent' : 'text-navy/80'} />
+                                  )}
+                                </div>
+                                {active && (
+                                  <div className="absolute -top-1 -right-1 flex size-3 items-center justify-center rounded-full bg-accent">
+                                    <Check size={6} className="text-white" strokeWidth={3} />
+                                  </div>
                                 )}
                               </div>
-                              <div className="min-w-0 flex-1">
-                                <p className={cx('text-[13px] font-bold truncate', active ? 'text-white' : 'text-navy')}>{method.name}</p>
-                                <p className={cx('mt-0.5 text-[11px] truncate capitalize', active ? 'text-white/55' : 'text-navy/42')}>{method.type}</p>
-                              </div>
-                              <div className={cx('flex size-4 shrink-0 items-center justify-center rounded-full border-2 transition-all', active ? 'border-accent bg-accent' : 'border-[#d5dff0]')}>
-                                {active && <Check size={7} className="text-white" strokeWidth={3} />}
-                              </div>
-                            </div>
-                          </button>
-                        )
-                      })}
+                            </button>
+                          )
+                        })}
+                      </div>
                     </div>
 
-                    {selectedPaymentMethod && selectedPaymentMethod.type === 'chapa' && (
-                      <div className="overflow-hidden rounded-2xl bg-white shadow-[0_6px_24px_rgba(6,14,103,0.07)]">
-                        <div className="h-1 w-full" style={{ background: 'linear-gradient(90deg, #fa7304, #ffa04d)' }} />
-                        <div className="flex items-start gap-5 p-5">
-                          <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-accent/10 text-accent"><Zap size={20} /></div>
-                          <div>
-                            <p className="font-display text-[13px] font-bold text-navy">{selectedPaymentMethod.name}</p>
-                            {transferAmount && (
-                              <p className="mt-1.5 text-[13px] font-bold text-accent">Pay {transferAmount}</p>
-                            )}
-                            <p className="mt-1.5 text-[12px] leading-relaxed text-navy/55">
-                              After confirming, you will be redirected to complete payment online.
-                            </p>
-                            <div className="mt-3 flex items-center gap-1.5 text-[11px] font-semibold text-emerald-600"><Shield size={11} /> Instant confirmation after payment</div>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-
-                    {selectedPaymentMethod && selectedPaymentMethod.type === 'bank' && (
-                      <div className="space-y-4">
-                        <div className="overflow-hidden rounded-2xl bg-white shadow-[0_6px_24px_rgba(6,14,103,0.07)]">
-                          <div className="h-1 w-full bg-[#1a56db]" />
-                          <div className="p-5">
-                            {transferAmount && (
-                              <p className="mb-4 rounded-xl bg-accent/10 px-4 py-3 text-[13px] font-bold text-navy">
-                                Transfer {transferAmount} to the account below
-                              </p>
-                            )}
-                            <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.18em] text-navy/65">Bank details</p>
-                            <div className="space-y-3">
-                              {[
-                                selectedPaymentMethod.bankName && { k: 'Bank', v: selectedPaymentMethod.bankName },
-                                selectedPaymentMethod.accountHolder && { k: 'Account name', v: selectedPaymentMethod.accountHolder },
-                                selectedPaymentMethod.accountNumber && { k: 'Account number', v: selectedPaymentMethod.accountNumber },
-                              ].filter(Boolean).map(({ k, v }) => (
-                                <div key={k} className="flex items-center justify-between gap-4 border-b border-[#f0f3fa] pb-2.5 last:border-0 last:pb-0">
-                                  <span className="text-[12px] text-navy/70">{k}</span>
-                                  <span className="text-[13px] font-bold text-navy">{v}</span>
+                    {/* Payment Details based on Selected Method */}
+                    {selectedPaymentMethod && (
+                      <div className="space-y-6">
+                        {/* Chapa (Online Payment) */}
+                        {selectedPaymentMethod.type === 'chapa' && (
+                          <div className="rounded-2xl bg-gradient-to-r from-white to-orange-50/30 p-6 border border-orange-100 shadow-[0_8px_30px_rgba(250,115,4,0.08)]">
+                            <div className="mb-5">
+                              <div className="flex items-center gap-3 mb-4">
+                                <div className="flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-orange-500 to-orange-400 text-white shadow-[0_4px_12px_rgba(250,115,4,0.3)]">
+                                  <Zap size={18} />
                                 </div>
-                              ))}
+                                <div>
+                                  <h4 className="font-display text-[14px] font-bold text-navy">Online Payment Details</h4>
+                                  <p className="mt-1 text-[12px] text-navy/50">Complete payment securely through Chapa</p>
+                                </div>
+                              </div>
+                              <div className="rounded-xl bg-white p-5 border border-orange-100">
+                                <div className="flex items-center justify-between mb-4">
+                                  <div>
+                                    <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-navy/60">Payment Gateway</p>
+                                    <p className="mt-1 font-display text-[15px] font-bold text-navy">{selectedPaymentMethod.name}</p>
+                                  </div>
+                                  {selectedPaymentMethod.logoUrl && (
+                                    <img src={paymentLogoUrl(selectedPaymentMethod.logoUrl)} alt="" className="h-10 w-auto" />
+                                  )}
+                                </div>
+                                <div className="space-y-4">
+                                  {transferAmount && (
+                                    <div className="flex items-center justify-between rounded-lg bg-accent/10 p-3">
+                                      <span className="text-[12px] font-bold text-navy">Amount to Pay</span>
+                                      <span className="font-display text-[16px] font-bold text-accent">{transferAmount}</span>
+                                    </div>
+                                  )}
+                                  <div className="rounded-lg bg-emerald-50/70 p-3 border border-emerald-100">
+                                    <div className="flex items-center gap-2 text-emerald-700">
+                                      <Shield size={14} />
+                                      <span className="text-[11px] font-bold">Secure & Instant Processing</span>
+                                    </div>
+                                    <p className="mt-1 text-[11px] text-emerald-700/80">
+                                      Your payment will be processed instantly. You'll be redirected to Chapa's secure payment page after confirming.
+                                    </p>
+                                  </div>
+                                </div>
+                              </div>
                             </div>
                           </div>
-                        </div>
-                        <ProofUploadSection label="Transaction reference" placeholder="e.g. FT2406XXXXXXX" form={form} set={set} handleFile={handleFile} fileRef={fileRef} setForm={setForm} />
+                        )}
+
+                        {/* Bank Transfer */}
+                        {selectedPaymentMethod.type === 'bank' && (
+                          <div className="space-y-6">
+                            <div className="rounded-2xl bg-gradient-to-r from-white to-blue-50/30 p-6 border border-blue-100 shadow-[0_8px_30px_rgba(37,99,235,0.08)]">
+                              <div className="mb-5">
+                                <div className="flex items-center gap-2 mb-3">
+                                  <div className="flex size-8 items-center justify-center rounded-lg bg-blue-500 text-white">
+                                    <Banknote size={16} />
+                                  </div>
+                                  <h4 className="font-display text-[13px] font-bold text-navy">Bank Transfer</h4>
+                                </div>
+                                <div className="rounded-xl bg-white p-5 border border-blue-100">
+                                  <div className="mb-4">
+                                    <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-navy/60 mb-3">Bank Account Details</p>
+                                    <div className="space-y-4">
+                                      {selectedPaymentMethod.bankName && (
+                                        <div className="flex items-center justify-between border-b border-blue-50 pb-3">
+                                          <span className="text-[12px] text-navy/70">Bank Name</span>
+                                          <span className="text-[13px] font-bold text-navy">{selectedPaymentMethod.bankName}</span>
+                                        </div>
+                                      )}
+                                      {selectedPaymentMethod.accountHolder && (
+                                        <div className="flex items-center justify-between border-b border-blue-50 pb-3">
+                                          <span className="text-[12px] text-navy/70">Account Holder</span>
+                                          <span className="text-[13px] font-bold text-navy">{selectedPaymentMethod.accountHolder}</span>
+                                        </div>
+                                      )}
+                                      {selectedPaymentMethod.accountNumber && (
+                                        <div className="flex items-center justify-between">
+                                          <span className="text-[12px] text-navy/70">Account Number</span>
+                                          <span className="text-[13px] font-bold text-navy">{selectedPaymentMethod.accountNumber}</span>
+                                        </div>
+                                      )}
+                                    </div>
+                                  </div>
+                                  {transferAmount && (
+                                    <div className="rounded-lg bg-blue-50/70 p-3 border border-blue-100">
+                                      <p className="text-[11px] font-bold text-blue-700 mb-1">Important</p>
+                                      <p className="text-[11px] text-blue-700/80">
+                                        Please transfer exactly <span className="font-bold">{transferAmount}</span> and include your name as reference.
+                                      </p>
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                            <EnhancedProofUploadSection 
+                              label="Transaction Reference" 
+                              placeholder="e.g. FT2406XXXXXXX or your name"
+                              description="Enter the reference number from your bank transfer"
+                              form={form} 
+                              set={set} 
+                              handleFile={handleFile} 
+                              fileRef={fileRef} 
+                              setForm={setForm} 
+                            />
+                          </div>
+                        )}
+
+                        {/* Mobile Money */}
+                        {selectedPaymentMethod.type === 'mobile' && (
+                          <div className="space-y-6">
+                            <div className="rounded-2xl bg-gradient-to-r from-white to-emerald-50/30 p-6 border border-emerald-100 shadow-[0_8px_30px_rgba(16,185,129,0.08)]">
+                              <div className="mb-5">
+                                <div className="flex items-center gap-2 mb-3">
+                                  <div className="flex size-8 items-center justify-center rounded-lg bg-emerald-500 text-white">
+                                    <Smartphone size={16} />
+                                  </div>
+                                  <h4 className="font-display text-[13px] font-bold text-navy">Mobile Money</h4>
+                                </div>
+                                <div className="rounded-xl bg-white p-5 border border-emerald-100">
+                                  <div className="mb-4">
+                                    <div className="flex items-center justify-between mb-4">
+                                      <div>
+                                        <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-navy/60">Wallet Provider</p>
+                                        <p className="mt-1 font-display text-[15px] font-bold text-navy">{selectedPaymentMethod.name}</p>
+                                      </div>
+                                      {selectedPaymentMethod.logoUrl && (
+                                        <img src={paymentLogoUrl(selectedPaymentMethod.logoUrl)} alt="" className="h-12 w-auto" />
+                                      )}
+                                    </div>
+                                    <div className="space-y-4">
+                                      {selectedPaymentMethod.walletNumber && (
+                                        <div className="rounded-lg bg-emerald-50 p-4 text-center">
+                                          <p className="text-[11px] font-bold text-emerald-700 mb-1">Wallet Number</p>
+                                          <p className="font-mono text-[16px] font-bold text-emerald-800">{selectedPaymentMethod.walletNumber}</p>
+                                          {selectedPaymentMethod.accountHolder && (
+                                            <p className="mt-1 text-[11px] text-emerald-700/80">{selectedPaymentMethod.accountHolder}</p>
+                                          )}
+                                        </div>
+                                      )}
+                                      {transferAmount && (
+                                        <div className="rounded-lg bg-accent/10 p-3">
+                                          <p className="text-[11px] font-bold text-accent mb-1">Payment Amount</p>
+                                          <p className="text-[13px] font-bold text-navy">Send exactly: {transferAmount}</p>
+                                        </div>
+                                      )}
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                            <EnhancedProofUploadSection 
+                              label="Transaction Number" 
+                              placeholder="e.g. TBER24XXXXXXXXX"
+                              description="Enter the transaction ID from your mobile money transfer"
+                              form={form} 
+                              set={set} 
+                              handleFile={handleFile} 
+                              fileRef={fileRef} 
+                              setForm={setForm} 
+                            />
+                          </div>
+                        )}
                       </div>
                     )}
 
-                    {selectedPaymentMethod && selectedPaymentMethod.type === 'mobile' && (
-                      <div className="space-y-4">
-                        <div className="overflow-hidden rounded-2xl bg-white shadow-[0_6px_24px_rgba(6,14,103,0.07)]">
-                          <div className="h-1 w-full bg-[#059669]" />
-                          <div className="p-5">
-                            {transferAmount && (
-                              <p className="mb-4 rounded-xl bg-accent/10 px-4 py-3 text-[13px] font-bold text-navy">
-                                Send {transferAmount} to the wallet below
-                              </p>
-                            )}
-                            <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.18em] text-navy/65">Wallet details</p>
-                            <div className="rounded-xl bg-[#f4f6fc] p-4 text-center">
-                              {selectedPaymentMethod.logoUrl && (
-                                <img src={paymentLogoUrl(selectedPaymentMethod.logoUrl)} alt="" className="mx-auto mb-2 h-10 w-auto object-contain" />
-                              )}
-                              <p className="text-[14px] font-bold text-navy">{selectedPaymentMethod.name}</p>
-                              {selectedPaymentMethod.walletNumber && (
-                                <p className="mt-1 text-[13px] font-bold text-accent">{selectedPaymentMethod.walletNumber}</p>
-                              )}
-                              {selectedPaymentMethod.accountHolder && (
-                                <p className="mt-1 text-[11px] text-navy/50">{selectedPaymentMethod.accountHolder}</p>
-                              )}
-                            </div>
-                          </div>
+                    {/* Security Notice */}
+                    <div className="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-5">
+                      <div className="flex items-start gap-3">
+                        <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
+                          <Shield size={18} />
                         </div>
-                        <ProofUploadSection label="Transaction number" placeholder="e.g. TBER24XXXXXXXXX" form={form} set={set} handleFile={handleFile} fileRef={fileRef} setForm={setForm} />
+                        <div>
+                          <p className="text-[11px] font-bold text-emerald-800 mb-1">Payment Security</p>
+                          <p className="text-[11px] text-emerald-700/80">
+                            All payment methods are secure. Your transaction details are encrypted. We will verify your payment within 24 hours and email confirmation to {form.email || 'your inbox'}.
+                          </p>
+                        </div>
                       </div>
-                    )}
-                  </>
+                    </div>
+                  </div>
                 )}
               </div>
             )}
 
             {/* ══════ STEP 3 (consulting) — Review & Submit ══════ */}
             {step === 3 && isConsulting && (
-              <div className="space-y-7 px-6 py-6 pb-20">
-                <div className="mb-4">
-                  <div className="flex items-center gap-2">
-                    <div className="h-1 w-6 rounded-full bg-accent" />
-                    <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-accent">Step {step} of {totalSteps}</p>
+              <div className="px-6 py-6">
+                {/* Step Header */}
+                <div className="mb-8">
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className="flex size-9 items-center justify-center rounded-xl bg-accent/15 text-accent">
+                      <Check size={17} />
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-accent/80">Step {step} of {totalSteps}</p>
+                      <h3 className="mt-1 font-display text-[18px] font-bold text-navy">Review Inquiry</h3>
+                      <p className="mt-1 text-[13px] leading-relaxed text-navy/50">Confirm details before submitting to our team.</p>
+                    </div>
                   </div>
-                  <h3 className="mt-2 font-display text-[18px] font-bold text-navy">Review & Submit</h3>
-                  <p className="mt-1 text-[13px] leading-relaxed text-navy/50">Confirm your details before sending the inquiry to our team.</p>
                 </div>
 
+                {/* Service Summary Card */}
                 {consultingService && (
-                  <div className="group relative overflow-hidden rounded-[24px] bg-navy p-5 shadow-[0_12px_40px_-8px_rgba(6,14,103,0.3)]">
-                    <img src={consultingService.image} alt="" className="absolute inset-0 h-full w-full object-cover opacity-25 mix-blend-overlay transition-transform duration-700 group-hover:scale-105" />
-                    <div className="absolute inset-0 bg-gradient-to-r from-navy via-navy/80 to-transparent" />
+                  <div className="mb-8 relative overflow-hidden rounded-2xl bg-gradient-to-r from-navy/95 to-navy/90 p-5 shadow-[0_12px_40px_-8px_rgba(6,14,103,0.35)]">
+                    <div className="absolute right-0 top-0 -mr-8 -mt-8 size-32 rounded-full bg-accent/10 blur-2xl" />
                     <div className="relative z-10">
-                      <div className="flex items-center gap-2 text-accent">
-                        <div className="size-1.5 animate-pulse rounded-full bg-accent" />
-                        <span className="text-[9px] font-black uppercase tracking-[0.2em]">Requesting</span>
+                      <div className="flex items-center justify-between gap-4">
+                        <div className="flex items-center gap-4">
+                          <div className="relative size-12 shrink-0 overflow-hidden rounded-xl shadow-lg">
+                            <img
+                              src={consultingService.image}
+                              alt=""
+                              className="h-full w-full object-cover"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2 mb-1">
+                              <span className="inline-flex items-center gap-1 rounded-full bg-accent/25 px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.15em] text-accent">
+                                <Briefcase size={9} /> Service
+                              </span>
+                              <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.15em] text-white/90">
+                                <Clock size={9} /> {consultingService.duration}
+                              </span>
+                            </div>
+                            <h4 className="font-display text-[14px] font-bold leading-tight text-white truncate">{consultingTitle}</h4>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[10px] font-bold text-white">
+                          <div className="size-1.5 animate-pulse rounded-full bg-accent" />
+                          Ready to Submit
+                        </div>
                       </div>
-                      <h4 className="mt-2 max-w-[80%] font-display text-[15px] font-bold leading-tight text-white">{consultingTitle}</h4>
-                      <div className="mt-4 flex flex-wrap items-center gap-3">
-                        <div className="flex items-center gap-2 rounded-lg bg-white/10 px-3 py-1.5 backdrop-blur-md">
-                          <Clock size={12} className="text-accent" />
-                          <span className="text-[11px] font-bold text-white/90">{consultingService.duration}</span>
-                        </div>
-                        <div className="flex items-center gap-2 rounded-lg bg-white/10 px-3 py-1.5 backdrop-blur-md">
-                          {deliveryMode === 'webinar' ? <Video size={12} className="text-violet-400" /> : <GraduationCap size={12} className="text-[#93b4ff]" />}
-                          <span className="text-[11px] font-bold text-white/90">{deliveryMode === 'webinar' ? 'Webinar' : 'On-Site'}</span>
-                        </div>
+                      <div className="mt-4 pt-4 border-t border-white/10 flex items-center gap-3">
+                        <span className="flex items-center gap-1.5 text-[11px] text-white/80">
+                          {deliveryMode === 'webinar' ? <Video size={12} className="text-violet-300" /> : <GraduationCap size={12} className="text-blue-300" />}
+                          {deliveryMode === 'webinar' ? 'Webinar' : 'On-Site'}
+                        </span>
+                        <span className="flex items-center gap-1.5 text-[11px] text-white/80">
+                          <Shield size={12} className="text-emerald-300" />
+                          Expert Team
+                        </span>
                       </div>
                     </div>
                   </div>
                 )}
 
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="rounded-[20px] border border-navy/5 bg-white p-5 shadow-sm">
-                    <div className="mb-4 flex items-center gap-2">
-                      <User size={12} className="text-accent" />
-                      <span className="text-[10px] font-black uppercase tracking-widest text-navy/60">Contact</span>
+                {/* Compact Review Grid */}
+                <div className="mb-8 grid gap-4 md:grid-cols-2">
+                  {/* Contact Details Card */}
+                  <div className="rounded-xl bg-white p-4 border border-navy/5 shadow-[0_4px_16px_rgba(6,14,103,0.08)]">
+                    <div className="mb-3 flex items-center gap-2">
+                      <div className="flex size-7 items-center justify-center rounded-lg bg-navy/10 text-navy">
+                        <User size={14} />
+                      </div>
+                      <h4 className="font-display text-[12px] font-bold text-navy">Contact Details</h4>
                     </div>
-                    <div className="space-y-3">
-                      <ReviewRow label="Full Name" value={fullName} />
-                      <ReviewRow label="Email" value={form.email} />
-                      <ReviewRow label="Phone" value={form.phone} />
-                      {form.organization && <ReviewRow label="Organisation" value={form.organization} />}
-                      {form.role && <ReviewRow label="Role" value={form.role} />}
+                    <div className="space-y-2.5">
+                      <CompactReviewRow label="Full Name" value={fullName} />
+                      <CompactReviewRow label="Email" value={form.email} />
+                      <CompactReviewRow label="Phone" value={form.phone} />
+                      {form.organization && <CompactReviewRow label="Organization" value={form.organization} />}
+                      {form.role && <CompactReviewRow label="Role" value={form.role} />}
                     </div>
                   </div>
-                  <div className="rounded-[20px] border border-navy/5 bg-white p-5 shadow-sm">
-                    <div className="mb-4 flex items-center gap-2">
-                      <Briefcase size={12} className="text-accent" />
-                      <span className="text-[10px] font-black uppercase tracking-widest text-navy/60">Project</span>
+
+                  {/* Project Details Card */}
+                  <div className="rounded-xl bg-white p-4 border border-navy/5 shadow-[0_4px_16px_rgba(6,14,103,0.08)]">
+                    <div className="mb-3 flex items-center gap-2">
+                      <div className="flex size-7 items-center justify-center rounded-lg bg-accent/10 text-accent">
+                        <Briefcase size={14} />
+                      </div>
+                      <h4 className="font-display text-[12px] font-bold text-navy">Project Details</h4>
                     </div>
-                    {form.note ? (
-                      <p className="text-[11px] font-semibold leading-relaxed text-navy">{form.note}</p>
-                    ) : (
-                      <p className="text-[12px] text-navy/60">No project description added</p>
-                    )}
+                    <div className="space-y-2.5">
+                      {form.note ? (
+                        <div className="py-1.5">
+                          <p className="text-[10px] font-medium text-navy/60 mb-1.5">Description</p>
+                          <p className="text-[11px] text-navy leading-relaxed max-h-12 overflow-hidden">{form.note}</p>
+                        </div>
+                      ) : (
+                        <div className="py-1.5">
+                          <p className="text-[10px] font-medium text-navy/60 mb-1.5">Description</p>
+                          <p className="text-[11px] text-navy/50">No additional details provided</p>
+                        </div>
+                      )}
+                      <div className="pt-2 border-t border-[#f8f9fc]">
+                        <p className="text-[10px] font-medium text-navy/60 mb-1">Next Steps</p>
+                        <p className="text-[10px] text-navy/70">Our team will contact you within 2 business days</p>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
-                <div className="rounded-2xl border border-amber-100/50 bg-amber-50/50 p-4">
-                  <p className="text-[11px] leading-relaxed text-navy/60">
-                    By submitting, you agree that the above details are accurate. A member of our consulting team will contact you at <span className="font-bold text-navy">{form.email}</span> within 2 business days with a tailored proposal.
-                  </p>
+                {/* Final Confirmation Notice */}
+                <div className="rounded-xl border border-amber-100 bg-gradient-to-r from-amber-50/70 to-amber-50/30 p-4">
+                  <div className="flex items-start gap-3">
+                    <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-600">
+                      <Shield size={16} />
+                    </div>
+                    <div>
+                      <p className="text-[11px] font-bold text-amber-800 mb-1">Ready to Submit?</p>
+                      <p className="text-[11px] text-amber-700/80">
+                        By clicking "Submit Inquiry", you confirm all details are accurate. 
+                        Our consulting team will review your request and contact you at <span className="font-bold text-amber-800">{form.email || 'your email'}</span> within 2 business days.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Summary Stats */}
+                <div className="mt-6 grid grid-cols-3 gap-3">
+                  <div className="rounded-lg bg-white p-3 text-center border border-navy/5">
+                    <p className="text-[9px] font-bold uppercase tracking-[0.15em] text-navy/50">Duration</p>
+                    <p className="mt-1 text-[12px] font-bold text-navy">{consultingService?.duration || 'Flexible'}</p>
+                  </div>
+                  <div className="rounded-lg bg-white p-3 text-center border border-navy/5">
+                    <p className="text-[9px] font-bold uppercase tracking-[0.15em] text-navy/50">Format</p>
+                    <p className="mt-1 text-[12px] font-bold text-navy">
+                      {deliveryMode === 'webinar' ? 'Webinar' : 'On-Site'}
+                    </p>
+                  </div>
+                  <div className="rounded-lg bg-white p-3 text-center border border-navy/5">
+                    <p className="text-[9px] font-bold uppercase tracking-[0.15em] text-navy/50">Status</p>
+                    <p className="mt-1 text-[12px] font-bold text-emerald-600">Pending Review</p>
+                  </div>
                 </div>
               </div>
             )}
 
-            {/* ══════ STEP 4 — Final Verification (training only) ══════ */}
-            {step === 4 && !isConsulting && (
-              <div className="px-6 py-6 pb-20 space-y-7">
-                <div className="mb-4">
-                  <div className="flex items-center gap-2">
-                    <div className="h-1 w-6 rounded-full bg-accent" />
-                    <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-accent">Step {step} of {totalSteps}</p>
+            {/* ══════ STEP 5 — Final Verification (training only) ══════ */}
+            {step === 5 && !isConsulting && (
+              <div className="px-6 py-6">
+                {/* Step Header */}
+                <div className="mb-8">
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className="flex size-9 items-center justify-center rounded-xl bg-accent/15 text-accent">
+                      <Check size={17} />
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-accent/80">Step {step} of {totalSteps}</p>
+                      <h3 className="mt-1 font-display text-[18px] font-bold text-navy">Review & Confirm</h3>
+                      <p className="mt-1 text-[13px] leading-relaxed text-navy/50">Verify all details before final submission.</p>
+                    </div>
                   </div>
-                  <h3 className="mt-2 font-display text-[18px] font-bold text-navy">Review Details</h3>
-                  <p className="mt-1 text-[13px] leading-relaxed text-navy/50">Verify everything is correct before final submission.</p>
                 </div>
 
+                {/* Course Summary Card */}
                 {course && (
-                  <div className="group relative overflow-hidden rounded-[24px] bg-navy p-5 shadow-[0_12px_40px_-8px_rgba(6,14,103,0.3)]">
-                    <img src={course.imageUrl || courseImageBySlug[course.slug]} alt="" className="absolute inset-0 h-full w-full object-cover opacity-25 mix-blend-overlay transition-transform duration-700 group-hover:scale-105" />
-                    <div className="absolute inset-0 bg-gradient-to-r from-navy via-navy/80 to-transparent" />
+                  <div className="mb-8 relative overflow-hidden rounded-2xl bg-gradient-to-r from-navy/95 to-navy/90 p-5 shadow-[0_12px_40px_-8px_rgba(6,14,103,0.35)]">
+                    <div className="absolute right-0 top-0 -mr-8 -mt-8 size-32 rounded-full bg-accent/10 blur-2xl" />
                     <div className="relative z-10">
-                      <div className="flex items-center gap-2 text-accent">
-                        <div className="size-1.5 rounded-full bg-accent animate-pulse" />
-                        <span className="text-[9px] font-black uppercase tracking-[0.2em]">Enrolling In</span>
-                      </div>
-                      <h4 className="mt-2 max-w-[80%] font-display text-[15px] font-bold leading-tight text-white">{course.title}</h4>
-                      <div className="mt-4 flex flex-wrap items-center gap-3">
-                        <div className="flex items-center gap-2 rounded-lg bg-white/10 px-3 py-1.5 backdrop-blur-md">
-                          <Clock size={12} className="text-accent" />
-                          <span className="text-[11px] font-bold text-white/90">{course.duration}</span>
+                      <div className="flex items-center justify-between gap-4">
+                        <div className="flex items-center gap-4">
+                          <div className="relative size-12 shrink-0 overflow-hidden rounded-xl shadow-lg">
+                            <img
+                              src={course.imageUrl || courseImageBySlug[course.slug]}
+                              alt={course.title}
+                              className="h-full w-full object-cover"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2 mb-1">
+                              <span className="inline-flex items-center gap-1 rounded-full bg-accent/25 px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.15em] text-accent">
+                                <GraduationCap size={9} /> Course
+                              </span>
+                              <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.15em] text-white/90">
+                                <Clock size={9} /> {course.duration}
+                              </span>
+                            </div>
+                            <h4 className="font-display text-[14px] font-bold leading-tight text-white truncate">{course.title}</h4>
+                          </div>
                         </div>
-                        <div className="flex items-center gap-2 rounded-lg bg-white/10 px-3 py-1.5 backdrop-blur-md">
-                          {deliveryMode === 'elearning' ? <Monitor size={12} className="text-emerald-400" />
-                            : deliveryMode === 'webinar' ? <Video size={12} className="text-violet-400" />
-                            : <GraduationCap size={12} className="text-[#93b4ff]" />}
-                          <span className="text-[11px] font-bold text-white/90">
+                        {transferAmount && (
+                          <div className="text-right">
+                            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/55">Total</p>
+                            <p className="mt-1 font-display text-[16px] font-bold text-white">{transferAmount}</p>
+                          </div>
+                        )}
+                      </div>
+                      <div className="mt-4 pt-4 border-t border-white/10 flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <span className="flex items-center gap-1.5 text-[11px] text-white/80">
+                            {deliveryMode === 'elearning' ? <Monitor size={12} className="text-emerald-300" />
+                              : deliveryMode === 'webinar' ? <Video size={12} className="text-violet-300" />
+                              : <GraduationCap size={12} className="text-blue-300" />}
                             {deliveryMode === 'elearning' ? 'E-Learning' : deliveryMode === 'webinar' ? 'Webinar' : 'Classroom'}
                           </span>
+                          {session && (
+                            <span className="flex items-center gap-1.5 text-[11px] text-white/80">
+                              <CalendarDays size={12} className="text-accent" />
+                              {new Date(session.startsAt).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}
+                            </span>
+                          )}
                         </div>
-                        {course.price && <div className="text-white/65 font-bold text-[11px] uppercase tracking-widest">{course.price}</div>}
+                        <div className="flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[10px] font-bold text-white">
+                          <div className="size-1.5 animate-pulse rounded-full bg-accent" />
+                          Ready to Confirm
+                        </div>
                       </div>
                     </div>
                   </div>
                 )}
 
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="rounded-[20px] bg-white p-5 border border-navy/5 shadow-sm">
-                    <div className="mb-4 flex items-center gap-2">
-                      <User size={12} className="text-accent" />
-                      <span className="text-[10px] font-black uppercase tracking-widest text-navy/60">Identity</span>
+                {/* Compact Review Grid */}
+                <div className="mb-8 grid gap-4 md:grid-cols-2">
+                  {/* Personal Details Card */}
+                  <div className="rounded-xl bg-white p-4 border border-navy/5 shadow-[0_4px_16px_rgba(6,14,103,0.08)]">
+                    <div className="mb-3 flex items-center gap-2">
+                      <div className="flex size-7 items-center justify-center rounded-lg bg-navy/10 text-navy">
+                        <User size={14} />
+                      </div>
+                      <h4 className="font-display text-[12px] font-bold text-navy">Your Details</h4>
                     </div>
-                    <div className="space-y-3">
-                      <ReviewRow label="Full Name" value={fullName} />
-                      <ReviewRow label="Email" value={form.email} />
-                      <ReviewRow label="Phone" value={form.phone} />
+                    <div className="space-y-2.5">
+                      <CompactReviewRow label="Name" value={fullName} />
+                      <CompactReviewRow label="Email" value={form.email} />
+                      <CompactReviewRow label="Phone" value={form.phone} />
+                      {form.organization && <CompactReviewRow label="Organization" value={form.organization} />}
+                      {form.role && <CompactReviewRow label="Role" value={form.role} />}
                     </div>
                   </div>
-                  <div className="rounded-[20px] bg-white p-5 border border-navy/5 shadow-sm">
-                    <div className="mb-4 flex items-center gap-2">
-                      <Banknote size={12} className="text-accent" />
-                      <span className="text-[10px] font-black uppercase tracking-widest text-navy/60">Payment</span>
+
+                  {/* Payment Details Card */}
+                  <div className="rounded-xl bg-white p-4 border border-navy/5 shadow-[0_4px_16px_rgba(6,14,103,0.08)]">
+                    <div className="mb-3 flex items-center gap-2">
+                      <div className="flex size-7 items-center justify-center rounded-lg bg-accent/10 text-accent">
+                        <CreditCard size={14} />
+                      </div>
+                      <h4 className="font-display text-[12px] font-bold text-navy">Payment</h4>
                     </div>
-                    <div className="space-y-3">
-                      <ReviewRow label="Method" value={pmLabel} accent />
-                      {transferAmount && <ReviewRow label="Amount" value={transferAmount} accent />}
-                      <ReviewRow label="Delivery" value={deliveryMode === 'elearning' ? 'E-Learning' : deliveryMode === 'webinar' ? 'Webinar' : 'Classroom'} />
-                      {form.txRef && <ReviewRow label="Ref ID" value={form.txRef} />}
-                      {form.screenshot && (
-                        <div className="flex items-center gap-1.5 text-[11px] font-bold text-emerald-600"><Check size={12} strokeWidth={3} /> Proof Attached</div>
+                    <div className="space-y-2.5">
+                      {selectedPaymentMethod && (
+                        <div className="flex items-center justify-between">
+                          <span className="text-[11px] text-navy/70">Method</span>
+                          <div className="flex items-center gap-1.5">
+                            {selectedPaymentMethod.logoUrl && (
+                              <img src={paymentLogoUrl(selectedPaymentMethod.logoUrl)} alt="" className="h-4 w-auto" />
+                            )}
+                            <span className="text-[11px] font-bold text-navy">{pmLabel}</span>
+                          </div>
+                        </div>
+                      )}
+                      {transferAmount && <CompactReviewRow label="Amount" value={transferAmount} accent />}
+                      {form.txRef && <CompactReviewRow label="Transaction ID" value={form.txRef} />}
+                      {form.screenshot ? (
+                        <div className="flex items-center justify-between">
+                          <span className="text-[11px] text-navy/70">Proof</span>
+                          <span className="flex items-center gap-1 text-[10px] font-bold text-emerald-600">
+                            <Check size={10} strokeWidth={3} /> Attached
+                          </span>
+                        </div>
+                      ) : (
+                        <div className="flex items-center justify-between">
+                          <span className="text-[11px] text-navy/70">Proof</span>
+                          <span className="text-[10px] text-rose-500">Required</span>
+                        </div>
                       )}
                     </div>
                   </div>
                 </div>
 
-                <div className="rounded-2xl bg-amber-50/50 p-4 border border-amber-100/50">
-                  <p className="text-[11px] leading-relaxed text-navy/60">
-                    By confirming, you agree that your details are accurate. A confirmation SMS will be sent to <span className="text-navy font-bold">{form.phone}</span> once our team verifies your payment within 24 hours.
-                  </p>
+                {/* Final Confirmation Notice */}
+                <div className="rounded-xl border border-amber-100 bg-gradient-to-r from-amber-50/70 to-amber-50/30 p-4">
+                  <div className="flex items-start gap-3">
+                    <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-600">
+                      <Shield size={16} />
+                    </div>
+                    <div>
+                      <p className="text-[11px] font-bold text-amber-800 mb-1">Ready to Confirm?</p>
+                      <p className="text-[11px] text-amber-700/80">
+                        By clicking "Confirm Booking", you agree that all details are accurate.
+                        We will email updates to <span className="font-bold text-amber-800">{form.email || 'your inbox'}</span>.
+                        Once payment is approved, you will receive a detailed email with next steps — please stay tuned!
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Summary Stats */}
+                <div className="mt-6 grid grid-cols-3 gap-3">
+                  <div className="rounded-lg bg-white p-3 text-center border border-navy/5">
+                    <p className="text-[9px] font-bold uppercase tracking-[0.15em] text-navy/50">Duration</p>
+                    <p className="mt-1 text-[12px] font-bold text-navy">{course?.duration || 'Flexible'}</p>
+                  </div>
+                  <div className="rounded-lg bg-white p-3 text-center border border-navy/5">
+                    <p className="text-[9px] font-bold uppercase tracking-[0.15em] text-navy/50">Format</p>
+                    <p className="mt-1 text-[12px] font-bold text-navy">
+                      {deliveryMode === 'elearning' ? 'E-Learning' : deliveryMode === 'webinar' ? 'Webinar' : 'Classroom'}
+                    </p>
+                  </div>
+                  <div className="rounded-lg bg-white p-3 text-center border border-navy/5">
+                    <p className="text-[9px] font-bold uppercase tracking-[0.15em] text-navy/50">Status</p>
+                    <p className="mt-1 text-[12px] font-bold text-emerald-600">Pending</p>
+                  </div>
                 </div>
               </div>
             )}
 
+            </>
+            )}
           </div>
 
           {/* ── Footer ── */}
+          {!showModal && (
           <footer className="shrink-0 border-t border-[#e2e8f5] bg-white px-6 py-3.5">
             {submitError && (
               <p className="mb-2 text-center text-[11px] font-semibold text-rose-600">{submitError}</p>
@@ -1059,21 +1520,10 @@ export function TrainingEnrollmentDrawer({
               </button>
             </div>
           </footer>
+          )}
 
         </div>
       </div>
-
-      {/* ── Confirmation modal ── */}
-      {showModal && (
-        <ConfirmationModal
-          onClose={() => { setShowModal(false); onClose() }}
-          phone={form.phone}
-          email={form.email}
-          referenceCode={referenceCode}
-          isConsulting={isConsulting}
-          consultingTitle={consultingTitle}
-        />
-      )}
 
       <AuthModal
         open={authModalOpen}
@@ -1086,6 +1536,62 @@ export function TrainingEnrollmentDrawer({
         }
       />
     </>
+  )
+}
+
+/* ─────────────── Delivery mode cards (photo backgrounds) ─────────────── */
+function DeliveryModeCards({ modes, deliveryMode, onPick }) {
+  return (
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      {modes.map((dm) => {
+        const cfg = MODE_SELECTOR_CONFIG[dm.mode]
+        const meta = DELIVERY_MODE_META[dm.mode]
+        if (!cfg || !meta) return null
+        const { Icon } = cfg
+        const isActive = deliveryMode === dm.mode
+        return (
+          <button
+            key={dm.mode}
+            type="button"
+            onClick={() => onPick(dm.mode)}
+            className={cx(
+              'group relative overflow-hidden rounded-2xl text-left transition-all duration-300 focus:outline-none',
+              isActive ? cfg.activeClass : cfg.inactiveClass,
+            )}
+            style={{ aspectRatio: '4/3' }}
+          >
+            <img
+              src={meta.image}
+              alt=""
+              className={cx(
+                'absolute inset-0 h-full w-full object-cover transition-transform duration-500',
+                isActive ? 'scale-105 brightness-110' : 'group-hover:scale-105',
+              )}
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-navy via-navy/75 to-navy/30" />
+            <div className={cx(
+              'absolute inset-0 transition-opacity duration-300',
+              isActive ? 'bg-accent/20 mix-blend-multiply opacity-100' : 'bg-navy/10 opacity-0 group-hover:opacity-100',
+            )} />
+            {isActive && (
+              <div className="absolute right-2.5 top-2.5 flex size-6 items-center justify-center rounded-full bg-accent shadow-lg">
+                <Check size={11} className="text-white" strokeWidth={3} />
+              </div>
+            )}
+            <div className="absolute inset-x-0 bottom-0 p-3.5">
+              <div className="flex items-center gap-2 text-white">
+                <Icon size={16} className="text-accent" />
+                <span className="font-display text-[12px] font-bold">{dm.label}</span>
+              </div>
+              <p className="mt-1 text-[10px] font-medium text-white/70">{meta.tagline}</p>
+              {dm.duration && (
+                <p className="mt-1.5 text-[9px] font-bold uppercase tracking-wider text-white/45">{dm.duration}</p>
+              )}
+            </div>
+          </button>
+        )
+      })}
+    </div>
   )
 }
 
@@ -1111,6 +1617,55 @@ function ModernField({ label, icon: Icon, required, ...props }) {
         <div className={cx(
           'absolute inset-x-4 bottom-0 h-[2px] bg-gradient-to-r from-transparent via-accent to-transparent opacity-0 blur-[2px] transition-all duration-500',
           focused && 'opacity-60 scale-x-100', !focused && 'scale-x-0',
+        )} />
+      </div>
+    </div>
+  )
+}
+
+/* ─────────────── EnhancedField ─────────────── */
+function EnhancedField({ label, icon: Icon, required, description, ...props }) {
+  const [focused, setFocused] = useState(false)
+  const [hovered, setHovered] = useState(false)
+  
+  return (
+    <div 
+      className="group relative"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+    >
+      <div className="flex items-center justify-between mb-2">
+        <label className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.15em] text-navy/70">
+          {Icon && <Icon size={12} className={cx('transition-colors', focused ? 'text-accent' : 'text-navy/50')} />}
+          {label}
+          {required && <span className="text-rose-500 ml-0.5">*</span>}
+        </label>
+        {description && (
+          <span className={cx(
+            'text-[9px] text-navy/40 transition-opacity duration-300',
+            hovered || focused ? 'opacity-100' : 'opacity-0'
+          )}>
+            {description}
+          </span>
+        )}
+      </div>
+      <div className="relative">
+        <input
+          {...props}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          className={cx(
+            'h-12 w-full rounded-xl border-2 bg-white px-4 text-[14px] font-medium text-navy outline-none transition-all duration-300',
+            focused 
+              ? 'border-accent/50 shadow-[0_4px_20px_rgba(250,115,4,0.12)] bg-white' 
+              : hovered
+              ? 'border-navy/20 shadow-[0_2px_12px_rgba(6,14,103,0.06)]'
+              : 'border-[#eef0f8]'
+          )}
+        />
+        <div className={cx(
+          'absolute inset-x-0 -bottom-1 h-[3px] bg-gradient-to-r from-transparent via-accent to-transparent opacity-0 blur-[3px] transition-all duration-500',
+          focused && 'opacity-70 scale-x-100', !focused && 'scale-x-0',
         )} />
       </div>
     </div>
@@ -1159,6 +1714,117 @@ function ProofUploadSection({ label, placeholder, form, set, handleFile, fileRef
   )
 }
 
+/* ─────────────── EnhancedProofUploadSection ─────────────── */
+function EnhancedProofUploadSection({ label, placeholder, description, form, set, handleFile, fileRef, setForm }) {
+  return (
+    <div className="rounded-2xl bg-white p-6 border border-navy/5 shadow-[0_8px_30px_rgba(6,14,103,0.08)]">
+      <div className="mb-6 flex items-center gap-3">
+        <div className="flex size-10 items-center justify-center rounded-xl bg-[#8b5cf6] text-white shadow-[0_4px_12px_rgba(139,92,246,0.25)]">
+          <FileText size={18} />
+        </div>
+        <div>
+          <h4 className="font-display text-[14px] font-bold text-navy">Transaction Details</h4>
+          <p className="mt-1 text-[12px] text-navy/50">Provide proof of your payment</p>
+        </div>
+      </div>
+      
+      <div className="space-y-6">
+        {/* Transaction Reference */}
+        <div>
+          <label className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.15em] text-navy/70 mb-3">
+            <FileText size={12} className="text-navy/50" />
+            {label}
+          </label>
+          <div className="relative">
+            <input
+              value={form.txRef}
+              onChange={set('txRef')}
+              placeholder={placeholder}
+              className="h-12 w-full rounded-xl border-2 border-[#eef0f8] bg-white px-4 text-[14px] font-medium text-navy outline-none transition-all duration-300 placeholder:text-navy/40 focus:border-[#8b5cf6]/40 focus:shadow-[0_4px_16px_rgba(139,92,246,0.08)]"
+            />
+            {description && (
+              <p className="mt-2 text-[10px] text-navy/40">{description}</p>
+            )}
+          </div>
+        </div>
+
+        {/* Screenshot Upload */}
+        <div>
+          <label className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.15em] text-navy/70 mb-3">
+            <Upload size={12} className="text-navy/50" />
+            Payment Proof Screenshot
+          </label>
+          <input ref={fileRef} type="file" accept="image/*" onChange={handleFile} className="hidden" />
+          
+          {form.screenshot ? (
+            <div className="rounded-xl border-2 border-emerald-200 bg-emerald-50/50 p-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-emerald-500 text-white">
+                    <ZoomIn size={16} />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[12px] font-bold text-emerald-800 truncate">{form.screenshot.name}</p>
+                    <p className="text-[10px] text-emerald-700/80">
+                      {(form.screenshot.size / 1024).toFixed(1)} KB • Uploaded
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setForm((f) => ({ ...f, screenshot: null }))}
+                  className="flex size-8 items-center justify-center rounded-lg bg-white text-rose-500 hover:bg-rose-50 transition"
+                >
+                  <X size={14} />
+                </button>
+              </div>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => fileRef.current?.click()}
+              className="group w-full rounded-xl border-2 border-dashed border-[#d5dff0] bg-[#f7f9fd] p-6 transition-all duration-300 hover:border-[#8b5cf6]/40 hover:shadow-[0_4px_16px_rgba(139,92,246,0.08)]"
+            >
+              <div className="flex flex-col items-center justify-center gap-3">
+                <div className="flex size-12 items-center justify-center rounded-full bg-[#8b5cf6]/10 text-[#8b5cf6] group-hover:bg-[#8b5cf6]/20 transition">
+                  <Upload size={20} />
+                </div>
+                <div className="text-center">
+                  <p className="text-[13px] font-bold text-navy">Upload Payment Screenshot</p>
+                  <p className="mt-1 text-[11px] text-navy/50">
+                    Take a screenshot of your successful payment confirmation
+                  </p>
+                </div>
+              </div>
+            </button>
+          )}
+        </div>
+
+        {/* Upload Instructions */}
+        {!form.screenshot && (
+          <div className="rounded-lg bg-[#f4f6fc] p-3">
+            <p className="text-[10px] font-bold text-navy/60 mb-1">Upload Tips:</p>
+            <ul className="text-[10px] text-navy/50 space-y-1">
+              <li className="flex items-start gap-1.5">
+                <Check size={10} className="text-emerald-500 mt-0.5 shrink-0" />
+                <span>Screenshot should show transaction ID, amount, and date</span>
+              </li>
+              <li className="flex items-start gap-1.5">
+                <Check size={10} className="text-emerald-500 mt-0.5 shrink-0" />
+                <span>Make sure all text is clear and readable</span>
+              </li>
+              <li className="flex items-start gap-1.5">
+                <Check size={10} className="text-emerald-500 mt-0.5 shrink-0" />
+                <span>Accepted formats: PNG, JPG, JPEG (max 5MB)</span>
+              </li>
+            </ul>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
 /* ─────────────── ReviewRow ─────────────── */
 function ReviewRow({ label, value, accent }) {
   return (
@@ -1171,50 +1837,87 @@ function ReviewRow({ label, value, accent }) {
   )
 }
 
-/* ─────────────── Confirmation Modal ─────────────── */
-function ConfirmationModal({ onClose, phone, email, referenceCode, isConsulting, consultingTitle }) {
+/* ─────────────── CompactReviewRow ─────────────── */
+/* ─────────────── In-drawer success (email + QR) ─────────────── */
+function EnrollmentSuccessView({
+  email,
+  referenceCode,
+  isConsulting,
+  consultingTitle,
+  isAuthenticated,
+  onClose,
+  onMyLearning,
+}) {
+  const qrPayload = referenceCode ? `Afriosh Ref: ${referenceCode}` : `Afriosh enrollment — ${email}`
+  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=8&data=${encodeURIComponent(qrPayload)}`
+
   return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center p-5">
-      <div className="absolute inset-0 bg-navy/65 backdrop-blur-[5px]" />
-      <div className="relative z-10 w-full max-w-[420px] overflow-hidden rounded-3xl bg-white shadow-[0_24px_70px_rgba(6,14,103,0.28)]">
-        <div className="h-1.5 w-full" style={{ background: 'linear-gradient(90deg, #fa7304 0%, #ffc17a 100%)' }} />
-        <div className="px-7 pb-7 pt-6 text-center">
-          <div className={cx('mx-auto flex size-16 items-center justify-center rounded-full', isConsulting ? 'bg-orange-50 text-accent' : 'bg-amber-50 text-amber-500')}>
-            {isConsulting ? <Briefcase size={28} /> : <Clock size={28} />}
-          </div>
-          <h3 className="mt-4 font-display text-[16px] font-bold text-navy">
-            {isConsulting ? 'Inquiry received!' : 'Booking received!'}
-          </h3>
-          {referenceCode && <p className="mt-2 font-mono text-sm font-bold text-accent">{referenceCode}</p>}
-          {isConsulting && consultingTitle && <p className="mt-1 text-[12px] font-semibold text-navy/60">{consultingTitle}</p>}
-          <p className="mt-2 text-[13px] leading-relaxed text-navy/50">
-            {isConsulting
-              ? 'Our consulting team has received your request and will review it promptly.'
-              : 'Your application is submitted. Our team is now reviewing your payment — this usually takes less than 24 hours.'}
-          </p>
-          <div className={cx('mx-auto mt-4 inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-[11px] font-bold border',
-            isConsulting ? 'bg-orange-50 border-orange-200 text-orange-700' : 'bg-amber-50 border-amber-200 text-amber-700')}>
-            <span className={cx('size-1.5 animate-pulse rounded-full', isConsulting ? 'bg-orange-500' : 'bg-amber-500')} />
-            {isConsulting ? 'Under review' : 'Payment under review'}
-          </div>
-          <div className="mt-5 rounded-2xl bg-[#f4f6fc] p-4 text-left space-y-3">
-            <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-navy/32">What happens next</p>
-            {(isConsulting
-              ? ['Our team reviews your inquiry (within 2 business days)', `We'll reach out to ${email || 'your email'} with a tailored proposal`, 'A dedicated consultant is assigned to your project']
-              : ['Our team verifies your payment (within 24 hrs)', `You'll receive an SMS confirmation to ${phone || 'your number'}`, 'Your seat is officially reserved after SMS']
-            ).map((item, i) => (
-              <div key={i} className="flex items-start gap-3">
-                <div className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-navy text-white text-[9px] font-bold">{i + 1}</div>
-                <p className="text-[12px] leading-relaxed text-navy/58">{item}</p>
-              </div>
-            ))}
-          </div>
-          <button type="button" onClick={onClose}
-            className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-navy py-3 text-[13px] font-bold text-white transition hover:bg-[#0c157f]">
-            Got it — close <ArrowRight size={13} />
-          </button>
-        </div>
+    <div className="flex flex-col items-center px-6 py-10 pb-16 text-center">
+      <div className="flex size-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 shadow-inner">
+        <Check size={32} strokeWidth={2.5} />
       </div>
+      <h3 className="mt-5 font-display text-xl font-bold text-navy">
+        {isConsulting ? 'Inquiry received!' : 'Booking received!'}
+      </h3>
+      {referenceCode && (
+        <p className="mt-2 font-mono text-sm font-bold tracking-wide text-accent">{referenceCode}</p>
+      )}
+      {isConsulting && consultingTitle && (
+        <p className="mt-1 text-[12px] font-semibold text-navy/55">{consultingTitle}</p>
+      )}
+
+      <div className="mt-8 rounded-2xl border border-line bg-white p-5 shadow-sm">
+        <img src={qrUrl} alt="Enrollment reference QR code" width={180} height={180} className="mx-auto rounded-lg" />
+        <p className="mt-3 text-[10px] font-bold uppercase tracking-wider text-navy/40">Your reference</p>
+      </div>
+
+      <div className="mt-8 max-w-md space-y-3 text-left">
+        <div className="flex gap-3 rounded-2xl border border-emerald-100 bg-emerald-50/80 p-4">
+          <Mail size={20} className="mt-0.5 shrink-0 text-emerald-600" />
+          <div>
+            <p className="text-sm font-bold text-navy">Check your email</p>
+            <p className="mt-1 text-[13px] leading-relaxed text-navy/60">
+              We have sent a confirmation to <span className="font-semibold text-navy">{email || 'your inbox'}</span>.
+              Please check your inbox and spam folder.
+            </p>
+          </div>
+        </div>
+        {!isConsulting && (
+          <p className="rounded-2xl border border-line bg-white p-4 text-[13px] leading-relaxed text-navy/60">
+            Once your payment is approved, you will receive a detailed email with classroom location,
+            session details, or dashboard access. Please stay tuned!
+          </p>
+        )}
+        {isConsulting && (
+          <p className="rounded-2xl border border-line bg-white p-4 text-[13px] leading-relaxed text-navy/60">
+            Our consulting team will review your request and email you within 2 business days.
+          </p>
+        )}
+      </div>
+
+      <div className="mt-10 flex w-full max-w-sm flex-col gap-3 sm:flex-row">
+        <button type="button" onClick={onClose}
+          className="flex-1 rounded-xl border-2 border-line bg-white py-3 text-sm font-bold text-navy transition hover:border-navy/20">
+          Close drawer
+        </button>
+        {!isConsulting && (
+          <button type="button" onClick={onMyLearning}
+            className="flex-1 rounded-xl bg-navy py-3 text-sm font-bold text-white transition hover:bg-navy/90">
+            {isAuthenticated ? 'My learning' : 'Sign in for more'}
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function CompactReviewRow({ label, value, accent }) {
+  return (
+    <div className="flex items-center justify-between gap-3 py-1.5 border-b border-[#f8f9fc] last:border-0">
+      <span className="text-[10px] font-medium text-navy/60 truncate">{label}</span>
+      <span className={cx('text-[11px] font-bold text-right truncate', accent ? 'text-accent' : 'text-navy')}>
+        {value || '—'}
+      </span>
     </div>
   )
 }

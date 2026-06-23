@@ -479,7 +479,6 @@ export function ServiceDetailPage({ type }) {
           defaultMode="classroom"
           availableModes={service.deliveryModes}
           defaultServiceId={id}
-          guestClassroomOnly
         />
       ) : (
         <ConsultingEnquiryDrawer
