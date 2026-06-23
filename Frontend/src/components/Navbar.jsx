@@ -6,6 +6,7 @@ import {
 } from 'lucide-react'
 import { useCatalog } from '../context/CatalogContext.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
+import { useSignOut } from '../hooks/useSignOut.js'
 import { AccountMenu } from './AccountMenu.jsx'
 import { useFocusTrap } from '../hooks/useFocusTrap.js'
 
@@ -591,7 +592,8 @@ function NavbarContent({ pathname, isOverlay, onGetCertified, onMenuToggle }) {
 function MobileMenu({ open, onClose, pathname, onGetCertified }) {
   const navigate = useNavigate()
   const { training, consulting } = useCatalog()
-  const { isAuthenticated, user, logout } = useAuth()
+  const { isAuthenticated, user } = useAuth()
+  const signOut = useSignOut()
   const [q, setQ] = useState('')
   const panelRef = useRef(null)
   useFocusTrap(panelRef, open)
@@ -718,12 +720,13 @@ function MobileMenu({ open, onClose, pathname, onGetCertified }) {
               <p className="px-1 pb-1 text-[11px] font-bold uppercase tracking-wider text-white/40">
                 {user?.firstName ? `Hi, ${user.firstName}` : 'Account'}
               </p>
+              <Link to="/my-learning" onClick={onClose} className="block rounded-xl px-4 py-2.5 text-[14px] font-semibold text-white/85 transition hover:bg-white/[0.08]">My Learning</Link>
               <Link to="/account" onClick={onClose} className="block rounded-xl px-4 py-2.5 text-[14px] font-semibold text-white/85 transition hover:bg-white/[0.08]">My Account</Link>
               <Link to="/account/submissions" onClick={onClose} className="block rounded-xl px-4 py-2.5 text-[14px] font-semibold text-white/85 transition hover:bg-white/[0.08]">My Submissions</Link>
               {(user?.role === 'admin' || user?.role === 'staff') && (
                 <Link to="/dashboard" onClick={onClose} className="block rounded-xl px-4 py-2.5 text-[14px] font-semibold text-white/85 transition hover:bg-white/[0.08]">Admin Dashboard</Link>
               )}
-              <button type="button" onClick={() => { onClose(); logout() }} className="block w-full rounded-xl px-4 py-2.5 text-left text-[14px] font-semibold text-danger/90 transition hover:bg-danger/10">Sign out</button>
+              <button type="button" onClick={() => { onClose(); signOut() }} className="block w-full rounded-xl px-4 py-2.5 text-left text-[14px] font-semibold text-danger/90 transition hover:bg-danger/10">Sign out</button>
             </>
           ) : (
             <Link to="/login" onClick={onClose} className="flex items-center justify-center gap-2 rounded-xl border-2 border-white/25 py-3 text-[14px] font-bold text-white transition hover:bg-white/10">

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Search } from 'lucide-react'
 import { Navbar } from '../components/Navbar.jsx'
 import { Footer } from '../components/Footer.jsx'
@@ -6,6 +7,8 @@ import { TrainingPageHero } from '../components/training/TrainingPageHero.jsx'
 import { ServiceCard } from '../components/ui/ServiceCard.jsx'
 import { TrainingEnrollmentDrawer } from '../components/training/TrainingEnrollmentDrawer.jsx'
 import { useCatalog } from '../context/CatalogContext.jsx'
+import { useAuth } from '../context/AuthContext.jsx'
+import { startPublicTrainingEnrollment } from '../lib/trainingEnrollmentFlow.js'
 
 // ── Filter definitions (counts derived from the live catalog) ──────────────────
 const lvl = (list, level) => list.filter(c => (c.level || '').toLowerCase() === level).length
@@ -82,11 +85,12 @@ function EmptyState({ onReset }) {
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 export function TrainingServicesPage() {
+  const navigate = useNavigate()
+  const { isAuthenticated } = useAuth()
   const [levelFilter, setLevelFilter] = useState('all')
   const [modeFilter,  setModeFilter]  = useState('all')
 
   const [drawerOpen,      setDrawerOpen]      = useState(false)
-  const [drawerMode,      setDrawerMode]      = useState(null)
   const [drawerModes,     setDrawerModes]     = useState(null)
   const [drawerServiceId, setDrawerServiceId] = useState(null)
 
@@ -95,10 +99,18 @@ export function TrainingServicesPage() {
   const MODE_FILTERS = useMemo(() => buildModeFilters(courses), [courses])
 
   function openDrawer(mode = null, modes = null, serviceId = null) {
-    setDrawerMode(mode)
-    setDrawerModes(modes)
-    setDrawerServiceId(serviceId)
-    setDrawerOpen(true)
+    startPublicTrainingEnrollment({
+      mode,
+      modes,
+      serviceId,
+      isAuthenticated,
+      navigate,
+      openClassroomDrawer: ({ serviceId: sid, modes: classroomModes }) => {
+        setDrawerModes(classroomModes)
+        setDrawerServiceId(sid)
+        setDrawerOpen(true)
+      },
+    })
   }
 
   const visible = applyFilters(courses, levelFilter, modeFilter)
@@ -208,9 +220,10 @@ export function TrainingServicesPage() {
       <TrainingEnrollmentDrawer
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
-        defaultMode={drawerMode}
+        defaultMode="classroom"
         availableModes={drawerModes}
         defaultServiceId={drawerServiceId}
+        guestClassroomOnly
       />
     </div>
   )

@@ -1,4 +1,4 @@
-const { pool } = require('../config/db');
+const { prisma } = require('../config/db');
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_RE = /^\+?[0-9]{6,15}$/;
@@ -30,16 +30,21 @@ const createContactMessage = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'Please correct the highlighted fields', errors });
     }
 
-    const [result] = await pool.query(
-      `INSERT INTO contact_messages (user_id, name, email, phone, company, subject, message)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      [req.user?.sub ?? null, fullName, email.toLowerCase(), phone || null, company || null, subject, message]
-    );
+    const created = await prisma.contactMessage.create({
+      data: {
+        name: fullName,
+        email: email.toLowerCase(),
+        phone: phone || null,
+        company: company || null,
+        subject,
+        message,
+      },
+    });
 
     return res.status(201).json({
       success: true,
       message: 'Message sent successfully',
-      contactMessage: { id: result.insertId },
+      contactMessage: { id: created.id },
     });
   } catch (error) {
     return next(error);

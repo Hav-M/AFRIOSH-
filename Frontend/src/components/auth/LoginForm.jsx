@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowRight, Eye, EyeOff, Lock, Mail } from 'lucide-react'
 import { ApiError } from '../../lib/api.js'
 import { useAuth } from '../../context/AuthContext.jsx'
+import { getUserHomePath } from '../../lib/authRoutes.js'
 import { loginFields } from '../../constants/loginForm.js'
 
 const initialState = Object.fromEntries(loginFields.map((f) => [f.name, '']))
@@ -37,14 +38,14 @@ export function LoginForm() {
 
     try {
       const user = await login(formData.email, formData.password, rememberMe)
-      // Honour an explicit return path, else route by role.
-      const fallback = user.role === 'admin' || user.role === 'staff' ? '/dashboard' : '/account'
-      navigate(from || fallback, { replace: true })
+      navigate(from || getUserHomePath(user), { replace: true })
     } catch (err) {
-      const message =
-        err instanceof ApiError
-          ? err.message
-          : 'Unable to sign in. Please check your credentials and try again.'
+      let message = 'Unable to sign in. Please check your credentials and try again.'
+      if (err instanceof ApiError) {
+        message = err.message
+      } else if (err instanceof TypeError) {
+        message = 'Cannot reach the server. Make sure the backend is running on port 5000.'
+      }
       setError(message)
     } finally {
       setIsSubmitting(false)

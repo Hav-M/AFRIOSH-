@@ -10,10 +10,12 @@ import { CtaSection } from '../components/CtaSection.jsx'
 import { Footer } from '../components/Footer.jsx'
 import { TrainingEnrollmentDrawer } from '../components/training/TrainingEnrollmentDrawer.jsx'
 import { ConsultingEnquiryDrawer } from '../components/consulting/ConsultingEnquiryDrawer.jsx'
+import { startPublicTrainingEnrollment } from '../lib/trainingEnrollmentFlow.js'
 
 export function HomePage() {
+  const navigate = useNavigate()
+  const location = useLocation()
   const [trainingDrawerOpen, setTrainingDrawerOpen] = useState(false)
-  const [drawerMode, setDrawerMode] = useState(null)
   const [drawerModes, setDrawerModes] = useState(null)
   const [drawerServiceId, setDrawerServiceId] = useState(null)
 
@@ -21,9 +23,6 @@ export function HomePage() {
   const [consultingMode, setConsultingMode] = useState(null)
   const [consultingModes, setConsultingModes] = useState(null)
   const [consultingServiceId, setConsultingServiceId] = useState(null)
-
-  const location = useLocation()
-  const navigate = useNavigate()
 
   // Open the training drawer when navigated here with router state (then clear it).
   /* eslint-disable react-hooks/set-state-in-effect */
@@ -40,12 +39,21 @@ export function HomePage() {
       setConsultingModes(modes)
       setConsultingServiceId(serviceId)
       setConsultingDrawerOpen(true)
-    } else {
-      setDrawerMode(mode)
-      setDrawerModes(modes)
-      setDrawerServiceId(serviceId)
-      setTrainingDrawerOpen(true)
+      return
     }
+
+    startPublicTrainingEnrollment({
+      mode,
+      modes,
+      serviceId,
+      isAuthenticated: false,
+      navigate,
+      openClassroomDrawer: ({ serviceId: sid, modes: classroomModes }) => {
+        setDrawerModes(classroomModes)
+        setDrawerServiceId(sid)
+        setTrainingDrawerOpen(true)
+      },
+    })
   }
 
   return (
@@ -56,15 +64,15 @@ export function HomePage() {
       <AboutSection />
       <WhatWeOfferSection onGetCertified={openDrawer} />
       <WhyChooseUsSection />
-      {/* Team section — hidden temporarily */}
       <CtaSection />
       <Footer />
       <TrainingEnrollmentDrawer
         open={trainingDrawerOpen}
         onClose={() => setTrainingDrawerOpen(false)}
-        defaultMode={drawerMode}
+        defaultMode="classroom"
         availableModes={drawerModes}
         defaultServiceId={drawerServiceId}
+        guestClassroomOnly
       />
       <ConsultingEnquiryDrawer
         open={consultingDrawerOpen}

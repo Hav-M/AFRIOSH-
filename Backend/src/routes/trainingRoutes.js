@@ -8,6 +8,8 @@ const {
   updateEnrollment,
   getDashboardStats,
   getEnrollmentProofUrl,
+  listMyEnrollments,
+  getMyEnrollment,
 } = require('../controllers/trainingController');
 const {
   listAdminCourses,
@@ -20,6 +22,7 @@ const {
   updateSession,
   deleteSession,
   getPaymentStats,
+  getFinanceStats,
 } = require('../controllers/trainingAdminController');
 const { requireAuth, optionalAuth } = require('../middleware/authMiddleware');
 const { requireAdmin } = require('../middleware/requireAdmin');
@@ -32,8 +35,12 @@ const admin = [requireAuth, requireAdmin];
 router.get('/catalog', listPublicCatalog);
 router.post('/enrollments', formLimiter, uploadProof.single('screenshot'), optionalAuth, createEnrollment);
 
+router.get('/my-enrollments', requireAuth, listMyEnrollments);
+router.get('/my-enrollments/:id', requireAuth, getMyEnrollment);
+
 router.get('/admin/stats', ...admin, getDashboardStats);
 router.get('/admin/payments/stats', ...admin, getPaymentStats);
+router.get('/admin/finance/stats', ...admin, getFinanceStats);
 
 router.get('/admin/courses', ...admin, listAdminCourses);
 router.post('/admin/courses', ...admin, createCourse);
