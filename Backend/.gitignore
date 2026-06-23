@@ -5,3 +5,5 @@ dist
 coverage
 uploads/**/*
 !uploads/**/.gitkeep
+
+/src/generated/prisma

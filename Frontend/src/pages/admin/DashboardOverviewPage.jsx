@@ -1,16 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  GraduationCap,
-  Clock,
-  CheckCircle2,
-  AlertCircle,
-  ChevronRight,
-  Calendar,
+  GraduationCap, Clock, CheckCircle2, ChevronRight, Calendar, ArrowRight,
 } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { fetchDashboardStats } from '../../lib/trainingApi.js'
 import { Loading } from '../../components/admin/training/States.jsx'
+import { DashboardCard, DashboardPageHeader } from '../../components/dashboard/DashboardPageHeader.jsx'
 
 const STATUS_LABELS = {
   pending: 'Pending',
@@ -30,42 +26,37 @@ export function DashboardOverviewPage() {
   useEffect(() => {
     if (!token) return
     let cancelled = false
-
     fetchDashboardStats(token)
       .then((data) => {
         if (cancelled) return
         setStats(data.stats)
         setRecent(data.recentEnrollments || [])
       })
-      .catch((err) => {
-        if (!cancelled) setError(err.message || 'Could not load dashboard')
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false)
-      })
-
+      .catch((err) => { if (!cancelled) setError(err.message || 'Could not load dashboard') })
+      .finally(() => { if (!cancelled) setLoading(false) })
     return () => { cancelled = true }
   }, [token])
 
-  const statCards = stats
-    ? [
-        { label: 'Total enrollments', value: stats.totalEnrollments, icon: GraduationCap, color: 'bg-blue-500' },
-        { label: 'Pending review', value: stats.pendingCount, icon: Clock, color: 'bg-amber-500' },
-        { label: 'Payment verified', value: stats.paymentVerifiedCount, icon: AlertCircle, color: 'bg-indigo-500' },
-        { label: 'Approved seats', value: stats.approvedCount, icon: CheckCircle2, color: 'bg-emerald-500' },
-      ]
-    : []
+  const statCards = stats ? [
+    { label: 'Total enrollments', value: stats.totalEnrollments, icon: GraduationCap, accent: '#1a56db' },
+    { label: 'Pending verification', value: stats.pendingCount, icon: Clock, accent: '#d97706' },
+    { label: 'Approved', value: (stats.approvedCount ?? 0) + (stats.paymentVerifiedCount ?? 0), icon: CheckCircle2, accent: '#059669' },
+    { label: 'Upcoming sessions', value: stats.upcomingSessions, icon: Calendar, accent: '#6366f1' },
+  ] : []
+
+  const quickActions = [
+    { to: '/dashboard/training/enrollments?status=pending', label: 'Verify pending enrollments', count: stats?.pendingCount, tone: 'amber' },
+    { to: '/dashboard/training/finance', label: 'View finance dashboard', tone: 'navy' },
+    { to: '/dashboard/training/courses', label: 'Manage courses & sessions', tone: 'navy' },
+  ]
 
   return (
-    <div className="space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div>
-        <h1 className="font-display text-2xl font-bold tracking-tight text-navy lg:text-3xl">
-          Welcome back, {user?.firstName || 'Admin'}
-        </h1>
-        <p className="mt-2 font-medium text-navy/50">
-          Training enrollment overview from your database.
-        </p>
-      </div>
+    <div className="space-y-8">
+      <DashboardPageHeader
+        eyebrow="Admin"
+        title={`Welcome back, ${user?.firstName || 'Admin'}`}
+        description="Training operations — enrollments, finance, and catalog."
+      />
 
       {error && (
         <p className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</p>
@@ -75,97 +66,80 @@ export function DashboardOverviewPage() {
         <Loading label="Loading stats…" />
       ) : (
         <>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {statCards.map((stat) => (
-              <div
-                key={stat.label}
-                className="rounded-3xl border border-line/60 bg-white p-6"
-              >
-                <div className={`flex size-12 items-center justify-center rounded-2xl ${stat.color} bg-opacity-10`}>
-                  <stat.icon className={`size-6 ${stat.color.replace('bg-', 'text-')}`} />
-                </div>
-                <p className="mt-5 text-sm font-semibold uppercase tracking-wider text-navy/70">{stat.label}</p>
-                <h3 className="mt-1 font-display text-2xl font-bold text-navy">{stat.value}</h3>
-              </div>
-            ))}
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {statCards.map((stat) => {
+              const Icon = stat.icon
+              return (
+                <DashboardCard key={stat.label} className="p-5">
+                  <div className="h-1 w-10 rounded-full" style={{ background: stat.accent }} />
+                  <div className="mt-4 flex size-10 items-center justify-center rounded-xl bg-navy/5 text-navy">
+                    <Icon size={18} />
+                  </div>
+                  <p className="mt-4 text-[11px] font-bold uppercase tracking-wider text-navy/45">{stat.label}</p>
+                  <p className="mt-1 font-display text-2xl font-bold text-navy">{stat.value}</p>
+                </DashboardCard>
+              )
+            })}
           </div>
 
-          <div className="grid gap-8 lg:grid-cols-3">
-            <div className="lg:col-span-2 space-y-4">
-              <div className="flex items-center justify-between px-2">
+          <div className="grid gap-6 lg:grid-cols-3">
+            <div className="space-y-4 lg:col-span-2">
+              <div className="flex items-center justify-between">
                 <h2 className="font-display text-lg font-bold text-navy">Recent enrollments</h2>
                 <Link to="/dashboard/training/enrollments" className="text-sm font-bold text-accent hover:underline">
-                  Manage all
+                  View all
                 </Link>
               </div>
-
-              <div className="overflow-hidden rounded-3xl border border-line/60 bg-white shadow-sm">
+              <DashboardCard>
                 {recent.length === 0 ? (
                   <p className="p-6 text-sm text-navy/50">No enrollments yet.</p>
                 ) : (
-                  <div className="divide-y divide-line/40">
+                  <div className="divide-y divide-line">
                     {recent.map((item) => (
-                      <div
-                        key={item.id}
-                        className="flex items-center gap-4 p-4"
-                      >
-                        <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-navy/5 text-navy/60">
+                      <div key={item.id} className="flex items-center gap-4 p-4">
+                        <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent">
                           <GraduationCap size={18} />
                         </div>
-                        <div className="flex-1 min-w-0">
+                        <div className="min-w-0 flex-1">
                           <p className="truncate text-sm font-bold text-navy">
-                            {item.traineeName}{' '}
-                            <span className="font-medium text-navy/60">— {item.courseTitle}</span>
+                            {item.traineeName} <span className="font-medium text-navy/55">— {item.courseTitle}</span>
                           </p>
-                          <div className="mt-1 flex flex-wrap items-center gap-3 text-xs font-medium text-navy/70">
+                          <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-navy/50">
                             <span>{STATUS_LABELS[item.status] || item.status}</span>
-                            <span className="flex items-center gap-1">
-                              <Calendar size={12} />
-                              {new Date(item.createdAt).toLocaleString()}
-                            </span>
+                            <span className="flex items-center gap-1"><Calendar size={12} />{new Date(item.createdAt).toLocaleString()}</span>
                             <span className="font-mono">{item.referenceCode}</span>
                           </div>
                         </div>
-                        <ChevronRight size={18} className="shrink-0 text-navy/55" />
+                        <ChevronRight size={18} className="shrink-0 text-navy/30" />
                       </div>
                     ))}
                   </div>
                 )}
-              </div>
+              </DashboardCard>
             </div>
 
-            <div className="rounded-3xl border border-line/60 bg-white p-6">
+            <DashboardCard className="p-5">
               <h3 className="font-display text-sm font-bold text-navy">Quick actions</h3>
-              <div className="mt-4 space-y-3">
-                <Link
-                  to="/dashboard/training/payments"
-                  className="flex items-center justify-between rounded-xl border border-line p-3 text-sm font-medium text-navy/80 transition hover:border-accent/30"
-                >
-                  Review pending payments
-                  <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-700">
-                    {stats?.pendingCount ?? 0}
-                  </span>
-                </Link>
-                <Link
-                  to="/dashboard/training/enrollments?status=payment_verified"
-                  className="flex items-center justify-between rounded-xl border border-line p-3 text-sm font-medium text-navy/80 transition hover:border-accent/30"
-                >
-                  Approve verified enrollments
-                  <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-bold text-indigo-700">
-                    {stats?.paymentVerifiedCount ?? 0}
-                  </span>
-                </Link>
-                <Link
-                  to="/dashboard/training/courses"
-                  className="flex items-center justify-between rounded-xl border border-line p-3 text-sm font-medium text-navy/80 transition hover:border-accent/30"
-                >
-                  Manage courses & sessions
-                </Link>
-                <p className="text-xs text-navy/45 pt-2">
-                  {stats?.upcomingSessions ?? 0} upcoming open sessions scheduled.
-                </p>
+              <div className="mt-4 space-y-2">
+                {quickActions.map((action) => (
+                  <Link key={action.to} to={action.to}
+                    className="flex items-center justify-between rounded-xl border border-line px-3 py-3 text-sm font-semibold text-navy/75 transition hover:border-accent/30 hover:bg-accent/5">
+                    <span>{action.label}</span>
+                    {action.count != null && (
+                      <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                        action.tone === 'amber' ? 'bg-amber-100 text-amber-800' :
+                        action.tone === 'indigo' ? 'bg-indigo-100 text-indigo-800' :
+                        'bg-navy/5 text-navy/55'
+                      }`}>{action.count}</span>
+                    )}
+                  </Link>
+                ))}
               </div>
-            </div>
+              <Link to="/dashboard/training/enrollments"
+                className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-accent hover:underline">
+                Open enrollments <ArrowRight size={14} />
+              </Link>
+            </DashboardCard>
           </div>
         </>
       )}

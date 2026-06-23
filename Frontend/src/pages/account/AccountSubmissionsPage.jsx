@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { Loader2, Inbox } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { fetchMySubmissions } from '../../lib/accountApi.js'
-import { AccountLayout } from '../../components/account/AccountLayout.jsx'
+import { DashboardCard, DashboardPageHeader } from '../../components/dashboard/DashboardPageHeader.jsx'
 
 const STATUS_STYLES = {
   new: 'bg-sky-100 text-sky-700',
@@ -35,7 +35,7 @@ const fmtDate = (s) => {
 function Section({ title, items, render }) {
   if (!items?.length) return null
   return (
-    <div className="rounded-3xl border border-line bg-white p-6 shadow-sm">
+    <DashboardCard className="p-6">
       <div className="flex items-center justify-between">
         <h2 className="font-display text-[15px] font-bold text-navy">{title}</h2>
         <span className="rounded-full bg-navy/5 px-2.5 py-0.5 text-[11px] font-bold text-navy/55">{items.length}</span>
@@ -51,11 +51,11 @@ function Section({ title, items, render }) {
           </li>
         ))}
       </ul>
-    </div>
+    </DashboardCard>
   )
 }
 
-export function MySubmissionsPage() {
+export function AccountSubmissionsPage() {
   const { token } = useAuth()
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
@@ -73,7 +73,9 @@ export function MySubmissionsPage() {
     : 0
 
   return (
-    <AccountLayout>
+    <div className="space-y-8">
+      <DashboardPageHeader description="Enrollments, enquiries, and messages linked to your account." />
+
       {!data && !error && (
         <div className="flex items-center justify-center py-20 text-navy/50">
           <Loader2 size={22} className="animate-spin" />
@@ -82,7 +84,7 @@ export function MySubmissionsPage() {
       {error && <p className="rounded-xl border border-danger/30 bg-danger/8 px-4 py-3 text-[13px] text-[#9b1420]">{error}</p>}
 
       {data && total === 0 && (
-        <div className="flex flex-col items-center justify-center rounded-3xl border border-line bg-white py-20 text-center shadow-sm">
+        <DashboardCard className="flex flex-col items-center justify-center py-20 text-center">
           <div className="mb-4 flex size-16 items-center justify-center rounded-2xl bg-navy/5 text-navy/40">
             <Inbox size={28} />
           </div>
@@ -90,10 +92,10 @@ export function MySubmissionsPage() {
           <p className="mt-1 max-w-sm text-[13px] text-navy/55">
             Enrollments and enquiries you make while signed in will appear here.
           </p>
-          <Link to="/training-services" className="mt-6 rounded-full bg-accent px-6 py-2.5 text-[13px] font-bold text-white transition hover:bg-accent-hover">
-            Browse training
+          <Link to="/my-learning/enroll" className="mt-6 rounded-xl bg-accent px-6 py-2.5 text-[13px] font-bold text-navy transition hover:brightness-105">
+            Enroll in training
           </Link>
-        </div>
+        </DashboardCard>
       )}
 
       {data && total > 0 && (
@@ -106,6 +108,6 @@ export function MySubmissionsPage() {
           <Section title="Recruiter Postings" items={data.recruiters} render={(it) => [it.companyName, it.jobPosition].filter(Boolean).join(' — ') || `Posting #${it.id}`} />
         </div>
       )}
-    </AccountLayout>
+    </div>
   )
 }

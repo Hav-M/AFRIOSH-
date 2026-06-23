@@ -5,6 +5,7 @@ import {
   GraduationCap, Briefcase, HardHat, Mail, UserSearch, Building2, CornerDownLeft,
 } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext.jsx'
+import { useSignOut } from '../../hooks/useSignOut.js'
 import { fetchRecentActivity } from '../../lib/activityApi.js'
 
 // Quick-nav targets for the dashboard search (jump to any section by name).
@@ -13,7 +14,7 @@ const SECTIONS = [
   { label: 'Courses', to: '/dashboard/training/courses' },
   { label: 'Sessions', to: '/dashboard/training/sessions' },
   { label: 'Enrollments', to: '/dashboard/training/enrollments' },
-  { label: 'Payments', to: '/dashboard/training/payments' },
+  { label: 'Finance', to: '/dashboard/training/finance' },
   { label: 'Services Catalog', to: '/dashboard/catalog/services' },
   { label: 'PPE Products', to: '/dashboard/catalog/ppe' },
   { label: 'Contact Messages', to: '/dashboard/submissions/contact' },
@@ -48,7 +49,8 @@ function timeAgo(iso) {
 }
 
 export function DashboardHeader({ onMenuClick }) {
-  const { user, token, logout } = useAuth()
+  const { user, token } = useAuth()
+  const signOut = useSignOut()
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
   const [notificationsOpen, setNotificationsOpen] = useState(false)
@@ -79,7 +81,7 @@ export function DashboardHeader({ onMenuClick }) {
     return () => { cancelled = true }
   }, [token, notificationsOpen])
 
-  const handleLogout = () => { logout(); navigate('/login', { replace: true }) }
+  const handleLogout = () => { signOut() }
 
   const matches = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -92,8 +94,8 @@ export function DashboardHeader({ onMenuClick }) {
   const displayName = [user?.firstName, user?.lastName].filter(Boolean).join(' ') || 'Admin'
 
   return (
-    <header className="sticky top-0 z-30">
-      <div className="flex h-20 items-center justify-between rounded-3xl border border-line/60 bg-white/80 px-6 backdrop-blur-md shadow-sm shadow-navy/5">
+    <header className="sticky top-0 z-20 border-b border-line bg-white/95 backdrop-blur-md">
+      <div className="flex h-16 items-center justify-between gap-4 px-4 sm:px-6">
         <div className="flex items-center gap-4">
           <button type="button" onClick={onMenuClick}
             className="flex size-10 items-center justify-center rounded-xl text-navy transition-colors hover:bg-surface-alt lg:hidden" aria-label="Open menu">

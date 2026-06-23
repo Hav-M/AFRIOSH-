@@ -1,4 +1,4 @@
-const { pool } = require('../config/db');
+const { prisma } = require('../config/db');
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_RE = /^\+?[0-9]{6,15}$/;
@@ -25,27 +25,23 @@ const createPpeInquiry = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'Please correct the highlighted fields', errors });
     }
 
-    const [result] = await pool.query(
-      `INSERT INTO ppe_inquiries (
-        user_id, item_name, item_category, full_name, email, phone, company, quantity, message
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [
-        req.user?.sub ?? null,
-        clean(req.body.itemName) || null,
-        clean(req.body.itemCategory) || null,
+    const created = await prisma.ppeInquiry.create({
+      data: {
+        itemName: clean(req.body.itemName) || null,
+        itemCategory: clean(req.body.itemCategory) || null,
         fullName,
-        email.toLowerCase(),
+        email: email.toLowerCase(),
         phone,
-        clean(req.body.company) || null,
-        clean(req.body.quantity) || null,
-        clean(req.body.message) || null,
-      ]
-    );
+        company: clean(req.body.company) || null,
+        quantity: clean(req.body.quantity) || null,
+        message: clean(req.body.message) || null,
+      },
+    });
 
     return res.status(201).json({
       success: true,
       message: 'Enquiry submitted successfully',
-      inquiry: { id: result.insertId },
+      inquiry: { id: created.id },
     });
   } catch (error) {
     return next(error);

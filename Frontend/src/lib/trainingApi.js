@@ -64,6 +64,10 @@ export async function fetchPaymentStats(token) {
   return adminFetch('/training/admin/payments/stats', token);
 }
 
+export async function fetchFinanceStats(token) {
+  return adminFetch('/training/admin/finance/stats', token);
+}
+
 export async function fetchEnrollments(token, params = {}) {
   const qs = new URLSearchParams(params).toString();
   const data = await adminFetch(`/training/admin/enrollments${qs ? `?${qs}` : ''}`, token);
