@@ -602,132 +602,139 @@ export function TrainingEnrollmentDrawer({
 
             {/* ══════ STEP 2 — Delivery & session (training) ══════ */}
             {step === 2 && !isConsulting && (
-              <div className="px-6 py-6">
+              <div className="px-6 py-8 pb-24">
+                <DrawerStepHeader
+                  step={step}
+                  totalSteps={totalSteps}
+                  title="Choose delivery & session"
+                  description="Select how you want to learn, then pick an upcoming session that fits your schedule."
+                />
 
-                {/* Delivery Mode Section */}
-                <div className="mb-10">
-                  <div className="mb-5">
-                    <h4 className="flex items-center gap-2 font-display text-[14px] font-bold text-navy">
-                      <div className="flex size-6 items-center justify-center rounded-lg bg-accent/15 text-accent">
-                        <Monitor size={13} />
-                      </div>
-                      How do you prefer to learn?
-                    </h4>
-                    <p className="mt-1 pl-8 text-[12px] text-navy/50">Choose the format that fits your schedule best.</p>
+                <DrawerBezel className="mb-8">
+                  <div className="p-6">
+                    <DrawerSectionTitle
+                      icon={Monitor}
+                      title="How do you prefer to learn?"
+                      subtitle="Classroom, webinar, and e-learning options for this programme."
+                    />
+                    <DeliveryModeCards
+                      modes={courseDeliveryModes}
+                      deliveryMode={deliveryMode}
+                      onPick={pickDeliveryMode}
+                      comingSoonNotice={comingSoonNotice}
+                    />
                   </div>
-                  <DeliveryModeCards modes={courseDeliveryModes} deliveryMode={deliveryMode} onPick={pickDeliveryMode} comingSoonNotice={comingSoonNotice} />
-                </div>
+                </DrawerBezel>
 
-                {/* Session Selection */}
                 {course && course.sessions?.length > 0 && (
-                  <div className="mb-6">
-                    <div className="mb-5">
-                      <h4 className="flex items-center gap-2 font-display text-[14px] font-bold text-navy">
-                        <div className="flex size-6 items-center justify-center rounded-lg bg-accent/15 text-accent">
-                          <CalendarDays size={13} />
-                        </div>
-                        Select Your Session
-                      </h4>
-                      <p className="mt-1 pl-8 text-[12px] text-navy/50">Pick an upcoming session that works for you.</p>
-                    </div>
-                    <div className="grid gap-3 md:grid-cols-2">
-                      {course.sessions.map((s) => {
-                        const sel = selectedSessionId === s.id
-                        const date = new Date(s.startsAt)
-                        const formattedDate = date.toLocaleDateString(undefined, { 
-                          weekday: 'short', 
-                          month: 'short', 
-                          day: 'numeric' 
-                        })
-                        const formattedTime = date.toLocaleTimeString(undefined, { 
-                          hour: '2-digit', 
-                          minute: '2-digit' 
-                        })
-                        const isSoon = (date.getTime() - Date.now()) < 7 * 24 * 60 * 60 * 1000 // within 7 days
-                        
-                        return (
-                          <button
-                            key={s.id}
-                            type="button"
-                            onClick={() => setSelectedSessionId(s.id)}
-                            className={cx(
-                              'group relative overflow-hidden rounded-xl border-2 text-left transition-all duration-300',
-                              sel
-                                ? 'border-accent bg-gradient-to-br from-accent/5 to-accent/10 shadow-[0_8px_28px_rgba(250,115,4,0.22)]'
-                                : 'border-line bg-white hover:border-accent/30 hover:shadow-[0_8px_20px_rgba(6,14,103,0.12)]'
-                            )}
-                          >
-                            <div className="p-4">
-                              <div className="flex items-start justify-between gap-3">
-                                <div className="flex-1">
-                                  <div className="flex items-center gap-2 mb-2">
+                  <DrawerBezel className="mb-6">
+                    <div className="p-6">
+                      <DrawerSectionTitle
+                        icon={CalendarDays}
+                        title="Select your session"
+                        subtitle="Choose a date and location. Seats update in real time."
+                      />
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        {course.sessions.map((s) => {
+                          const sel = selectedSessionId === s.id
+                          const date = new Date(s.startsAt)
+                          const formattedDate = date.toLocaleDateString(undefined, {
+                            weekday: 'short',
+                            month: 'short',
+                            day: 'numeric',
+                          })
+                          const formattedTime = date.toLocaleTimeString(undefined, {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })
+                          const isSoon = (date.getTime() - Date.now()) < 7 * 24 * 60 * 60 * 1000
+
+                          return (
+                            <button
+                              key={s.id}
+                              type="button"
+                              onClick={() => setSelectedSessionId(s.id)}
+                              className={cx(
+                                'group rounded-[1.25rem] p-1.5 text-left transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.99]',
+                                sel
+                                  ? 'bg-accent/15 ring-1 ring-accent/35 shadow-[0_12px_32px_rgba(250,115,4,0.15)]'
+                                  : 'bg-navy/[0.03] ring-1 ring-navy/[0.06] hover:ring-accent/20',
+                              )}
+                            >
+                              <div className={cx(
+                                'rounded-[calc(1.25rem-0.3rem)] p-4 transition-colors',
+                                sel ? 'bg-accent/[0.06]' : 'bg-white group-hover:bg-[#fafbfd]',
+                              )}>
+                                <div className="flex items-start justify-between gap-3">
+                                  <div className="flex gap-3">
                                     <div className={cx(
-                                      'flex size-9 shrink-0 items-center justify-center rounded-lg',
-                                      sel ? 'bg-accent text-white' : 'bg-navy/5 text-navy'
+                                      'flex size-10 shrink-0 items-center justify-center rounded-xl transition-colors',
+                                      sel ? 'bg-accent text-white' : 'bg-navy/[0.06] text-navy',
                                     )}>
-                                      <CalendarDays size={15} />
+                                      <CalendarDays size={16} strokeWidth={1.75} />
                                     </div>
                                     <div>
-                                      <p className="font-display text-[13px] font-bold text-navy">{formattedDate}</p>
-                                      <p className="text-[11px] text-navy/50">{formattedTime}</p>
+                                      <p className="font-display text-[14px] font-bold text-navy">{formattedDate}</p>
+                                      <p className="font-mono text-[11px] text-navy/50">{formattedTime}</p>
+                                      {s.location && (
+                                        <p className="mt-2 flex items-center gap-1.5 text-[11px] text-navy/60">
+                                          <MapPin size={11} className="shrink-0 text-navy/40" />
+                                          {s.location}
+                                        </p>
+                                      )}
                                     </div>
                                   </div>
-                                  <div className="pl-11 space-y-1.5">
-                                    {s.location && (
-                                      <p className="flex items-center gap-1.5 text-[11px] text-navy/70">
-                                        <MapPin size={11} className="text-navy/50" /> {s.location}
-                                      </p>
-                                    )}
-                                    <p className="flex items-center gap-1.5 text-[11px]">
-                                      <span className={cx(
-                                        'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-bold',
-                                        s.seatsAvailable > 10
-                                          ? 'bg-emerald-100 text-emerald-700'
-                                          : s.seatsAvailable > 3
-                                          ? 'bg-amber-100 text-amber-700'
-                                          : 'bg-rose-100 text-rose-700'
-                                      )}>
-                                        <Users size={9} /> {s.seatsAvailable} seats left
-                                      </span>
-                                      {isSoon && (
-                                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[9px] font-bold text-amber-700">
-                                          <Clock size={9} /> Soon
-                                        </span>
-                                      )}
-                                    </p>
-                                  </div>
+                                  {sel && (
+                                    <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-accent shadow-[0_4px_12px_rgba(250,115,4,0.35)]">
+                                      <Check size={13} className="text-white" strokeWidth={2.5} />
+                                    </div>
+                                  )}
                                 </div>
-                                {sel && (
-                                  <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-accent shadow-lg">
-                                    <Check size={12} className="text-white" strokeWidth={3} />
-                                  </div>
-                                )}
+                                <div className="mt-3 flex flex-wrap gap-2 pl-[52px]">
+                                  <span className={cx(
+                                    'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider',
+                                    s.seatsAvailable > 10
+                                      ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80'
+                                      : s.seatsAvailable > 3
+                                        ? 'bg-amber-50 text-amber-700 ring-1 ring-amber-200/80'
+                                        : 'bg-rose-50 text-rose-700 ring-1 ring-rose-200/80',
+                                  )}>
+                                    <Users size={9} />
+                                    {s.seatsAvailable} seats
+                                  </span>
+                                  {isSoon && (
+                                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-amber-700 ring-1 ring-amber-200/80">
+                                      <Clock size={9} />
+                                      Starting soon
+                                    </span>
+                                  )}
+                                </div>
                               </div>
-                            </div>
-                          </button>
-                        )
-                      })}
+                            </button>
+                          )
+                        })}
+                      </div>
                     </div>
-                  </div>
+                  </DrawerBezel>
                 )}
 
                 {course && (!course.sessions || course.sessions.length === 0) && (
-                  <div className="rounded-2xl border border-amber-100 bg-amber-50/60 p-5 text-center">
-                    <div className="mx-auto mb-3 flex size-12 items-center justify-center rounded-full bg-amber-100 text-amber-600">
-                      <CalendarX size={20} />
+                  <DrawerBezel>
+                    <div className="p-8 text-center">
+                      <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-2xl bg-amber-50 text-amber-600 ring-1 ring-amber-200/80">
+                        <CalendarX size={22} strokeWidth={1.75} />
+                      </div>
+                      <h4 className="font-display text-[16px] font-bold text-navy">No sessions available</h4>
+                      <p className="mx-auto mt-2 max-w-sm text-[13px] leading-relaxed text-navy/55">
+                        There are no open sessions for this course right now. Check back later or contact our team for the next intake.
+                      </p>
                     </div>
-                    <h4 className="font-display text-[14px] font-bold text-amber-800">No Sessions Available</h4>
-                    <p className="mt-1 text-[12px] text-amber-700/80">
-                      There are no open sessions for this course at the moment. Please check back later or contact us for more information.
-                    </p>
-                  </div>
+                  </DrawerBezel>
                 )}
 
-                {/* Help Text */}
-                <div className="mt-8 rounded-2xl bg-[#f4f6fc] p-4">
-                  <p className="text-[11px] leading-relaxed text-navy/60">
-                    <span className="font-bold text-accent">Tip:</span> Classroom sessions include hands-on training and networking opportunities. 
-                    Webinar sessions allow remote participation with live Q&A. E-learning provides flexible self-paced learning.
+                <div className="mt-6 rounded-[1.25rem] border border-navy/[0.06] bg-white/80 px-5 py-4">
+                  <p className="text-[12px] leading-relaxed text-navy/55">
+                    <span className="font-bold text-accent">Tip:</span> Classroom includes hands-on practice on site. Webinar is live online with Q&amp;A. E-learning is self-paced when available.
                   </p>
                 </div>
               </div>
@@ -735,194 +742,106 @@ export function TrainingEnrollmentDrawer({
 
             {/* ══════ STEP 2/3 — Identity & Context ══════ */}
             {(step === 2 && isConsulting) || (step === 3 && !isConsulting) ? (
-              <div className="px-6 py-6 pb-20">
-                {/* Step Header */}
-                <div className="mb-10">
-                  <div className="flex items-center gap-3 mb-5">
-                    <div className="flex size-9 items-center justify-center rounded-xl bg-accent/15 text-accent">
-                      <User size={17} />
-                    </div>
-                    <div>
-                      <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-accent/80">Step {step} of {totalSteps}</p>
-                      <h3 className="mt-1 font-display text-[18px] font-bold text-navy">Complete Your Profile</h3>
-                      <p className="mt-1 text-[13px] leading-relaxed text-navy/50">
-                        {isConsulting ? 'Tell us about yourself and your project needs.' : 'Share your details to personalize your learning experience.'}
-                      </p>
-                    </div>
-                  </div>
-                </div>
+              <div className="px-6 py-8 pb-24">
+                <DrawerStepHeader
+                  step={step}
+                  totalSteps={totalSteps}
+                  title="Complete your profile"
+                  description={
+                    isConsulting
+                      ? 'Tell us who you are and what your organisation needs from this consulting engagement.'
+                      : 'We use these details for enrollment confirmation, certificates, and session updates.'
+                  }
+                />
 
-                {/* Selection Summary Card */}
                 {(course || consultingService) && (
-                  <div className="mb-10 relative overflow-hidden rounded-2xl bg-gradient-to-r from-navy/97 to-navy/90 p-5 shadow-[0_12px_40px_-8px_rgba(6,14,103,0.35)]">
-                    <div className="absolute right-0 top-0 -mr-8 -mt-8 size-32 rounded-full bg-accent/10 blur-2xl" />
-                    <div className="relative z-10">
-                      <div className="flex items-start gap-5">
-                        <div className="relative size-16 shrink-0 overflow-hidden rounded-xl shadow-lg">
+                  <DrawerBezel className="mb-8">
+                    <div className="relative overflow-hidden bg-gradient-to-br from-navy via-[#081284] to-[#060e67] p-5">
+                      <div className="pointer-events-none absolute -right-10 -top-10 size-40 rounded-full bg-accent/15 blur-3xl" />
+                      <div className="relative flex items-start gap-4">
+                        <div className="relative size-[72px] shrink-0 overflow-hidden rounded-2xl ring-1 ring-white/15">
                           <img
                             src={isConsulting ? consultingService.image : (course.imageUrl || courseImageBySlug[course.slug])}
                             alt=""
                             className="h-full w-full object-cover"
                           />
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
-                          <div className="absolute inset-0 flex items-center justify-center bg-black/20">
-                            {isConsulting ? (
-                              <Briefcase size={20} className="text-white/90" />
-                            ) : (
-                              <GraduationCap size={20} className="text-white/90" />
-                            )}
-                          </div>
                         </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex flex-wrap items-center gap-2 mb-2">
-                            <span className="inline-flex items-center gap-1 rounded-full bg-accent/25 px-3 py-1 text-[9px] font-bold uppercase tracking-[0.15em] text-accent">
-                              {isConsulting ? <Briefcase size={9} /> : <GraduationCap size={9} />}
-                              {isConsulting ? 'Service' : 'Course'}
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap gap-2">
+                            <span className="rounded-full bg-accent/20 px-2.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-accent">
+                              {isConsulting ? 'Consulting' : 'Training'}
                             </span>
-                            <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1 text-[9px] font-bold uppercase tracking-[0.15em] text-white/90">
-                              <Clock size={9} />
-                              {isConsulting ? consultingService.duration : course?.duration || 'Flexible'}
-                            </span>
-                            <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1 text-[9px] font-bold uppercase tracking-[0.15em] text-white/90">
-                              {deliveryMode === 'elearning' ? <Monitor size={9} className="text-emerald-300" />
-                                : deliveryMode === 'webinar' ? <Video size={9} className="text-violet-300" />
-                                : <GraduationCap size={9} className="text-blue-300" />}
-                              {deliveryMode === 'elearning' ? 'E-Learning' : deliveryMode === 'webinar' ? 'Webinar' : isConsulting ? 'On-Site' : 'Classroom'}
+                            <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-white/75">
+                              {deliveryMode === 'elearning' ? 'E-Learning' : deliveryMode === 'webinar' ? 'Webinar' : isConsulting ? 'On-site' : 'Classroom'}
                             </span>
                           </div>
-                          <h4 className="font-display text-[15px] font-bold leading-tight text-white truncate">
+                          <h4 className="mt-2 font-display text-[16px] font-bold leading-snug text-white">
                             {isConsulting ? consultingTitle : course?.title}
                           </h4>
-                          <p className="mt-2 text-[11px] text-white/70">
-                            {isConsulting ? 'Expert consulting service tailored to your needs' : 'Comprehensive training program with practical applications'}
+                          <p className="mt-1 text-[12px] text-white/55">
+                            {isConsulting ? consultingService.duration : course?.duration}
+                            {session && ` · ${new Date(session.startsAt).toLocaleDateString()}`}
                           </p>
                         </div>
                       </div>
                     </div>
-                  </div>
+                  </DrawerBezel>
                 )}
 
-                {/* Form Sections */}
-                <div className="space-y-8">
-                  {/* Personal Information Section */}
-                  <div className="rounded-2xl bg-white p-6 border border-navy/5 shadow-[0_8px_30px_rgba(6,14,103,0.08)]">
-                    <div className="mb-6 flex items-center gap-3">
-                      <div className="flex size-10 items-center justify-center rounded-xl bg-navy text-white shadow-[0_4px_12px_rgba(6,14,103,0.25)]">
-                        <User size={18} />
-                      </div>
-                      <div>
-                        <h4 className="font-display text-[14px] font-bold text-navy">Personal Information</h4>
-                        <p className="mt-1 text-[12px] text-navy/50">Basic details we need to get in touch with you</p>
-                      </div>
-                    </div>
-                    <div className="grid gap-6 md:grid-cols-2">
-                      <EnhancedField
-                        label="First Name"
-                        value={form.firstName}
-                        onChange={set('firstName')}
-                        placeholder="e.g. Abebe"
+                <div className="space-y-6">
+                  <DrawerBezel>
+                    <div className="p-6">
+                      <DrawerSectionTitle
                         icon={User}
-                        required
-                        type="text"
-                        description="Your given name"
+                        title="Personal information"
+                        subtitle="Required fields are marked with an asterisk."
                       />
-                      <EnhancedField
-                        label="Last Name"
-                        value={form.lastName}
-                        onChange={set('lastName')}
-                        placeholder="e.g. Kebede"
-                        icon={User}
-                        required
-                        type="text"
-                        description="Your family name"
-                      />
-                      <EnhancedField
-                        label="Email Address"
-                        value={form.email}
-                        onChange={set('email')}
-                        placeholder="name@company.com"
-                        icon={Mail}
-                        required
-                        type="email"
-                        description="We'll send confirmation here"
-                      />
-                      <EnhancedField
-                        label="WhatsApp / Phone"
-                        value={form.phone}
-                        onChange={set('phone')}
-                        placeholder="+251 9..."
-                        icon={Phone}
-                        required
-                        type="tel"
-                        description="For enrollment updates and support"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Professional Information Section */}
-                  <div className="rounded-2xl bg-white p-6 border border-navy/5 shadow-[0_8px_30px_rgba(6,14,103,0.08)]">
-                    <div className="mb-6 flex items-center gap-3">
-                      <div className="flex size-10 items-center justify-center rounded-xl bg-accent text-white shadow-[0_4px_12px_rgba(250,115,4,0.25)]">
-                        {isConsulting ? <Briefcase size={18} /> : <GraduationCap size={18} />}
-                      </div>
-                      <div>
-                        <h4 className="font-display text-[14px] font-bold text-navy">
-                          {isConsulting ? 'Organization Details' : 'Professional Context'}
-                        </h4>
-                        <p className="mt-1 text-[12px] text-navy/50">
-                          {isConsulting ? 'Tell us about your company and role' : 'Help us understand your professional background'}
-                        </p>
+                      <div className="grid gap-5 sm:grid-cols-2">
+                        <EnhancedField label="First name" value={form.firstName} onChange={set('firstName')} placeholder="e.g. Abebe" icon={User} required type="text" description="Given name" />
+                        <EnhancedField label="Last name" value={form.lastName} onChange={set('lastName')} placeholder="e.g. Kebede" icon={User} required type="text" description="Family name" />
+                        <EnhancedField label="Email address" value={form.email} onChange={set('email')} placeholder="name@company.com" icon={Mail} required type="email" description="Confirmation sent here" />
+                        <EnhancedField label="WhatsApp / phone" value={form.phone} onChange={set('phone')} placeholder="+251 9..." icon={Phone} required type="tel" description="For enrollment updates" />
                       </div>
                     </div>
-                    <div className="grid gap-6 md:grid-cols-2">
-                      <EnhancedField
-                        label="Organization"
-                        value={form.organization}
-                        onChange={set('organization')}
-                        placeholder="Company, NGO, or Self"
-                        icon={Briefcase}
-                        type="text"
-                        description="Your company or organization name"
-                      />
-                      <EnhancedField
-                        label="Current Role"
-                        value={form.role}
-                        onChange={set('role')}
-                        placeholder="e.g. Safety Manager, Engineer"
-                        icon={Shield}
-                        type="text"
-                        description="Your professional position"
-                      />
-                    </div>
-                  </div>
+                  </DrawerBezel>
 
-                  {/* Security Notice */}
-                  <div className="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-4">
+                  <DrawerBezel>
+                    <div className="p-6">
+                      <DrawerSectionTitle
+                        icon={isConsulting ? Briefcase : GraduationCap}
+                        title={isConsulting ? 'Organization details' : 'Professional context'}
+                        subtitle={isConsulting ? 'Optional but helps us tailor the engagement.' : 'Helps us customize materials for your industry.'}
+                      />
+                      <div className="grid gap-5 sm:grid-cols-2">
+                        <EnhancedField label="Organization" value={form.organization} onChange={set('organization')} placeholder="Company or institution" icon={Briefcase} type="text" />
+                        <EnhancedField label="Current role" value={form.role} onChange={set('role')} placeholder="e.g. Safety Manager" icon={Shield} type="text" />
+                      </div>
+                    </div>
+                  </DrawerBezel>
+
+                  <div className="rounded-[1.25rem] border border-emerald-200/80 bg-emerald-50/70 px-5 py-4">
                     <div className="flex items-start gap-3">
-                      <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
-                        <Shield size={16} />
+                      <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+                        <Shield size={16} strokeWidth={1.75} />
                       </div>
                       <div>
-                        <p className="text-[11px] font-bold text-emerald-800">Your Information is Secure</p>
-                        <p className="mt-1 text-[11px] text-emerald-700/80">
-                          All personal details are encrypted and will only be used for enrollment purposes. We respect your privacy.
+                        <p className="text-[12px] font-bold text-emerald-900">Your information is secure</p>
+                        <p className="mt-1 text-[12px] leading-relaxed text-emerald-800/80">
+                          Details are encrypted and used only for enrollment and communication with Afriosh.
                         </p>
                       </div>
                     </div>
                   </div>
 
-                  {/* Auto-fill Notice for Logged-in Users */}
                   {authUser && (
-                    <div className="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-4">
+                    <div className="rounded-[1.25rem] border border-sky-200/80 bg-sky-50/60 px-5 py-4">
                       <div className="flex items-start gap-3">
-                        <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
-                          <Check size={16} />
+                        <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-sky-100 text-sky-700">
+                          <Check size={16} strokeWidth={2.5} />
                         </div>
                         <div>
-                          <p className="text-[11px] font-bold text-emerald-800">Profile Auto-filled</p>
-                          <p className="mt-1 text-[11px] text-emerald-700/80">
-                            Your profile information has been pre-filled from your account. You can update any details as needed.
-                          </p>
+                          <p className="text-[12px] font-bold text-sky-900">Profile pre-filled from your account</p>
+                          <p className="mt-1 text-[12px] text-sky-800/75">Review and update any field before continuing.</p>
                         </div>
                       </div>
                     </div>
@@ -933,246 +852,193 @@ export function TrainingEnrollmentDrawer({
 
             {/* ══════ STEP 4 — Payment (training) ══════ */}
             {step === 4 && !isConsulting && (
-              <div className="px-6 py-6">
+              <div className="px-6 py-8 pb-24">
+                <DrawerStepHeader
+                  step={step}
+                  totalSteps={totalSteps}
+                  title="Complete payment"
+                  description="Choose a payment method, follow the instructions, and upload proof if required."
+                />
 
-                {/* Payment Loading State */}
                 {paymentLoading ? (
-                  <div className="flex flex-col items-center justify-center py-16">
-                    <div className="size-10 animate-spin rounded-full border-3 border-navy/10 border-t-accent" />
-                    <p className="mt-4 text-[13px] font-medium text-navy/60">Loading payment options...</p>
+                  <div className="flex flex-col items-center justify-center py-20">
+                    <AppLoader variant="section" label="Loading payment options" />
                   </div>
                 ) : paymentMethods.length === 0 ? (
-                  <div className="rounded-2xl border border-amber-100 bg-amber-50/70 p-6 text-center">
-                    <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-amber-100 text-amber-600">
-                      <CreditCard size={24} />
+                  <DrawerBezel>
+                    <div className="p-8 text-center">
+                      <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-2xl bg-amber-50 text-amber-600 ring-1 ring-amber-200/80">
+                        <CreditCard size={22} strokeWidth={1.75} />
+                      </div>
+                      <h4 className="font-display text-[16px] font-bold text-navy">Payment options unavailable</h4>
+                      <p className="mx-auto mt-2 max-w-sm text-[13px] leading-relaxed text-navy/55">
+                        We could not load payment methods. Please try again shortly or contact support.
+                      </p>
                     </div>
-                    <h4 className="font-display text-[15px] font-bold text-amber-800">Payment Options Unavailable</h4>
-                    <p className="mt-2 text-[12px] text-amber-700/80">
-                      We're temporarily unable to load payment methods. Please try again in a few minutes or contact support for assistance.
-                    </p>
-                  </div>
+                  </DrawerBezel>
                 ) : (
-                  <div className="space-y-8">
-                    {/* Payment Method Selection - Icon Only */}
-                    <div className="rounded-xl bg-white p-4 border border-navy/5">
-                      <div className="flex justify-center gap-3">
-                        {paymentMethods.map((method) => {
-                          const active = selectedPaymentMethod?.id === method.id
-                          const logo = paymentLogoUrl(method.logoUrl)
-                          const meta = PAYMENT_TYPE_META[method.type] || PAYMENT_TYPE_META.bank
-                          const FallbackIcon = meta.icon
-                          
-                          return (
-                            <button
-                              key={method.id}
-                              type="button"
-                              onClick={() => setSelectedPaymentMethodId(method.id)}
-                              className={cx(
-                                'group relative overflow-hidden rounded-lg p-2 transition-all duration-200',
-                                active
-                                  ? 'bg-accent/10 border border-accent/30'
-                                  : 'hover:bg-navy/5'
-                              )}
-                              title={method.name}
-                            >
-                              <div className="flex flex-col items-center justify-center">
+                  <div className="space-y-6">
+                    <DrawerBezel>
+                      <div className="p-6">
+                        <DrawerSectionTitle
+                          icon={CreditCard}
+                          title="Select payment method"
+                          subtitle="Pick how you would like to pay for this enrollment."
+                        />
+                        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                          {paymentMethods.map((method) => {
+                            const active = selectedPaymentMethod?.id === method.id
+                            const logo = paymentLogoUrl(method.logoUrl)
+                            const meta = PAYMENT_TYPE_META[method.type] || PAYMENT_TYPE_META.bank
+                            const FallbackIcon = meta.icon
+                            const typeLabel = method.type === 'chapa' ? 'Online' : method.type === 'bank' ? 'Bank transfer' : 'Mobile money'
+
+                            return (
+                              <button
+                                key={method.id}
+                                type="button"
+                                onClick={() => setSelectedPaymentMethodId(method.id)}
+                                className={cx(
+                                  'rounded-[1.25rem] p-1.5 text-left transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.99]',
+                                  active
+                                    ? 'bg-accent/15 ring-1 ring-accent/35 shadow-[0_12px_32px_rgba(250,115,4,0.12)]'
+                                    : 'bg-navy/[0.03] ring-1 ring-navy/[0.06] hover:ring-accent/20',
+                                )}
+                              >
                                 <div className={cx(
-                                  'flex size-12 items-center justify-center overflow-hidden rounded-lg transition-all duration-200 mb-1',
-                                  active ? 'bg-white shadow-sm' : 'bg-navy/5'
+                                  'flex items-center gap-3 rounded-[calc(1.25rem-0.3rem)] p-4',
+                                  active ? 'bg-accent/[0.05]' : 'bg-white',
                                 )}>
-                                  {logo ? (
-                                    <img src={logo} alt="" className="size-full object-contain p-2" />
-                                  ) : (
-                                    <FallbackIcon size={20} className={active ? 'text-accent' : 'text-navy/80'} />
+                                  <div className={cx(
+                                    'flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl',
+                                    active ? 'bg-white shadow-sm ring-1 ring-accent/20' : 'bg-navy/[0.04]',
+                                  )}>
+                                    {logo ? (
+                                      <img src={logo} alt="" className="size-full object-contain p-2" />
+                                    ) : (
+                                      <FallbackIcon size={20} strokeWidth={1.75} style={{ color: meta.color }} />
+                                    )}
+                                  </div>
+                                  <div className="min-w-0 flex-1">
+                                    <p className="truncate font-display text-[13px] font-bold text-navy">{method.name}</p>
+                                    <p className="font-mono text-[10px] uppercase tracking-wider text-navy/45">{typeLabel}</p>
+                                  </div>
+                                  {active && (
+                                    <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-accent">
+                                      <Check size={13} className="text-white" strokeWidth={2.5} />
+                                    </div>
                                   )}
                                 </div>
-                                {active && (
-                                  <div className="absolute -top-1 -right-1 flex size-3 items-center justify-center rounded-full bg-accent">
-                                    <Check size={6} className="text-white" strokeWidth={3} />
+                              </button>
+                            )
+                          })}
+                        </div>
+                      </div>
+                    </DrawerBezel>
+
+                    {selectedPaymentMethod && (
+                      <>
+                        <DrawerBezel>
+                          <div className="p-6">
+                            {selectedPaymentMethod.type === 'chapa' && (
+                              <>
+                                <DrawerSectionTitle icon={Zap} title="Online payment" subtitle="Secure checkout via Chapa." />
+                                <div className="space-y-4">
+                                  <div className="flex items-center justify-between rounded-2xl bg-navy/[0.03] px-4 py-3 ring-1 ring-navy/[0.06]">
+                                    <span className="text-[12px] font-medium text-navy/55">Gateway</span>
+                                    <span className="font-display text-[14px] font-bold text-navy">{selectedPaymentMethod.name}</span>
+                                  </div>
+                                  {transferAmount && (
+                                    <div className="flex items-center justify-between rounded-2xl bg-accent/10 px-4 py-3 ring-1 ring-accent/20">
+                                      <span className="text-[12px] font-bold text-navy">Amount to pay</span>
+                                      <span className="font-display text-[18px] font-bold text-accent">{transferAmount}</span>
+                                    </div>
+                                  )}
+                                  <p className="text-[13px] leading-relaxed text-navy/55">
+                                    You will be redirected to a secure payment page after you confirm on the review step.
+                                  </p>
+                                </div>
+                              </>
+                            )}
+
+                            {selectedPaymentMethod.type === 'bank' && (
+                              <>
+                                <DrawerSectionTitle icon={Banknote} title="Bank transfer details" subtitle="Transfer the exact amount, then submit your reference below." />
+                                <dl className="space-y-0 divide-y divide-navy/[0.06] rounded-2xl ring-1 ring-navy/[0.06]">
+                                  {selectedPaymentMethod.bankName && (
+                                    <div className="flex items-center justify-between gap-4 px-4 py-3">
+                                      <dt className="text-[12px] text-navy/50">Bank</dt>
+                                      <dd className="text-[13px] font-bold text-navy">{selectedPaymentMethod.bankName}</dd>
+                                    </div>
+                                  )}
+                                  {selectedPaymentMethod.accountHolder && (
+                                    <div className="flex items-center justify-between gap-4 px-4 py-3">
+                                      <dt className="text-[12px] text-navy/50">Account holder</dt>
+                                      <dd className="text-[13px] font-bold text-navy">{selectedPaymentMethod.accountHolder}</dd>
+                                    </div>
+                                  )}
+                                  {selectedPaymentMethod.accountNumber && (
+                                    <div className="flex items-center justify-between gap-4 px-4 py-3">
+                                      <dt className="text-[12px] text-navy/50">Account number</dt>
+                                      <dd className="font-mono text-[13px] font-bold text-navy">{selectedPaymentMethod.accountNumber}</dd>
+                                    </div>
+                                  )}
+                                </dl>
+                                {transferAmount && (
+                                  <p className="mt-4 rounded-2xl bg-amber-50/80 px-4 py-3 text-[12px] leading-relaxed text-amber-900 ring-1 ring-amber-200/70">
+                                    Transfer exactly <span className="font-bold">{transferAmount}</span> and use your full name as the payment reference.
+                                  </p>
+                                )}
+                              </>
+                            )}
+
+                            {selectedPaymentMethod.type === 'mobile' && (
+                              <>
+                                <DrawerSectionTitle icon={Smartphone} title="Mobile money" subtitle="Send payment to the wallet below, then confirm with your transaction ID." />
+                                {selectedPaymentMethod.walletNumber && (
+                                  <div className="rounded-2xl bg-emerald-50/80 px-5 py-4 text-center ring-1 ring-emerald-200/70">
+                                    <p className="font-mono text-[10px] uppercase tracking-wider text-emerald-700/80">Wallet number</p>
+                                    <p className="mt-1 font-mono text-[20px] font-bold text-emerald-900">{selectedPaymentMethod.walletNumber}</p>
+                                    {selectedPaymentMethod.accountHolder && (
+                                      <p className="mt-1 text-[12px] text-emerald-800/75">{selectedPaymentMethod.accountHolder}</p>
+                                    )}
                                   </div>
                                 )}
-                              </div>
-                            </button>
-                          )
-                        })}
-                      </div>
-                    </div>
-
-                    {/* Payment Details based on Selected Method */}
-                    {selectedPaymentMethod && (
-                      <div className="space-y-6">
-                        {/* Chapa (Online Payment) */}
-                        {selectedPaymentMethod.type === 'chapa' && (
-                          <div className="rounded-2xl bg-gradient-to-r from-white to-orange-50/30 p-6 border border-orange-100 shadow-[0_8px_30px_rgba(250,115,4,0.08)]">
-                            <div className="mb-5">
-                              <div className="flex items-center gap-3 mb-4">
-                                <div className="flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-orange-500 to-orange-400 text-white shadow-[0_4px_12px_rgba(250,115,4,0.3)]">
-                                  <Zap size={18} />
-                                </div>
-                                <div>
-                                  <h4 className="font-display text-[14px] font-bold text-navy">Online Payment Details</h4>
-                                  <p className="mt-1 text-[12px] text-navy/50">Complete payment securely through Chapa</p>
-                                </div>
-                              </div>
-                              <div className="rounded-xl bg-white p-5 border border-orange-100">
-                                <div className="flex items-center justify-between mb-4">
-                                  <div>
-                                    <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-navy/60">Payment Gateway</p>
-                                    <p className="mt-1 font-display text-[15px] font-bold text-navy">{selectedPaymentMethod.name}</p>
+                                {transferAmount && (
+                                  <div className="mt-4 flex items-center justify-between rounded-2xl bg-accent/10 px-4 py-3 ring-1 ring-accent/20">
+                                    <span className="text-[12px] font-bold text-navy">Send exactly</span>
+                                    <span className="font-display text-[16px] font-bold text-accent">{transferAmount}</span>
                                   </div>
-                                  {selectedPaymentMethod.logoUrl && (
-                                    <img src={paymentLogoUrl(selectedPaymentMethod.logoUrl)} alt="" className="h-10 w-auto" />
-                                  )}
-                                </div>
-                                <div className="space-y-4">
-                                  {transferAmount && (
-                                    <div className="flex items-center justify-between rounded-lg bg-accent/10 p-3">
-                                      <span className="text-[12px] font-bold text-navy">Amount to Pay</span>
-                                      <span className="font-display text-[16px] font-bold text-accent">{transferAmount}</span>
-                                    </div>
-                                  )}
-                                  <div className="rounded-lg bg-emerald-50/70 p-3 border border-emerald-100">
-                                    <div className="flex items-center gap-2 text-emerald-700">
-                                      <Shield size={14} />
-                                      <span className="text-[11px] font-bold">Secure & Instant Processing</span>
-                                    </div>
-                                    <p className="mt-1 text-[11px] text-emerald-700/80">
-                                      Your payment will be processed instantly. You'll be redirected to Chapa's secure payment page after confirming.
-                                    </p>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
+                                )}
+                              </>
+                            )}
                           </div>
-                        )}
+                        </DrawerBezel>
 
-                        {/* Bank Transfer */}
-                        {selectedPaymentMethod.type === 'bank' && (
-                          <div className="space-y-6">
-                            <div className="rounded-2xl bg-gradient-to-r from-white to-blue-50/30 p-6 border border-blue-100 shadow-[0_8px_30px_rgba(37,99,235,0.08)]">
-                              <div className="mb-5">
-                                <div className="flex items-center gap-2 mb-3">
-                                  <div className="flex size-8 items-center justify-center rounded-lg bg-blue-500 text-white">
-                                    <Banknote size={16} />
-                                  </div>
-                                  <h4 className="font-display text-[13px] font-bold text-navy">Bank Transfer</h4>
-                                </div>
-                                <div className="rounded-xl bg-white p-5 border border-blue-100">
-                                  <div className="mb-4">
-                                    <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-navy/60 mb-3">Bank Account Details</p>
-                                    <div className="space-y-4">
-                                      {selectedPaymentMethod.bankName && (
-                                        <div className="flex items-center justify-between border-b border-blue-50 pb-3">
-                                          <span className="text-[12px] text-navy/70">Bank Name</span>
-                                          <span className="text-[13px] font-bold text-navy">{selectedPaymentMethod.bankName}</span>
-                                        </div>
-                                      )}
-                                      {selectedPaymentMethod.accountHolder && (
-                                        <div className="flex items-center justify-between border-b border-blue-50 pb-3">
-                                          <span className="text-[12px] text-navy/70">Account Holder</span>
-                                          <span className="text-[13px] font-bold text-navy">{selectedPaymentMethod.accountHolder}</span>
-                                        </div>
-                                      )}
-                                      {selectedPaymentMethod.accountNumber && (
-                                        <div className="flex items-center justify-between">
-                                          <span className="text-[12px] text-navy/70">Account Number</span>
-                                          <span className="text-[13px] font-bold text-navy">{selectedPaymentMethod.accountNumber}</span>
-                                        </div>
-                                      )}
-                                    </div>
-                                  </div>
-                                  {transferAmount && (
-                                    <div className="rounded-lg bg-blue-50/70 p-3 border border-blue-100">
-                                      <p className="text-[11px] font-bold text-blue-700 mb-1">Important</p>
-                                      <p className="text-[11px] text-blue-700/80">
-                                        Please transfer exactly <span className="font-bold">{transferAmount}</span> and include your name as reference.
-                                      </p>
-                                    </div>
-                                  )}
-                                </div>
-                              </div>
-                            </div>
-                            <EnhancedProofUploadSection 
-                              label="Transaction Reference" 
-                              placeholder="e.g. FT2406XXXXXXX or your name"
-                              description="Enter the reference number from your bank transfer"
-                              form={form} 
-                              set={set} 
-                              handleFile={handleFile} 
-                              fileRef={fileRef} 
-                              setForm={setForm} 
-                            />
-                          </div>
+                        {selectedPaymentMethod.type !== 'chapa' && (
+                          <EnhancedProofUploadSection
+                            label={selectedPaymentMethod.type === 'bank' ? 'Transaction reference' : 'Transaction number'}
+                            placeholder={selectedPaymentMethod.type === 'bank' ? 'e.g. FT2406XXXXXXX' : 'e.g. TBER24XXXXXXXXX'}
+                            description="Required so we can verify your payment quickly."
+                            form={form}
+                            set={set}
+                            handleFile={handleFile}
+                            fileRef={fileRef}
+                            setForm={setForm}
+                          />
                         )}
-
-                        {/* Mobile Money */}
-                        {selectedPaymentMethod.type === 'mobile' && (
-                          <div className="space-y-6">
-                            <div className="rounded-2xl bg-gradient-to-r from-white to-emerald-50/30 p-6 border border-emerald-100 shadow-[0_8px_30px_rgba(16,185,129,0.08)]">
-                              <div className="mb-5">
-                                <div className="flex items-center gap-2 mb-3">
-                                  <div className="flex size-8 items-center justify-center rounded-lg bg-emerald-500 text-white">
-                                    <Smartphone size={16} />
-                                  </div>
-                                  <h4 className="font-display text-[13px] font-bold text-navy">Mobile Money</h4>
-                                </div>
-                                <div className="rounded-xl bg-white p-5 border border-emerald-100">
-                                  <div className="mb-4">
-                                    <div className="flex items-center justify-between mb-4">
-                                      <div>
-                                        <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-navy/60">Wallet Provider</p>
-                                        <p className="mt-1 font-display text-[15px] font-bold text-navy">{selectedPaymentMethod.name}</p>
-                                      </div>
-                                      {selectedPaymentMethod.logoUrl && (
-                                        <img src={paymentLogoUrl(selectedPaymentMethod.logoUrl)} alt="" className="h-12 w-auto" />
-                                      )}
-                                    </div>
-                                    <div className="space-y-4">
-                                      {selectedPaymentMethod.walletNumber && (
-                                        <div className="rounded-lg bg-emerald-50 p-4 text-center">
-                                          <p className="text-[11px] font-bold text-emerald-700 mb-1">Wallet Number</p>
-                                          <p className="font-mono text-[16px] font-bold text-emerald-800">{selectedPaymentMethod.walletNumber}</p>
-                                          {selectedPaymentMethod.accountHolder && (
-                                            <p className="mt-1 text-[11px] text-emerald-700/80">{selectedPaymentMethod.accountHolder}</p>
-                                          )}
-                                        </div>
-                                      )}
-                                      {transferAmount && (
-                                        <div className="rounded-lg bg-accent/10 p-3">
-                                          <p className="text-[11px] font-bold text-accent mb-1">Payment Amount</p>
-                                          <p className="text-[13px] font-bold text-navy">Send exactly: {transferAmount}</p>
-                                        </div>
-                                      )}
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                            <EnhancedProofUploadSection 
-                              label="Transaction Number" 
-                              placeholder="e.g. TBER24XXXXXXXXX"
-                              description="Enter the transaction ID from your mobile money transfer"
-                              form={form} 
-                              set={set} 
-                              handleFile={handleFile} 
-                              fileRef={fileRef} 
-                              setForm={setForm} 
-                            />
-                          </div>
-                        )}
-                      </div>
+                      </>
                     )}
 
-                    {/* Security Notice */}
-                    <div className="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-5">
+                    <div className="rounded-[1.25rem] border border-emerald-200/80 bg-emerald-50/70 px-5 py-4">
                       <div className="flex items-start gap-3">
-                        <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
-                          <Shield size={18} />
+                        <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+                          <Shield size={16} strokeWidth={1.75} />
                         </div>
                         <div>
-                          <p className="text-[11px] font-bold text-emerald-800 mb-1">Payment Security</p>
-                          <p className="text-[11px] text-emerald-700/80">
-                            All payment methods are secure. Your transaction details are encrypted. We will verify your payment within 24 hours and email confirmation to {form.email || 'your inbox'}.
+                          <p className="text-[12px] font-bold text-emerald-900">Secure payment handling</p>
+                          <p className="mt-1 text-[12px] leading-relaxed text-emerald-800/80">
+                            We verify payments within 24 hours and email confirmation to {form.email || 'your inbox'}.
                           </p>
                         </div>
                       </div>
@@ -1549,6 +1415,47 @@ export function TrainingEnrollmentDrawer({
   )
 }
 
+/* ─────────────── Drawer step UI (high-end) ─────────────── */
+function DrawerStepHeader({ step, totalSteps, title, description }) {
+  return (
+    <div className="mb-8">
+      <span className="inline-flex items-center rounded-full border border-accent/25 bg-accent/[0.08] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-accent">
+        Step {step} of {totalSteps}
+      </span>
+      <h3 className="mt-4 font-display text-[clamp(1.25rem,2.5vw,1.5rem)] font-bold tracking-tight text-navy">
+        {title}
+      </h3>
+      {description && (
+        <p className="mt-2 max-w-xl text-[14px] leading-relaxed text-navy/55">{description}</p>
+      )}
+    </div>
+  )
+}
+
+function DrawerBezel({ children, className = '' }) {
+  return (
+    <div className={cx('rounded-[1.5rem] bg-navy/[0.04] p-1.5 ring-1 ring-navy/[0.07]', className)}>
+      <div className="overflow-hidden rounded-[calc(1.5rem-0.375rem)] bg-white shadow-[inset_0_1px_0_rgba(255,255,255,0.95)]">
+        {children}
+      </div>
+    </div>
+  )
+}
+
+function DrawerSectionTitle({ icon: Icon, title, subtitle }) {
+  return (
+    <div className="mb-5 flex items-start gap-3">
+      <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-navy text-white shadow-[0_8px_24px_rgba(6,14,103,0.18)]">
+        <Icon size={17} strokeWidth={1.75} />
+      </div>
+      <div>
+        <h4 className="font-display text-[15px] font-bold text-navy">{title}</h4>
+        {subtitle && <p className="mt-1 text-[12px] leading-relaxed text-navy/50">{subtitle}</p>}
+      </div>
+    </div>
+  )
+}
+
 /* ─────────────── Delivery mode cards (photo backgrounds) ─────────────── */
 function DeliveryModeCards({ modes, deliveryMode, onPick, comingSoonNotice = '' }) {
   return (
@@ -1654,48 +1561,35 @@ function ModernField({ label, icon: Icon, required, ...props }) {
 /* ─────────────── EnhancedField ─────────────── */
 function EnhancedField({ label, icon: Icon, required, description, ...props }) {
   const [focused, setFocused] = useState(false)
-  const [hovered, setHovered] = useState(false)
-  
+
   return (
-    <div 
-      className="group relative"
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-    >
-      <div className="flex items-center justify-between mb-2">
-        <label className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.15em] text-navy/70">
-          {Icon && <Icon size={12} className={cx('transition-colors', focused ? 'text-accent' : 'text-navy/50')} />}
+    <div className="group relative">
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <label className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-navy/55">
+          {Icon && <Icon size={11} strokeWidth={1.75} className={cx('transition-colors', focused ? 'text-accent' : 'text-navy/40')} />}
           {label}
-          {required && <span className="text-rose-500 ml-0.5">*</span>}
+          {required && <span className="text-accent">*</span>}
         </label>
         {description && (
           <span className={cx(
-            'text-[9px] text-navy/40 transition-opacity duration-300',
-            hovered || focused ? 'opacity-100' : 'opacity-0'
+            'text-right text-[10px] text-navy/40 transition-opacity duration-300',
+            focused ? 'opacity-100' : 'opacity-70',
           )}>
             {description}
           </span>
         )}
       </div>
-      <div className="relative">
-        <input
-          {...props}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
-          className={cx(
-            'h-12 w-full rounded-xl border-2 bg-white px-4 text-[14px] font-medium text-navy outline-none transition-all duration-300',
-            focused 
-              ? 'border-accent/50 shadow-[0_4px_20px_rgba(250,115,4,0.12)] bg-white' 
-              : hovered
-              ? 'border-navy/20 shadow-[0_2px_12px_rgba(6,14,103,0.06)]'
-              : 'border-[#eef0f8]'
-          )}
-        />
-        <div className={cx(
-          'absolute inset-x-0 -bottom-1 h-[3px] bg-gradient-to-r from-transparent via-accent to-transparent opacity-0 blur-[3px] transition-all duration-500',
-          focused && 'opacity-70 scale-x-100', !focused && 'scale-x-0',
-        )} />
-      </div>
+      <input
+        {...props}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        className={cx(
+          'h-12 w-full rounded-2xl bg-white px-4 text-[14px] font-medium text-navy outline-none ring-1 transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] placeholder:text-navy/35',
+          focused
+            ? 'ring-accent/40 shadow-[0_8px_24px_rgba(250,115,4,0.1)]'
+            : 'ring-navy/[0.08] hover:ring-navy/[0.14]',
+        )}
+      />
     </div>
   )
 }
@@ -1745,111 +1639,78 @@ function ProofUploadSection({ label, placeholder, form, set, handleFile, fileRef
 /* ─────────────── EnhancedProofUploadSection ─────────────── */
 function EnhancedProofUploadSection({ label, placeholder, description, form, set, handleFile, fileRef, setForm }) {
   return (
-    <div className="rounded-2xl bg-white p-6 border border-navy/5 shadow-[0_8px_30px_rgba(6,14,103,0.08)]">
-      <div className="mb-6 flex items-center gap-3">
-        <div className="flex size-10 items-center justify-center rounded-xl bg-[#8b5cf6] text-white shadow-[0_4px_12px_rgba(139,92,246,0.25)]">
-          <FileText size={18} />
-        </div>
-        <div>
-          <h4 className="font-display text-[14px] font-bold text-navy">Transaction Details</h4>
-          <p className="mt-1 text-[12px] text-navy/50">Provide proof of your payment</p>
-        </div>
-      </div>
-      
-      <div className="space-y-6">
-        {/* Transaction Reference */}
-        <div>
-          <label className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.15em] text-navy/70 mb-3">
-            <FileText size={12} className="text-navy/50" />
-            {label}
-          </label>
-          <div className="relative">
-            <input
-              value={form.txRef}
-              onChange={set('txRef')}
-              placeholder={placeholder}
-              className="h-12 w-full rounded-xl border-2 border-[#eef0f8] bg-white px-4 text-[14px] font-medium text-navy outline-none transition-all duration-300 placeholder:text-navy/40 focus:border-[#8b5cf6]/40 focus:shadow-[0_4px_16px_rgba(139,92,246,0.08)]"
-            />
-            {description && (
-              <p className="mt-2 text-[10px] text-navy/40">{description}</p>
-            )}
-          </div>
-        </div>
+    <DrawerBezel>
+      <div className="p-6">
+        <DrawerSectionTitle
+          icon={FileText}
+          title="Payment confirmation"
+          subtitle="Enter your transaction reference and upload a screenshot of the successful payment."
+        />
 
-        {/* Screenshot Upload */}
-        <div>
-          <label className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.15em] text-navy/70 mb-3">
-            <Upload size={12} className="text-navy/50" />
-            Payment Proof Screenshot
-          </label>
-          <input ref={fileRef} type="file" accept="image/*" onChange={handleFile} className="hidden" />
-          
-          {form.screenshot ? (
-            <div className="rounded-xl border-2 border-emerald-200 bg-emerald-50/50 p-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-emerald-500 text-white">
-                    <ZoomIn size={16} />
+        <div className="space-y-5">
+          <EnhancedField
+            label={label}
+            icon={FileText}
+            required
+            description={description}
+            value={form.txRef}
+            onChange={set('txRef')}
+            placeholder={placeholder}
+          />
+
+          <div>
+            <label className="mb-2 flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-navy/50">
+              <Upload size={11} strokeWidth={1.75} />
+              Payment screenshot
+            </label>
+            <input ref={fileRef} type="file" accept="image/*" onChange={handleFile} className="hidden" />
+
+            {form.screenshot ? (
+              <div className="rounded-2xl bg-emerald-50/80 p-4 ring-1 ring-emerald-200/70">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white">
+                      <ZoomIn size={16} strokeWidth={1.75} />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="truncate text-[13px] font-bold text-emerald-900">{form.screenshot.name}</p>
+                      <p className="font-mono text-[10px] text-emerald-700/80">
+                        {(form.screenshot.size / 1024).toFixed(1)} KB · Ready to submit
+                      </p>
+                    </div>
                   </div>
-                  <div className="min-w-0">
-                    <p className="text-[12px] font-bold text-emerald-800 truncate">{form.screenshot.name}</p>
-                    <p className="text-[10px] text-emerald-700/80">
-                      {(form.screenshot.size / 1024).toFixed(1)} KB • Uploaded
+                  <button
+                    type="button"
+                    onClick={() => setForm((f) => ({ ...f, screenshot: null }))}
+                    className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-white text-rose-500 ring-1 ring-rose-200/80 transition hover:bg-rose-50"
+                  >
+                    <X size={14} strokeWidth={2} />
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => fileRef.current?.click()}
+                className="group w-full rounded-2xl border-2 border-dashed border-navy/[0.12] bg-navy/[0.02] p-8 transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:border-accent/35 hover:bg-accent/[0.03]"
+              >
+                <div className="flex flex-col items-center gap-3">
+                  <div className="flex size-12 items-center justify-center rounded-2xl bg-accent/10 text-accent transition group-hover:bg-accent/15">
+                    <Upload size={20} strokeWidth={1.75} />
+                  </div>
+                  <div className="text-center">
+                    <p className="font-display text-[14px] font-bold text-navy">Upload payment screenshot</p>
+                    <p className="mt-1 text-[12px] text-navy/50">
+                      PNG or JPG · max 5MB · show transaction ID, amount, and date
                     </p>
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setForm((f) => ({ ...f, screenshot: null }))}
-                  className="flex size-8 items-center justify-center rounded-lg bg-white text-rose-500 hover:bg-rose-50 transition"
-                >
-                  <X size={14} />
-                </button>
-              </div>
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => fileRef.current?.click()}
-              className="group w-full rounded-xl border-2 border-dashed border-[#d5dff0] bg-[#f7f9fd] p-6 transition-all duration-300 hover:border-[#8b5cf6]/40 hover:shadow-[0_4px_16px_rgba(139,92,246,0.08)]"
-            >
-              <div className="flex flex-col items-center justify-center gap-3">
-                <div className="flex size-12 items-center justify-center rounded-full bg-[#8b5cf6]/10 text-[#8b5cf6] group-hover:bg-[#8b5cf6]/20 transition">
-                  <Upload size={20} />
-                </div>
-                <div className="text-center">
-                  <p className="text-[13px] font-bold text-navy">Upload Payment Screenshot</p>
-                  <p className="mt-1 text-[11px] text-navy/50">
-                    Take a screenshot of your successful payment confirmation
-                  </p>
-                </div>
-              </div>
-            </button>
-          )}
-        </div>
-
-        {/* Upload Instructions */}
-        {!form.screenshot && (
-          <div className="rounded-lg bg-[#f4f6fc] p-3">
-            <p className="text-[10px] font-bold text-navy/60 mb-1">Upload Tips:</p>
-            <ul className="text-[10px] text-navy/50 space-y-1">
-              <li className="flex items-start gap-1.5">
-                <Check size={10} className="text-emerald-500 mt-0.5 shrink-0" />
-                <span>Screenshot should show transaction ID, amount, and date</span>
-              </li>
-              <li className="flex items-start gap-1.5">
-                <Check size={10} className="text-emerald-500 mt-0.5 shrink-0" />
-                <span>Make sure all text is clear and readable</span>
-              </li>
-              <li className="flex items-start gap-1.5">
-                <Check size={10} className="text-emerald-500 mt-0.5 shrink-0" />
-                <span>Accepted formats: PNG, JPG, JPEG (max 5MB)</span>
-              </li>
-            </ul>
+              </button>
+            )}
           </div>
-        )}
+        </div>
       </div>
-    </div>
+    </DrawerBezel>
   )
 }
 
