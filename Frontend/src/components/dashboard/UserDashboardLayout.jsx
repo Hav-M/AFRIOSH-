@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Outlet } from 'react-router-dom'
 import { UserDashboardHeader } from './UserDashboardHeader.jsx'
 import { UserDashboardSidebar } from './UserDashboardSidebar.jsx'
+import { PageTransition } from '../PageTransition.jsx'
 
 export function UserDashboardLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -22,7 +23,9 @@ export function UserDashboardLayout() {
         <UserDashboardHeader onMenuClick={() => setSidebarOpen(true)} />
         <main className="flex-1 overflow-y-auto px-4 py-6 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-6xl">
-            <Outlet />
+            <PageTransition>
+              <Outlet />
+            </PageTransition>
           </div>
         </main>
       </div>

@@ -2,6 +2,10 @@ import { lazy, Suspense } from 'react'
 
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 
+import { ScrollToTop } from './components/ScrollToTop.jsx'
+import { NavigationProgress } from './components/NavigationProgress.jsx'
+import { AppLoader } from './components/ui/AppLoader.jsx'
+
 import { AppLayout } from './layouts/AppLayout.jsx'
 
 import { AuthProvider } from './context/AuthContext.jsx'
@@ -93,17 +97,7 @@ const LearnerEnrollmentDetailPage = named(() => import('./pages/learner/LearnerE
 
 
 function PageFallback() {
-
-  return (
-
-    <div className="flex min-h-screen items-center justify-center bg-navy">
-
-      <div className="size-10 animate-spin rounded-full border-4 border-white/15 border-t-accent" />
-
-    </div>
-
-  )
-
+  return <AppLoader variant="fullscreen" label="Preparing your experience" />
 }
 
 
@@ -113,7 +107,8 @@ function App() {
   return (
 
     <BrowserRouter>
-
+      <ScrollToTop />
+      <NavigationProgress />
       <AuthProvider>
 
         <Suspense fallback={<PageFallback />}>

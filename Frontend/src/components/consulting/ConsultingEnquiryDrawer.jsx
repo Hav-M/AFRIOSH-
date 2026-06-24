@@ -27,7 +27,7 @@ import { useAuth } from '../../context/AuthContext.jsx'
 import { submitConsultingInquiry } from '../../lib/trainingApi.js'
 import {
   AUTH_STEP, MODE_SELECTOR_CONFIG,
-  INITIAL_AUTH_FORM, cx,
+  INITIAL_AUTH_FORM, COMING_SOON_DELIVERY_MESSAGE, isComingSoonDeliveryMode, cx,
 } from '../enquiry/enquiryShared.js'
 import { StepBar } from '../enquiry/StepBar.jsx'
 import { useFocusTrap } from '../../hooks/useFocusTrap.js'
@@ -67,6 +67,7 @@ export function ConsultingEnquiryDrawer({
   const [authForm, setAuthForm] = useState(INITIAL_AUTH_FORM)
   const [authError, setAuthError] = useState('')
   const [authLoading, setAuthLoading] = useState(false)
+  const [comingSoonNotice, setComingSoonNotice] = useState('')
   const panelRef = useRef(null)
   useFocusTrap(panelRef, open)
 
@@ -82,7 +83,7 @@ export function ConsultingEnquiryDrawer({
     return availableModes ?? []
   }, [service, availableModes])
 
-  const needsAuthStep = Boolean(availableModes) && (deliveryMode === 'elearning' || deliveryMode === 'webinar')
+  const needsAuthStep = false
   const effectiveSteps = needsAuthStep ? [AUTH_STEP, ...STEPS] : STEPS
   const startStep = needsAuthStep ? 0 : 1
   const totalSteps = effectiveSteps.length
@@ -107,8 +108,10 @@ export function ConsultingEnquiryDrawer({
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     if (open) {
-      const mode = defaultMode ?? 'classroom'
+      let mode = defaultMode ?? 'classroom'
+      if (isComingSoonDeliveryMode(mode)) mode = 'classroom'
       setDeliveryMode(mode)
+      setComingSoonNotice('')
       // Prefill from the unified (global) session if already signed in.
       if (authUser) {
         setForm((f) => ({
@@ -118,14 +121,14 @@ export function ConsultingEnquiryDrawer({
           email: authUser.email || f.email,
         }))
       }
-      const isNeedsAuth = Boolean(availableModes) && (mode === 'elearning' || mode === 'webinar')
+      const isNeedsAuth = false
       setStep(isNeedsAuth && !authUser ? 0 : 1)
       return
     }
     setStep(1); setSelectedServiceId(null); setDeliveryMode(defaultMode ?? 'classroom')
     setForm(INITIAL_FORM); setSubmitting(false); setSubmitError(''); setShowModal(false)
     setReferenceCode(''); setHoveredId(null)
-    setAuthMode('login'); setAuthForm(INITIAL_AUTH_FORM); setAuthError('')
+    setAuthMode('login'); setAuthForm(INITIAL_AUTH_FORM); setAuthError(''); setComingSoonNotice('')
   }, [open]) // eslint-disable-line
 
   // When service changes, keep current mode if valid, else reset to first.
@@ -134,7 +137,10 @@ export function ConsultingEnquiryDrawer({
     const modes = service.deliveryModes ?? []
     if (modes.length === 0) return
     const available = modes.map((m) => m.mode)
-    if (!available.includes(deliveryMode)) setDeliveryMode(modes[0].mode)
+    if (!available.includes(deliveryMode) || isComingSoonDeliveryMode(deliveryMode)) {
+      const firstAvailable = modes.find((m) => !isComingSoonDeliveryMode(m.mode))
+      setDeliveryMode(firstAvailable?.mode ?? modes[0].mode)
+    }
   }, [service?.id]) // eslint-disable-line
 
   // Auto-select the service that matches defaultServiceId on open.
@@ -481,25 +487,43 @@ export function ConsultingEnquiryDrawer({
                         if (!cfg) return null
                         const { Icon } = cfg
                         const isActive = deliveryMode === dm.mode
+                        const comingSoon = isComingSoonDeliveryMode(dm.mode)
                         return (
                           <button
                             key={dm.mode}
                             type="button"
-                            onClick={() => setDeliveryMode(dm.mode)}
+                            disabled={comingSoon}
+                            onClick={() => {
+                              if (comingSoon) {
+                                setComingSoonNotice(COMING_SOON_DELIVERY_MESSAGE)
+                                return
+                              }
+                              setComingSoonNotice('')
+                              setDeliveryMode(dm.mode)
+                            }}
                             className={cx(
                               'flex flex-col items-center gap-1.5 rounded-xl border-2 px-3 py-3.5 text-[11px] font-bold transition-all',
-                              isActive ? cfg.activeClass : cfg.inactiveClass,
+                              comingSoon
+                                ? 'cursor-not-allowed border-line/60 bg-surface text-navy/35 grayscale'
+                                : isActive ? cfg.activeClass : cfg.inactiveClass,
                             )}
                           >
-                            <Icon size={17} />
+                            <Icon size={17} className={comingSoon ? 'opacity-50' : undefined} />
                             <span>{dm.label}</span>
-                            {dm.duration && (
+                            {comingSoon ? (
+                              <span className="text-[8px] font-black uppercase tracking-wider text-navy/40">Coming soon</span>
+                            ) : dm.duration ? (
                               <span className="text-[9px] font-medium opacity-60">{dm.duration}</span>
-                            )}
+                            ) : null}
                           </button>
                         )
                       })}
                     </div>
+                    {comingSoonNotice && (
+                      <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-[11px] font-semibold leading-relaxed text-amber-900">
+                        {comingSoonNotice}
+                      </p>
+                    )}
                   </div>
                 )}
               </div>
