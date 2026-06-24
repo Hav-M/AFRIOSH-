@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AlertTriangle, ArrowRight, Clock, GraduationCap, Monitor, Star, Video, X } from 'lucide-react'
+import { COMING_SOON_DELIVERY_MESSAGE, isComingSoonDeliveryMode } from '../enquiry/enquiryShared.js'
 
 // ── Delivery mode badge config ────────────────────────────────────────────────
 const MODE_CONFIG = {
@@ -24,15 +25,18 @@ const MODE_CONFIG = {
   },
 }
 
-function DeliveryBadge({ mode, label }) {
+function DeliveryBadge({ mode, label, comingSoon = false }) {
   const cfg = MODE_CONFIG[mode] ?? MODE_CONFIG.classroom
   const { Icon } = cfg
   return (
     <span
-      className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-bold ${cfg.bg} ${cfg.text} ${cfg.border}`}
+      className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-bold ${
+        comingSoon ? 'border-white/10 bg-white/5 text-white/40 grayscale' : `${cfg.bg} ${cfg.text} ${cfg.border}`
+      }`}
     >
       <Icon size={8} />
       {label}
+      {comingSoon && <span className="text-[8px] uppercase opacity-70">Soon</span>}
     </span>
   )
 }
@@ -52,6 +56,7 @@ export function ServiceCard({
 }) {
   const [open, setOpen] = useState(false)
   const [pickingMode, setPickingMode] = useState(false)
+  const [comingSoonNotice, setComingSoonNotice] = useState('')
   const cardRef = useRef(null)
   const closeTimer = useRef(null)
   const navigate = useNavigate()
@@ -61,7 +66,7 @@ export function ServiceCard({
   const hasDetail = Boolean(detail)
 
   // Close both the panel and the mode picker together (no effect-syncing).
-  const close = () => { setOpen(false); setPickingMode(false) }
+  const close = () => { setOpen(false); setPickingMode(false); setComingSoonNotice('') }
   const scheduleClose = () => {
     closeTimer.current = setTimeout(close, 180)
   }
@@ -204,7 +209,7 @@ export function ServiceCard({
             {detail.deliveryModes?.length > 0 && (
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {detail.deliveryModes.map((dm) => (
-                  <DeliveryBadge key={dm.mode} mode={dm.mode} label={dm.label} />
+                  <DeliveryBadge key={dm.mode} mode={dm.mode} label={dm.label} comingSoon={isComingSoonDeliveryMode(dm.mode)} />
                 ))}
               </div>
             )}
@@ -275,31 +280,55 @@ export function ServiceCard({
                 {(detail?.deliveryModes ?? []).map((dm) => {
                   const cfg = MODE_CONFIG[dm.mode] ?? MODE_CONFIG.classroom
                   const { Icon } = cfg
+                  const comingSoon = isComingSoonDeliveryMode(dm.mode)
                   return (
                     <button
                       key={dm.mode}
                       type="button"
+                      disabled={comingSoon}
                       onClick={(e) => {
                         e.stopPropagation()
+                        if (comingSoon) {
+                          setComingSoonNotice(COMING_SOON_DELIVERY_MESSAGE)
+                          return
+                        }
+                        setComingSoonNotice('')
                         onRegister?.(dm.mode, detail.deliveryModes, id, type)
                         setPickingMode(false)
                       }}
-                      className={`flex items-center gap-3 rounded-xl border px-3 py-3 text-left transition hover:brightness-125 ${cfg.bg} ${cfg.border}`}
+                      className={`flex items-center gap-3 rounded-xl border px-3 py-3 text-left transition ${
+                        comingSoon
+                          ? 'cursor-not-allowed border-white/10 bg-white/5 opacity-50 grayscale'
+                          : `hover:brightness-125 ${cfg.bg} ${cfg.border}`
+                      }`}
                     >
                       <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white/10">
-                        <Icon size={16} className={cfg.text} />
+                        <Icon size={16} className={comingSoon ? 'text-white/40' : cfg.text} />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className={`text-[12px] font-bold leading-tight ${cfg.text}`}>{dm.label}</p>
+                        <p className={`text-[12px] font-bold leading-tight ${comingSoon ? 'text-white/45' : cfg.text}`}>
+                          {dm.label}
+                          {comingSoon && (
+                            <span className="ml-2 rounded-full bg-white/10 px-1.5 py-0.5 text-[8px] font-black uppercase tracking-wider text-white/55">
+                              Coming soon
+                            </span>
+                          )}
+                        </p>
                         {dm.duration && (
                           <p className="mt-0.5 text-[10px] text-white/65">{dm.duration}</p>
                         )}
                       </div>
-                      <ArrowRight size={12} className="shrink-0 text-white/55" />
+                      {!comingSoon && <ArrowRight size={12} className="shrink-0 text-white/55" />}
                     </button>
                   )
                 })}
               </div>
+
+              {comingSoonNotice && (
+                <p className="relative mt-3 rounded-xl border border-amber-400/25 bg-amber-500/10 px-3 py-2 text-center text-[10px] font-semibold leading-snug text-amber-100/90">
+                  {comingSoonNotice}
+                </p>
+              )}
 
               <div className="relative mt-3 text-center">
                 <p className="text-[9px] font-semibold uppercase tracking-[0.15em] text-white/55">

@@ -33,12 +33,7 @@ export function AccountMenu({ overlay = false }) {
     : 'border-navy/15 text-navy hover:bg-navy/[0.06]'
 
   if (!isAuthenticated) {
-    return (
-      <Link to="/login"
-        className={`hidden shrink-0 items-center gap-1.5 rounded-lg border-2 px-4 py-2 text-sm font-bold transition lg:flex ${outline}`}>
-        <User size={16} /> Sign In
-      </Link>
-    )
+    return null
   }
 
   const isAdmin = user?.role === 'admin' || user?.role === 'staff'

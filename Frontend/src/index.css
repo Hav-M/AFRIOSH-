@@ -61,3 +61,98 @@
     font-family: 'Unbounded', sans-serif;
   }
 }
+
+/* ── Branded loader ─────────────────────────────────────────────── */
+.loader-screen-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.loader-orbit-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 3px solid transparent;
+}
+
+.loader-orbit-ring-a {
+  border-top-color: #fa7304;
+  border-right-color: rgba(250, 115, 4, 0.25);
+  animation: loader-spin 1.1s cubic-bezier(0.55, 0.1, 0.35, 1) infinite;
+}
+
+.loader-orbit-ring-b {
+  inset: 6px;
+  border-bottom-color: #c7dbf4;
+  border-left-color: rgba(199, 219, 244, 0.2);
+  animation: loader-spin-reverse 1.4s cubic-bezier(0.55, 0.1, 0.35, 1) infinite;
+}
+
+.loader-orbit-core {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  size: 10px;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #fa7304, #ffb347);
+  box-shadow: 0 0 18px rgba(250, 115, 4, 0.55);
+  animation: loader-pulse-core 1.6s ease-in-out infinite;
+}
+
+.loader-label {
+  background: linear-gradient(90deg, rgba(199, 219, 244, 0.55) 0%, #fff 45%, rgba(199, 219, 244, 0.55) 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 2.4s linear infinite;
+}
+
+@keyframes loader-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes loader-spin-reverse {
+  to { transform: rotate(-360deg); }
+}
+
+@keyframes loader-pulse-core {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(0.88); opacity: 0.75; }
+}
+
+/* ── Page route transition ──────────────────────────────────────── */
+.page-transition {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.page-transition-active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-transition,
+  .page-transition-active {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .loader-orbit-ring-a,
+  .loader-orbit-ring-b,
+  .loader-orbit-core,
+  .loader-label,
+  .nav-progress-bar {
+    animation: none !important;
+  }
+}

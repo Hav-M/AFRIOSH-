@@ -6,6 +6,8 @@ import { TrainingPageHero } from '../components/training/TrainingPageHero.jsx'
 import { ServiceCard } from '../components/ui/ServiceCard.jsx'
 import { TrainingEnrollmentDrawer } from '../components/training/TrainingEnrollmentDrawer.jsx'
 import { useCatalog } from '../context/CatalogContext.jsx'
+import { COMING_SOON_DELIVERY_MESSAGE, isComingSoonDeliveryMode } from '../components/enquiry/enquiryShared.js'
+import { Reveal } from '../components/ui/Reveal.jsx'
 
 // ── Filter definitions (counts derived from the live catalog) ──────────────────
 const lvl = (list, level) => list.filter(c => (c.level || '').toLowerCase() === level).length
@@ -38,24 +40,34 @@ function applyFilters(courses, level, modeId) {
 }
 
 // ── Shared pill ───────────────────────────────────────────────────────────────
-function Pill({ label, count, active, onClick }) {
+function Pill({ label, count, active, onClick, disabled = false, disabledLabel = '' }) {
   return (
     <button
       type="button"
       onClick={onClick}
+      disabled={disabled}
+      title={disabled ? disabledLabel : undefined}
       className={`flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13px] font-semibold transition-all ${
-        active
+        disabled
+          ? 'cursor-not-allowed border border-white/10 text-white/35 grayscale'
+          : active
           ? 'bg-accent text-white shadow-md shadow-accent/30'
           : 'border border-white/20 text-white/65 hover:border-white/40 hover:text-white'
       }`}
-      style={!active ? { background: 'rgba(255,255,255,0.07)' } : undefined}
+      style={!active && !disabled ? { background: 'rgba(255,255,255,0.07)' } : undefined}
     >
       {label}
-      <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-black leading-none ${
-        active ? 'bg-white/25 text-white' : 'bg-white/10 text-white/65'
-      }`}>
-        {count}
-      </span>
+      {disabled ? (
+        <span className="rounded-full bg-white/10 px-1.5 py-0.5 text-[9px] font-black uppercase leading-none text-white/45">
+          Soon
+        </span>
+      ) : (
+        <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-black leading-none ${
+          active ? 'bg-white/25 text-white' : 'bg-white/10 text-white/65'
+        }`}>
+          {count}
+        </span>
+      )}
     </button>
   )
 }
@@ -87,6 +99,7 @@ export function TrainingServicesPage() {
 
   const [drawerOpen,      setDrawerOpen]      = useState(false)
   const [drawerServiceId, setDrawerServiceId] = useState(null)
+  const [modeNotice, setModeNotice] = useState('')
 
   const { training: courses } = useCatalog()
   const LEVEL_FILTERS = useMemo(() => buildLevelFilters(courses), [courses])
@@ -109,7 +122,7 @@ export function TrainingServicesPage() {
       <section className="mx-auto max-w-[1420px] px-4 py-12 sm:px-8 sm:py-16 lg:px-10">
 
         {/* ── Section header ── */}
-        <div className="relative px-6 sm:px-10">
+        <Reveal className="relative px-6 sm:px-10">
           <div className="pointer-events-none absolute bottom-0 left-0 top-0 w-2.5 bg-[#e2eaf4]" aria-hidden />
           <div className="pointer-events-none absolute bottom-0 right-0 top-0 w-2.5 bg-[#e2eaf4]" aria-hidden />
 
@@ -132,10 +145,10 @@ export function TrainingServicesPage() {
               today to build a culture where safety is everyone&apos;s responsibility.
             </p>
           </div>
-        </div>
+        </Reveal>
 
         {/* ── Filters ── */}
-        <div className="mt-10 flex flex-col gap-3 px-6 sm:px-10">
+        <Reveal delay={100} className="mt-10 flex flex-col gap-3 px-6 sm:px-10">
           {/* Level row */}
           <div className="flex flex-wrap items-center gap-2">
             <span className="mr-1 text-[10px] font-black uppercase tracking-[0.22em] text-white/60">
@@ -157,28 +170,45 @@ export function TrainingServicesPage() {
             <span className="mr-1 text-[10px] font-black uppercase tracking-[0.22em] text-white/60">
               Mode
             </span>
-            {MODE_FILTERS.map(f => (
-              <Pill
-                key={f.id}
-                label={f.label}
-                count={f.count}
-                active={modeFilter === f.id}
-                onClick={() => setModeFilter(f.id)}
-              />
-            ))}
+            {MODE_FILTERS.map(f => {
+              const comingSoon = isComingSoonDeliveryMode(f.id)
+              return (
+                <Pill
+                  key={f.id}
+                  label={f.label}
+                  count={f.count}
+                  active={modeFilter === f.id}
+                  disabled={comingSoon}
+                  disabledLabel={COMING_SOON_DELIVERY_MESSAGE}
+                  onClick={() => {
+                    if (comingSoon) {
+                      setModeNotice(COMING_SOON_DELIVERY_MESSAGE)
+                      return
+                    }
+                    setModeNotice('')
+                    setModeFilter(f.id)
+                  }}
+                />
+              )
+            })}
           </div>
-        </div>
+          {modeNotice && (
+            <p className="rounded-xl border border-amber-400/25 bg-amber-500/10 px-4 py-2.5 text-[12px] font-semibold text-amber-100/90">
+              {modeNotice}
+            </p>
+          )}
+        </Reveal>
 
         {/* ── Cards / empty state ── */}
         {visible.length === 0 ? (
-          <div className="px-6 sm:px-10">
+          <Reveal className="px-6 sm:px-10">
             <EmptyState onReset={() => { setLevelFilter('all'); setModeFilter('all') }} />
-          </div>
+          </Reveal>
         ) : (
           <div className="mt-10 grid gap-6 px-6 sm:grid-cols-2 sm:px-10 xl:grid-cols-4">
-            {visible.map(course => (
+            {visible.map((course, index) => (
+              <Reveal key={course.id} delay={Math.min(index * 60, 360)}>
               <ServiceCard
-                key={course.id}
                 id={course.id}
                 type="training"
                 title={course.title}
@@ -195,6 +225,7 @@ export function TrainingServicesPage() {
                   deliveryModes: course.deliveryModes,
                 }}
               />
+              </Reveal>
             ))}
           </div>
         )}

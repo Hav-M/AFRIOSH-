@@ -32,6 +32,7 @@ import { ConsultingEnquiryDrawer } from '../components/consulting/ConsultingEnqu
 import { useCatalog } from '../context/CatalogContext.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { startPublicTrainingEnrollment } from '../lib/trainingEnrollmentFlow.js'
+import { COMING_SOON_DELIVERY_MESSAGE, isComingSoonDeliveryMode } from '../components/enquiry/enquiryShared.js'
 
 // ── Delivery mode display config ──────────────────────────────────────────────
 const MODE_UI = {
@@ -91,11 +92,14 @@ export function ServiceDetailPage({ type }) {
   const navigate = useNavigate()
   const { isAuthenticated } = useAuth()
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const [comingSoonNotice, setComingSoonNotice] = useState('')
 
   // Live (admin-managed) record from the catalog context, with constant fallback.
   const { getService } = useCatalog()
   const service = getService(type, id)
-  const firstMode = service?.deliveryModes?.[0]?.mode ?? null
+  const firstMode = service?.deliveryModes?.find((m) => !isComingSoonDeliveryMode(m.mode))?.mode
+    ?? service?.deliveryModes?.[0]?.mode
+    ?? null
 
   const [activeMode, setActiveMode] = useState(firstMode)
 
@@ -134,8 +138,11 @@ export function ServiceDetailPage({ type }) {
 
   const activeDm = service.deliveryModes?.find((m) => m.mode === activeMode)
   const activeModeUi = activeDm ? MODE_UI[activeDm.mode] ?? MODE_UI.classroom : null
+  const activeModeComingSoon = isComingSoonDeliveryMode(activeMode)
 
-  const ctaLabel = isTraining
+  const ctaLabel = activeModeComingSoon
+    ? 'COMING SOON'
+    : isTraining
     ? activeMode === 'elearning' ? 'SIGN UP FOR E-LEARNING'
     : activeMode === 'webinar'   ? 'SIGN UP FOR WEBINAR'
     : 'REGISTER NOW'
@@ -143,6 +150,12 @@ export function ServiceDetailPage({ type }) {
     : 'REQUEST CONSULTATION'
 
   function startEnrollment(mode = activeMode) {
+    if (isComingSoonDeliveryMode(mode)) {
+      setComingSoonNotice(COMING_SOON_DELIVERY_MESSAGE)
+      return
+    }
+    setComingSoonNotice('')
+
     if (!isTraining) {
       setDrawerOpen(true)
       return
@@ -155,6 +168,7 @@ export function ServiceDetailPage({ type }) {
       isAuthenticated,
       navigate,
       openClassroomDrawer: () => setDrawerOpen(true),
+      onComingSoon: () => setComingSoonNotice(COMING_SOON_DELIVERY_MESSAGE),
     })
   }
 
@@ -237,23 +251,42 @@ export function ServiceDetailPage({ type }) {
               {service.deliveryModes.map((dm) => {
                 const ui = MODE_UI[dm.mode] ?? MODE_UI.classroom
                 const { Icon } = ui
+                const comingSoon = isComingSoonDeliveryMode(dm.mode)
                 return (
                   <span
                     key={dm.mode}
-                    className={`flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-bold ${ui.bg} ${ui.color} ${ui.border}`}
+                    className={`flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-bold ${
+                      comingSoon ? 'border-white/10 bg-white/5 text-white/40 grayscale' : `${ui.bg} ${ui.color} ${ui.border}`
+                    }`}
                   >
                     <Icon size={10} />
                     {dm.label}
+                    {comingSoon && (
+                      <span className="rounded-full bg-white/10 px-1.5 py-0.5 text-[8px] font-black uppercase tracking-wider text-white/55">
+                        Soon
+                      </span>
+                    )}
                   </span>
                 )
               })}
             </div>
           )}
 
+          {comingSoonNotice && (
+            <p className="mt-6 max-w-xl rounded-2xl border border-white/15 bg-white/8 px-4 py-3 text-[13px] font-semibold text-amber-200/90 backdrop-blur-sm">
+              {comingSoonNotice}
+            </p>
+          )}
+
           <button
             type="button"
             onClick={() => startEnrollment()}
-            className="group mt-10 inline-flex h-[54px] items-center gap-3 rounded-[28px] bg-accent pl-7 pr-5 text-[14px] font-bold text-white shadow-[0_8px_28px_rgba(250,115,4,0.35)] transition hover:bg-accent-hover hover:shadow-[0_10px_32px_rgba(250,115,4,0.45)]"
+            disabled={activeModeComingSoon}
+            className={`group mt-10 inline-flex h-[54px] items-center gap-3 rounded-[28px] pl-7 pr-5 text-[14px] font-bold transition ${
+              activeModeComingSoon
+                ? 'cursor-not-allowed bg-white/15 text-white/45'
+                : 'bg-accent text-white shadow-[0_8px_28px_rgba(250,115,4,0.35)] hover:bg-accent-hover hover:shadow-[0_10px_32px_rgba(250,115,4,0.45)]'
+            }`}
           >
             {ctaLabel}
             <ArrowRight size={16} className="transition group-hover:translate-x-0.5" />
@@ -360,19 +393,35 @@ export function ServiceDetailPage({ type }) {
                   const ui = MODE_UI[dm.mode] ?? MODE_UI.classroom
                   const { Icon } = ui
                   const isActive = dm.mode === activeMode
+                  const comingSoon = isComingSoonDeliveryMode(dm.mode)
                   return (
                     <button
                       key={dm.mode}
                       type="button"
-                      onClick={() => setActiveMode(dm.mode)}
+                      disabled={comingSoon}
+                      onClick={() => {
+                        if (comingSoon) {
+                          setComingSoonNotice(COMING_SOON_DELIVERY_MESSAGE)
+                          return
+                        }
+                        setComingSoonNotice('')
+                        setActiveMode(dm.mode)
+                      }}
                       className={`relative flex flex-1 items-center justify-center gap-2 px-4 py-4 text-[13px] font-bold transition-all sm:px-6 ${
-                        isActive
+                        comingSoon
+                          ? 'cursor-not-allowed text-white/35 grayscale'
+                          : isActive
                           ? `${ui.color} ${ui.activeBg}`
                           : 'text-white/60 hover:bg-white/[0.04] hover:text-white/60'
                       }`}
                     >
                       <Icon size={14} />
                       <span className="hidden sm:inline">{dm.label}</span>
+                      {comingSoon && (
+                        <span className="rounded-full bg-white/10 px-1.5 py-0.5 text-[8px] font-black uppercase tracking-wider text-white/50">
+                          Soon
+                        </span>
+                      )}
                       {/* Active underline */}
                       {isActive && (
                         <span
@@ -452,7 +501,12 @@ export function ServiceDetailPage({ type }) {
               <button
                 type="button"
                 onClick={() => startEnrollment()}
-                className="group inline-flex h-[54px] items-center gap-3 rounded-[28px] bg-accent pl-7 pr-5 text-[14px] font-bold text-white shadow-[0_8px_28px_rgba(250,115,4,0.35)] transition hover:bg-accent-hover"
+                disabled={activeModeComingSoon}
+                className={`group inline-flex h-[54px] items-center gap-3 rounded-[28px] pl-7 pr-5 text-[14px] font-bold transition ${
+                  activeModeComingSoon
+                    ? 'cursor-not-allowed bg-white/15 text-white/45'
+                    : 'bg-accent text-white shadow-[0_8px_28px_rgba(250,115,4,0.35)] hover:bg-accent-hover'
+                }`}
               >
                 {ctaLabel}
                 <ArrowRight size={16} className="transition group-hover:translate-x-0.5" />

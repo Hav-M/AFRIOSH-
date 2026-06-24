@@ -31,6 +31,20 @@ module.exports = {
       boxShadow: {
         glow: '0 0 0 1px rgba(56, 189, 248, 0.18), 0 24px 80px rgba(15, 23, 42, 0.45)',
       },
+      keyframes: {
+        'loader-pulse': {
+          '0%, 100%': { transform: 'scale(1)', opacity: '1' },
+          '50%': { transform: 'scale(1.08)', opacity: '0.85' },
+        },
+        shimmer: {
+          '0%': { backgroundPosition: '-200% 0' },
+          '100%': { backgroundPosition: '200% 0' },
+        },
+      },
+      animation: {
+        'loader-pulse': 'loader-pulse 1.8s ease-in-out infinite',
+        shimmer: 'shimmer 2.2s linear infinite',
+      },
     },
   },
   plugins: [],

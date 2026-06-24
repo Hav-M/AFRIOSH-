@@ -29,16 +29,12 @@ export function startPublicTrainingEnrollment({
   isAuthenticated,
   navigate,
   openClassroomDrawer,
+  onComingSoon,
 }) {
   const resolvedMode = mode ?? 'classroom'
 
   if (isOnlineDeliveryMode(resolvedMode)) {
-    const dest = buildLearnerEnrollPath({ mode: resolvedMode, serviceId })
-    if (isAuthenticated) {
-      navigate(dest)
-    } else {
-      navigate('/login', { state: { from: dest } })
-    }
+    onComingSoon?.(resolvedMode)
     return
   }
 

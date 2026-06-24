@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import {
   Award,
   BookOpen,
@@ -6,6 +7,72 @@ import {
   Zap,
 } from 'lucide-react'
 import { SectionBanner } from './ui/SectionBanner.jsx'
+
+const WHY_BANNER_CSS = `
+  #why-choose-us-banner.is-inview [data-reveal] { opacity: 1; transform: none; }
+  #why-choose-us-banner [data-reveal] {
+    opacity: 0;
+    transition: opacity 0.75s cubic-bezier(0.22,1,0.36,1), transform 0.75s cubic-bezier(0.22,1,0.36,1);
+  }
+  #why-choose-us-banner:not(.is-inview) [data-reveal="from-left"] { transform: translateX(3rem); }
+  #why-choose-us-banner:not(.is-inview) [data-reveal="from-right"] { transform: translateX(-3rem); }
+  #why-choose-us-banner:not(.is-inview) [data-reveal="from-up"] { transform: translateY(3rem); }
+`
+
+const WHY_CONTENT_CSS = `
+  #why-choose-us-content.is-inview [data-reveal] { opacity: 1; transform: none; }
+  #why-choose-us-content [data-reveal] {
+    opacity: 0;
+    transition: opacity 0.75s cubic-bezier(0.22,1,0.36,1), transform 0.75s cubic-bezier(0.22,1,0.36,1);
+  }
+  #why-choose-us-content:not(.is-inview) [data-reveal="from-left"] { transform: translateX(3rem); }
+  #why-choose-us-content:not(.is-inview) [data-reveal="from-right"] { transform: translateX(-3rem); }
+  #why-choose-us-content:not(.is-inview) [data-reveal="from-up"] { transform: translateY(3rem); }
+`
+
+function useScrollZone() {
+  const ref = useRef(null)
+  const [inView, setInView] = useState(false)
+
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setInView(true)
+      return
+    }
+
+    let done = false
+    const activate = () => {
+      if (done) return
+      const rect = el.getBoundingClientRect()
+      const vh = window.innerHeight
+      if (rect.bottom > 0 && rect.top < vh * 0.82) {
+        done = true
+        setInView(true)
+        observer.disconnect()
+      }
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => entries.forEach((e) => { if (e.isIntersecting) activate() }),
+      { rootMargin: '0px 0px -6% 0px', threshold: [0, 0.08, 0.15, 0.25] },
+    )
+
+    observer.observe(el)
+    window.addEventListener('scroll', activate, { passive: true })
+    const timer = window.setTimeout(activate, 120)
+
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('scroll', activate)
+      clearTimeout(timer)
+    }
+  }, [])
+
+  return [ref, inView]
+}
 
 const reasons = [
   {
@@ -325,35 +392,69 @@ function DarkCard({ reason }) {
 export function WhyChooseUsSection({ showBanner = true }) {
   const [wide, ...rest] = reasons
   const [orange, ...standard] = rest
+  const [bannerRef, bannerInView] = useScrollZone()
+  const [contentRef, contentInView] = useScrollZone()
 
   return (
-    <section className="w-full scroll-mt-24 bg-navy">
+    <section id="why-choose-us" className="w-full scroll-mt-24 bg-navy">
+      <style>{WHY_BANNER_CSS}{WHY_CONTENT_CSS}</style>
+
       {showBanner && (
-        <SectionBanner
-          image="/why-banner.jpg"
-          objectPosition="center 35%"
-          eyebrow="OUR ADVANTAGE"
-          title="WHY CHOOSE US"
-          description="Local expertise, specialized programmes, and an unwavering commitment to your team's safety."
-          number="03"
-        />
+        <div ref={bannerRef} id="why-choose-us-banner" className={bannerInView ? 'is-inview' : ''}>
+          <SectionBanner
+            image="/why-banner.jpg"
+            objectPosition="center 35%"
+            number="03"
+          >
+            <div data-reveal="from-left" style={{ transitionDelay: '0ms' }} className="mb-4 flex items-center gap-3">
+              <div className="size-[5px] rounded-full bg-accent" />
+              <span className="text-[10px] font-black uppercase tracking-[0.38em] text-accent/75">
+                OUR ADVANTAGE
+              </span>
+            </div>
+            <h2
+              data-reveal="from-up"
+              style={{ transitionDelay: '80ms' }}
+              className="font-display text-[32px] font-bold leading-tight text-white sm:text-[42px]"
+            >
+              WHY CHOOSE US
+            </h2>
+            <p
+              data-reveal="from-right"
+              style={{ transitionDelay: '160ms' }}
+              className="mt-3 max-w-[520px] text-[14px] leading-relaxed text-sky/65"
+            >
+              Local expertise, specialized programmes, and an unwavering commitment to your team's safety.
+            </p>
+          </SectionBanner>
+        </div>
       )}
 
       <div
+        ref={contentRef}
+        id="why-choose-us-content"
         className={cx(
           'mx-auto max-w-[1420px] px-6 sm:px-10',
+          contentInView ? 'is-inview' : '',
           showBanner ? 'py-16 sm:py-24' : 'pb-16 pt-4 sm:pb-24',
         )}
       >
-        {/* Bento grid */}
         <div className="grid gap-5 lg:grid-cols-3">
-          {/* Row 1: wide hero card + orange card */}
-          <WideCard reason={wide} />
-          <OrangeCard reason={orange} />
+          <div data-reveal="from-left" style={{ transitionDelay: '0ms' }} className="lg:col-span-2">
+            <WideCard reason={wide} />
+          </div>
+          <div data-reveal="from-right" style={{ transitionDelay: '100ms' }}>
+            <OrangeCard reason={orange} />
+          </div>
 
-          {/* Row 2: three standard dark cards */}
-          {standard.map((reason) => (
-            <DarkCard key={reason.title} reason={reason} />
+          {standard.map((reason, index) => (
+            <div
+              key={reason.title}
+              data-reveal={index % 2 === 0 ? 'from-up' : index === 1 ? 'from-left' : 'from-right'}
+              style={{ transitionDelay: `${index * 90}ms` }}
+            >
+              <DarkCard reason={reason} />
+            </div>
           ))}
         </div>
       </div>
