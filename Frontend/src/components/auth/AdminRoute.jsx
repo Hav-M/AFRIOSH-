@@ -1,15 +1,12 @@
 import { Navigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext.jsx'
+import { AppLoader } from '../ui/AppLoader.jsx'
 
 export function AdminRoute({ children }) {
   const { user, isAuthenticated, loading } = useAuth()
 
   if (loading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-surface-alt">
-        <p className="text-sm font-medium text-navy/70">Loading…</p>
-      </div>
-    )
+    return <AppLoader variant="fullscreen" label="Loading dashboard" className="bg-surface-alt" />
   }
 
   if (!isAuthenticated) {

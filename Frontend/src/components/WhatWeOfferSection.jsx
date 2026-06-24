@@ -5,6 +5,76 @@ import { SectionBanner } from './ui/SectionBanner.jsx'
 import { ServiceCard } from './ui/ServiceCard.jsx'
 import { useCatalog } from '../context/CatalogContext.jsx'
 
+const SERVICES_BANNER_CSS = `
+  #services-banner.is-inview [data-reveal] { opacity: 1; transform: none; }
+  #services-banner [data-reveal] {
+    opacity: 0;
+    transition: opacity 0.75s cubic-bezier(0.22,1,0.36,1), transform 0.75s cubic-bezier(0.22,1,0.36,1);
+  }
+  #services-banner:not(.is-inview) [data-reveal="from-left"] { transform: translateX(3rem); }
+  #services-banner:not(.is-inview) [data-reveal="from-right"] { transform: translateX(-3rem); }
+  #services-banner:not(.is-inview) [data-reveal="from-up"] { transform: translateY(3rem); }
+`
+
+const SERVICES_CONTENT_CSS = `
+  #services-content.is-inview [data-reveal] { opacity: 1; transform: none; }
+  #services-content [data-reveal] {
+    opacity: 0;
+    transition: opacity 0.75s cubic-bezier(0.22,1,0.36,1), transform 0.75s cubic-bezier(0.22,1,0.36,1);
+  }
+  #services-content:not(.is-inview) [data-reveal="from-left"] { transform: translateX(3rem); }
+  #services-content:not(.is-inview) [data-reveal="from-right"] { transform: translateX(-3rem); }
+  #services-content:not(.is-inview) [data-reveal="from-up"] { transform: translateY(3rem); }
+`
+
+function cardDirection(index) {
+  return index % 2 === 0 ? 'from-left' : 'from-right'
+}
+
+function useScrollZone() {
+  const ref = useRef(null)
+  const [inView, setInView] = useState(false)
+
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setInView(true)
+      return
+    }
+
+    let done = false
+    const activate = () => {
+      if (done) return
+      const rect = el.getBoundingClientRect()
+      const vh = window.innerHeight
+      if (rect.bottom > 0 && rect.top < vh * 0.82) {
+        done = true
+        setInView(true)
+        observer.disconnect()
+      }
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => entries.forEach((e) => { if (e.isIntersecting) activate() }),
+      { rootMargin: '0px 0px -6% 0px', threshold: [0, 0.08, 0.15, 0.25] },
+    )
+
+    observer.observe(el)
+    window.addEventListener('scroll', activate, { passive: true })
+    const timer = window.setTimeout(activate, 120)
+
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('scroll', activate)
+      clearTimeout(timer)
+    }
+  }, [])
+
+  return [ref, inView]
+}
+
 // ─── search index ─────────────────────────────────────────────────────────────
 function buildAllItems(training, consulting) {
   return [
@@ -347,6 +417,8 @@ function EmptyState({ onReset }) {
 // ─── WhatWeOfferSection ───────────────────────────────────────────────────────
 export function WhatWeOfferSection({ onGetCertified }) {
   const [activeFilter, setActiveFilter] = useState('all')
+  const [bannerRef, bannerInView] = useScrollZone()
+  const [contentRef, contentInView] = useScrollZone()
 
   const { training, consulting } = useCatalog()
   const allItems = useMemo(() => [...training, ...consulting], [training, consulting])
@@ -359,22 +431,51 @@ export function WhatWeOfferSection({ onGetCertified }) {
 
   return (
     <section id="services" className="w-full scroll-mt-24 bg-mist">
-      <SectionBanner
-        image="/services-banner.jpg"
-        eyebrow="OUR SERVICES"
-        title="WHAT WE OFFER"
-        description="Comprehensive occupational safety training and consulting solutions for every industry."
-        number="02"
-        objectPosition="center 40%"
-        sectionBg="rgb(232,242,255)"
-      />
+      <style>{SERVICES_BANNER_CSS}{SERVICES_CONTENT_CSS}</style>
 
-      <div className="mx-auto max-w-[1420px] px-6 py-12 sm:px-10 sm:py-16">
+      <div ref={bannerRef} id="services-banner" className={bannerInView ? 'is-inview' : ''}>
+        <SectionBanner
+          image="/services-banner.jpg"
+          number="02"
+          objectPosition="center 40%"
+          sectionBg="rgb(232,242,255)"
+        >
+          <div data-reveal="from-left" style={{ transitionDelay: '0ms' }} className="mb-4 flex items-center gap-3">
+            <div className="size-[5px] rounded-full bg-accent" />
+            <span className="text-[10px] font-black uppercase tracking-[0.38em] text-accent/75">
+              OUR SERVICES
+            </span>
+          </div>
+          <h2
+            data-reveal="from-up"
+            style={{ transitionDelay: '80ms' }}
+            className="font-display text-[32px] font-bold leading-tight text-white sm:text-[42px]"
+          >
+            WHAT WE OFFER
+          </h2>
+          <p
+            data-reveal="from-right"
+            style={{ transitionDelay: '160ms' }}
+            className="mt-3 max-w-[520px] text-[14px] leading-relaxed text-sky/65"
+          >
+            Comprehensive occupational safety training and consulting solutions for every industry.
+          </p>
+        </SectionBanner>
+      </div>
 
-        {/* ── Search + Filters row ── */}
+      <div
+        ref={contentRef}
+        id="services-content"
+        className={`mx-auto max-w-[1420px] px-6 py-12 sm:px-10 sm:py-16 ${contentInView ? 'is-inview' : ''}`}
+      >
+
         <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-          <OfferSearchBar />
-          <FilterPills active={activeFilter} onSelect={setActiveFilter} filters={filters} />
+          <div data-reveal="from-left" style={{ transitionDelay: '0ms' }} className="flex-1">
+            <OfferSearchBar />
+          </div>
+          <div data-reveal="from-right" style={{ transitionDelay: '100ms' }}>
+            <FilterPills active={activeFilter} onSelect={setActiveFilter} filters={filters} />
+          </div>
         </div>
 
         {isEmpty ? (
@@ -384,11 +485,17 @@ export function WhatWeOfferSection({ onGetCertified }) {
             {/* Training Services */}
             {visibleTraining.length > 0 && (
               <div className="mt-8">
-                <SectionTitle>TRAINING SERVICES</SectionTitle>
+                <div data-reveal="from-left" style={{ transitionDelay: '0ms' }}>
+                  <SectionTitle>TRAINING SERVICES</SectionTitle>
+                </div>
                 <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                  {visibleTraining.map((service) => (
-                    <ServiceCard
+                  {visibleTraining.map((service, index) => (
+                    <div
                       key={service.id}
+                      data-reveal={cardDirection(index)}
+                      style={{ transitionDelay: `${index * 80}ms` }}
+                    >
+                    <ServiceCard
                       id={service.id}
                       type="training"
                       title={service.title}
@@ -404,11 +511,14 @@ export function WhatWeOfferSection({ onGetCertified }) {
                         deliveryModes: service.deliveryModes,
                       }}
                     />
+                    </div>
                   ))}
                 </div>
                 {activeFilter === 'all' || activeFilter === 'training' ? (
                   <Link
                     to="/training-services"
+                    data-reveal="from-up"
+                    style={{ transitionDelay: '120ms' }}
                     className="mt-8 inline-flex items-center gap-2 text-base font-medium text-accent hover:underline"
                   >
                     SEE MORE
@@ -418,14 +528,19 @@ export function WhatWeOfferSection({ onGetCertified }) {
               </div>
             )}
 
-            {/* Consulting Services */}
             {visibleConsulting.length > 0 && (
               <div id="consulting-services" className={`scroll-mt-24 ${visibleTraining.length > 0 ? 'mt-14' : 'mt-8'}`}>
-                <SectionTitle>CONSULTING SERVICES</SectionTitle>
+                <div data-reveal="from-right" style={{ transitionDelay: '0ms' }}>
+                  <SectionTitle>CONSULTING SERVICES</SectionTitle>
+                </div>
                 <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                  {visibleConsulting.map((service) => (
-                    <ServiceCard
+                  {visibleConsulting.map((service, index) => (
+                    <div
                       key={service.id}
+                      data-reveal={cardDirection(index + 1)}
+                      style={{ transitionDelay: `${index * 80}ms` }}
+                    >
+                    <ServiceCard
                       id={service.id}
                       type="consulting"
                       title={service.title}
@@ -441,11 +556,14 @@ export function WhatWeOfferSection({ onGetCertified }) {
                         deliveryModes: service.deliveryModes,
                       }}
                     />
+                    </div>
                   ))}
                 </div>
                 {activeFilter === 'all' || activeFilter === 'consulting' ? (
                   <Link
                     to="/consulting-services"
+                    data-reveal="from-up"
+                    style={{ transitionDelay: '120ms' }}
                     className="mt-8 inline-flex items-center gap-2 text-base font-medium text-accent hover:underline"
                   >
                     SEE MORE

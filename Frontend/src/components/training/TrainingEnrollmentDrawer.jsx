@@ -38,10 +38,13 @@ import {
   MODE_SELECTOR_CONFIG,
   DELIVERY_MODE_META,
   TRAINING_DELIVERY_MODES,
+  COMING_SOON_DELIVERY_MESSAGE,
+  isComingSoonDeliveryMode,
   cx,
 } from '../enquiry/enquiryShared.js'
 import { StepBar } from '../enquiry/StepBar.jsx'
 import { useFocusTrap } from '../../hooks/useFocusTrap.js'
+import { AppLoader } from '../ui/AppLoader.jsx'
 
 const courseImageBySlug = Object.fromEntries(
   trainingCourses.map((c) => [c.id, c.image])
@@ -106,6 +109,7 @@ export function TrainingEnrollmentDrawer({
   const [hoveredId, setHoveredId] = useState(null)
   const [deliveryMode, setDeliveryMode] = useState(defaultMode ?? 'classroom')
   const [authModalOpen, setAuthModalOpen] = useState(false)
+  const [comingSoonNotice, setComingSoonNotice] = useState('')
 
   // Catalog tab (training | consulting) — shown when no specific service context
   const [catalogTab, setCatalogTab] = useState('training')
@@ -170,10 +174,12 @@ export function TrainingEnrollmentDrawer({
   }
 
   const pickDeliveryMode = (mode) => {
-    setDeliveryMode(mode)
-    if ((mode === 'elearning' || mode === 'webinar') && !authUser) {
-      setAuthModalOpen(true)
+    if (isComingSoonDeliveryMode(mode)) {
+      setComingSoonNotice(COMING_SOON_DELIVERY_MESSAGE)
+      return
     }
+    setComingSoonNotice('')
+    setDeliveryMode(mode)
   }
 
   useEffect(() => {
@@ -224,14 +230,13 @@ export function TrainingEnrollmentDrawer({
   // Set initial step + sync delivery mode when drawer opens; full reset on close
   useEffect(() => {
     if (open) {
-      const mode = defaultMode ?? 'classroom'
+      let mode = defaultMode ?? 'classroom'
+      if (isComingSoonDeliveryMode(mode)) mode = 'classroom'
       setDeliveryMode(mode)
       if (authUser) prefillFromUser(authUser)
       setStep(defaultServiceId ? 2 : 1)
       setShowModal(false)
-      if ((mode === 'elearning' || mode === 'webinar') && !authUser) {
-        setAuthModalOpen(true)
-      }
+      setComingSoonNotice('')
       return
     }
     // close: full reset (global session NOT cleared)
@@ -239,9 +244,9 @@ export function TrainingEnrollmentDrawer({
     setPaymentMethods([]); setSelectedPaymentMethodId(null); setPaymentLoading(false)
     setForm(INITIAL_FORM); setShowModal(false)
     setReferenceCode(''); setSubmitError(''); setHoveredId(null)
-    setDeliveryMode(defaultMode ?? 'classroom')
+    setDeliveryMode(isComingSoonDeliveryMode(defaultMode ?? 'classroom') ? 'classroom' : (defaultMode ?? 'classroom'))
     setCatalogTab('training'); setSelectedConsultingId(null)
-    setAuthModalOpen(false)
+    setAuthModalOpen(false); setComingSoonNotice('')
   }, [open]) // eslint-disable-line
 
   // Consulting only: keep delivery mode valid when service changes
@@ -250,7 +255,10 @@ export function TrainingEnrollmentDrawer({
     const modes = consultingModesBySlug[consultingService.id] ?? []
     if (modes.length === 0) return
     const available = modes.map((m) => m.mode)
-    if (!available.includes(deliveryMode)) setDeliveryMode(modes[0].mode)
+    if (!available.includes(deliveryMode) || isComingSoonDeliveryMode(deliveryMode)) {
+      const firstAvailable = modes.find((m) => !isComingSoonDeliveryMode(m.mode))
+      setDeliveryMode(firstAvailable?.mode ?? modes[0].mode)
+    }
   }, [consultingService?.id]) // eslint-disable-line
 
   // Auto-select the training course that matches defaultServiceId once the catalog loads
@@ -443,7 +451,6 @@ export function TrainingEnrollmentDrawer({
                   setShowModal(false)
                   onClose()
                   if (authUser) navigate('/my-learning')
-                  else navigate('/login', { state: { from: '/my-learning' } })
                 }}
               />
             ) : (
@@ -482,9 +489,11 @@ export function TrainingEnrollmentDrawer({
 
                 {/* ── Training catalog ── */}
                 {(!showAllTypes || catalogTab === 'training') && (
+                  catalogLoading ? (
+                    <AppLoader variant="section" label="Loading courses" className="py-16" />
+                  ) : (
                   <>
-                    {catalogLoading && <p className="text-sm text-navy/50">Loading courses…</p>}
-                    {!catalogLoading && catalog.length === 0 && (
+                    {catalog.length === 0 && (
                       <p className="text-sm text-navy/50">No courses available. Please try again later.</p>
                     )}
                     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -532,6 +541,7 @@ export function TrainingEnrollmentDrawer({
                       })}
                     </div>
                   </>
+                  )
                 )}
 
                 {/* ── Consulting catalog ── */}
@@ -584,7 +594,7 @@ export function TrainingEnrollmentDrawer({
                 {isConsulting && consultingService && courseDeliveryModes.length > 0 && (
                   <div className="mt-7">
                     <h4 className="mb-3 font-display text-[13px] font-bold text-navy">Delivery mode</h4>
-                    <DeliveryModeCards modes={courseDeliveryModes} deliveryMode={deliveryMode} onPick={pickDeliveryMode} />
+                    <DeliveryModeCards modes={courseDeliveryModes} deliveryMode={deliveryMode} onPick={pickDeliveryMode} comingSoonNotice={comingSoonNotice} />
                   </div>
                 )}
               </div>
@@ -605,7 +615,7 @@ export function TrainingEnrollmentDrawer({
                     </h4>
                     <p className="mt-1 pl-8 text-[12px] text-navy/50">Choose the format that fits your schedule best.</p>
                   </div>
-                  <DeliveryModeCards modes={courseDeliveryModes} deliveryMode={deliveryMode} onPick={pickDeliveryMode} />
+                  <DeliveryModeCards modes={courseDeliveryModes} deliveryMode={deliveryMode} onPick={pickDeliveryMode} comingSoonNotice={comingSoonNotice} />
                 </div>
 
                 {/* Session Selection */}
@@ -1540,23 +1550,28 @@ export function TrainingEnrollmentDrawer({
 }
 
 /* ─────────────── Delivery mode cards (photo backgrounds) ─────────────── */
-function DeliveryModeCards({ modes, deliveryMode, onPick }) {
+function DeliveryModeCards({ modes, deliveryMode, onPick, comingSoonNotice = '' }) {
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+    <div className="space-y-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
       {modes.map((dm) => {
         const cfg = MODE_SELECTOR_CONFIG[dm.mode]
         const meta = DELIVERY_MODE_META[dm.mode]
         if (!cfg || !meta) return null
         const { Icon } = cfg
         const isActive = deliveryMode === dm.mode
+        const comingSoon = isComingSoonDeliveryMode(dm.mode)
         return (
           <button
             key={dm.mode}
             type="button"
+            disabled={comingSoon}
             onClick={() => onPick(dm.mode)}
             className={cx(
               'group relative overflow-hidden rounded-2xl text-left transition-all duration-300 focus:outline-none',
-              isActive ? cfg.activeClass : cfg.inactiveClass,
+              comingSoon
+                ? (cfg.disabledClass ?? 'opacity-55 grayscale cursor-not-allowed ring-1 ring-white/5')
+                : isActive ? cfg.activeClass : cfg.inactiveClass,
             )}
             style={{ aspectRatio: '4/3' }}
           >
@@ -1565,25 +1580,32 @@ function DeliveryModeCards({ modes, deliveryMode, onPick }) {
               alt=""
               className={cx(
                 'absolute inset-0 h-full w-full object-cover transition-transform duration-500',
-                isActive ? 'scale-105 brightness-110' : 'group-hover:scale-105',
+                comingSoon ? 'brightness-75 grayscale' : isActive ? 'scale-105 brightness-110' : 'group-hover:scale-105',
               )}
             />
             <div className="absolute inset-0 bg-gradient-to-t from-navy via-navy/75 to-navy/30" />
             <div className={cx(
               'absolute inset-0 transition-opacity duration-300',
-              isActive ? 'bg-accent/20 mix-blend-multiply opacity-100' : 'bg-navy/10 opacity-0 group-hover:opacity-100',
+              comingSoon
+                ? 'bg-navy/40 opacity-100'
+                : isActive ? 'bg-accent/20 mix-blend-multiply opacity-100' : 'bg-navy/10 opacity-0 group-hover:opacity-100',
             )} />
-            {isActive && (
+            {comingSoon && (
+              <div className="absolute left-2.5 top-2.5 rounded-full bg-white/15 px-2 py-0.5 text-[8px] font-black uppercase tracking-wider text-white/80 backdrop-blur-sm">
+                Coming soon
+              </div>
+            )}
+            {isActive && !comingSoon && (
               <div className="absolute right-2.5 top-2.5 flex size-6 items-center justify-center rounded-full bg-accent shadow-lg">
                 <Check size={11} className="text-white" strokeWidth={3} />
               </div>
             )}
             <div className="absolute inset-x-0 bottom-0 p-3.5">
               <div className="flex items-center gap-2 text-white">
-                <Icon size={16} className="text-accent" />
-                <span className="font-display text-[12px] font-bold">{dm.label}</span>
+                <Icon size={16} className={comingSoon ? 'text-white/50' : 'text-accent'} />
+                <span className={`font-display text-[12px] font-bold ${comingSoon ? 'text-white/55' : ''}`}>{dm.label}</span>
               </div>
-              <p className="mt-1 text-[10px] font-medium text-white/70">{meta.tagline}</p>
+              <p className={`mt-1 text-[10px] font-medium ${comingSoon ? 'text-white/45' : 'text-white/70'}`}>{meta.tagline}</p>
               {dm.duration && (
                 <p className="mt-1.5 text-[9px] font-bold uppercase tracking-wider text-white/45">{dm.duration}</p>
               )}
@@ -1591,6 +1613,12 @@ function DeliveryModeCards({ modes, deliveryMode, onPick }) {
           </button>
         )
       })}
+      </div>
+      {comingSoonNotice && (
+        <p className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-[12px] font-semibold leading-relaxed text-amber-900">
+          {comingSoonNotice}
+        </p>
+      )}
     </div>
   )
 }
@@ -1900,10 +1928,10 @@ function EnrollmentSuccessView({
           className="flex-1 rounded-xl border-2 border-line bg-white py-3 text-sm font-bold text-navy transition hover:border-navy/20">
           Close drawer
         </button>
-        {!isConsulting && (
+        {!isConsulting && isAuthenticated && (
           <button type="button" onClick={onMyLearning}
             className="flex-1 rounded-xl bg-navy py-3 text-sm font-bold text-white transition hover:bg-navy/90">
-            {isAuthenticated ? 'My learning' : 'Sign in for more'}
+            My learning
           </button>
         )}
       </div>

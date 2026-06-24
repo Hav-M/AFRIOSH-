@@ -1,16 +1,10 @@
 // Shared loading / empty state components for the admin dashboard, so every
 // table and panel uses one consistent treatment (decorative icons aria-hidden).
 
+import { AppLoader } from '../ui/AppLoader.jsx'
+
 export function Loading({ label = 'Loading…' }) {
-  return (
-    <div className="flex flex-col items-center justify-center p-20 text-center">
-      <div
-        className="mb-4 size-10 animate-spin rounded-full border-4 border-navy/10 border-t-accent"
-        aria-hidden
-      />
-      <p className="text-[11px] font-black uppercase tracking-widest text-navy/60">{label}</p>
-    </div>
-  )
+  return <AppLoader variant="section" label={label} />
 }
 
 export function EmptyState({ icon: Icon, title, hint }) {

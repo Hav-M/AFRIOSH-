@@ -1,4 +1,5 @@
 export function SectionBanner({
+  id,
   eyebrow,
   title,
   description,
@@ -6,10 +7,31 @@ export function SectionBanner({
   image,
   objectPosition = 'center center',
   sectionBg = 'rgba(6,14,103,1)',
+  children,
 }) {
+  const textContent = children ?? (
+    <>
+      {eyebrow && (
+        <div className="mb-4 flex items-center gap-3">
+          <div className="size-[5px] rounded-full bg-accent" />
+          <span className="text-[10px] font-black uppercase tracking-[0.38em] text-accent/75">
+            {eyebrow}
+          </span>
+        </div>
+      )}
+      <h2 className="font-display text-[32px] font-bold leading-tight text-white sm:text-[42px]">
+        {title}
+      </h2>
+      {description && (
+        <p className="mt-3 max-w-[520px] text-[14px] leading-relaxed text-sky/65">
+          {description}
+        </p>
+      )}
+    </>
+  )
+
   return (
-    <div className="relative h-[400px] w-full overflow-hidden">
-      {/* Background image */}
+    <div id={id} className="relative h-[400px] w-full overflow-hidden scroll-mt-24">
       <img
         src={image}
         alt=""
@@ -17,7 +39,6 @@ export function SectionBanner({
         style={{ objectPosition }}
       />
 
-      {/* Left-heavy gradient — text reads on left, image visible on right */}
       <div
         className="absolute inset-0"
         style={{
@@ -26,7 +47,6 @@ export function SectionBanner({
         }}
       />
 
-      {/* Dot-grid texture on right half */}
       <div
         className="pointer-events-none absolute inset-y-0 right-0 w-[55%]"
         style={{
@@ -37,17 +57,13 @@ export function SectionBanner({
         }}
       />
 
-      {/* Bottom blend into section body */}
       <div
         className="pointer-events-none absolute bottom-0 left-0 right-0 h-20"
         style={{ background: `linear-gradient(to bottom, transparent, ${sectionBg})` }}
       />
 
-      {/* Content */}
       <div className="relative z-10 flex h-full items-center">
         <div className="mx-auto flex w-full max-w-[1420px] items-center gap-8 px-6 lg:px-10">
-
-          {/* Large faded number watermark */}
           {number && (
             <span
               className="hidden select-none font-display text-[108px] font-black leading-none xl:block"
@@ -57,26 +73,7 @@ export function SectionBanner({
             </span>
           )}
 
-          {/* Orange left-border text block */}
-          <div className="border-l-[3px] border-accent pl-8">
-            {eyebrow && (
-              <div className="mb-4 flex items-center gap-3">
-                <div className="size-[5px] rounded-full bg-accent" />
-                <span className="text-[10px] font-black uppercase tracking-[0.38em] text-accent/75">
-                  {eyebrow}
-                </span>
-              </div>
-            )}
-            <h2 className="font-display text-[32px] font-bold leading-tight text-white sm:text-[42px]">
-              {title}
-            </h2>
-            {description && (
-              <p className="mt-3 max-w-[520px] text-[14px] leading-relaxed text-sky/65">
-                {description}
-              </p>
-            )}
-          </div>
-
+          <div className="border-l-[3px] border-accent pl-8">{textContent}</div>
         </div>
       </div>
     </div>

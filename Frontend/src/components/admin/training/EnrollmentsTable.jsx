@@ -1,6 +1,7 @@
 import { StatusBadge } from './StatusBadge.jsx'
 import { PAYMENT_METHOD_LABELS } from './enrollmentConstants.js'
 import { ChevronRight } from 'lucide-react'
+import { AppLoader } from '../ui/AppLoader.jsx'
 
 function formatSession(startsAt) {
   if (!startsAt) return { date: 'Flexible', time: '—' }
@@ -13,12 +14,7 @@ function formatSession(startsAt) {
 
 export function EnrollmentsTable({ enrollments, loading, onSelect, actionLabel = 'Open' }) {
   if (loading) {
-    return (
-      <div className="flex items-center justify-center gap-3 px-4 py-12 text-[13px] text-navy/45">
-        <div className="size-4 animate-spin rounded-full border-2 border-navy/10 border-t-accent" aria-hidden />
-        Loading enrollments…
-      </div>
-    )
+    return <AppLoader variant="section" label="Loading enrollments" className="py-12" />
   }
 
   if (enrollments.length === 0) {
