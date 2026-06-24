@@ -25,11 +25,13 @@ export const MODE_SELECTOR_CONFIG = {
     Icon: Monitor,
     activeClass: 'ring-2 ring-emerald-400 shadow-[0_8px_28px_rgba(16,185,129,0.35)]',
     inactiveClass: 'ring-1 ring-white/10 hover:ring-white/30',
+    disabledClass: 'ring-1 ring-white/5 opacity-55 grayscale cursor-not-allowed',
   },
   webinar: {
     Icon: Video,
     activeClass: 'ring-2 ring-violet-400 shadow-[0_8px_28px_rgba(139,92,246,0.35)]',
     inactiveClass: 'ring-1 ring-white/10 hover:ring-white/30',
+    disabledClass: 'ring-1 ring-white/5 opacity-55 grayscale cursor-not-allowed',
   },
 }
 
@@ -42,6 +44,16 @@ export const TRAINING_DELIVERY_MODES = [
 
 /** Public-folder assets for delivery mode cards (encodeURI for special characters). */
 const publicAsset = (path) => encodeURI(path)
+
+/** Delivery modes not yet available on the public site. */
+export const COMING_SOON_DELIVERY_MODES = new Set(['elearning', 'webinar'])
+
+export const COMING_SOON_DELIVERY_MESSAGE =
+  'Coming soon — we cannot offer this delivery method yet. Please choose classroom training for now.'
+
+export function isComingSoonDeliveryMode(mode) {
+  return COMING_SOON_DELIVERY_MODES.has(mode)
+}
 
 export const DELIVERY_MODE_META = {
   classroom: {

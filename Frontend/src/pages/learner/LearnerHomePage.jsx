@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext.jsx'
 import { fetchMyEnrollments } from '../../lib/learnerApi.js'
 import { DashboardPageHeader } from '../../components/dashboard/DashboardPageHeader.jsx'
 import { DELIVERY_META, STATUS_META } from './learnerConstants.js'
+import { AppLoader } from '../../components/ui/AppLoader.jsx'
 
 function EnrollmentCard({ enrollment }) {
   const meta = DELIVERY_META[enrollment.deliveryMode] || DELIVERY_META.classroom
@@ -77,9 +78,7 @@ export function LearnerHomePage() {
       )}
 
       {loading ? (
-        <div className="flex justify-center py-20">
-          <div className="size-10 animate-spin rounded-full border-2 border-navy/15 border-t-accent" />
-        </div>
+        <AppLoader variant="section" label="Loading your trainings" />
       ) : enrollments.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-[#d5dff0] bg-white px-6 py-16 text-center">
           <p className="font-display text-lg font-bold text-navy">No trainings yet</p>

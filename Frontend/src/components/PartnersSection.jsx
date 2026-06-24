@@ -1,4 +1,33 @@
+import { useEffect, useRef, useState } from 'react'
 import { ArrowRight } from 'lucide-react'
+
+const PARTNERS_ANIM_CSS = `
+  #partners-section [data-reveal] {
+    opacity: 0;
+    transition:
+      opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #partners-section:not(.is-inview) [data-reveal="from-left"] { transform: translateX(3rem); }
+  #partners-section:not(.is-inview) [data-reveal="from-right"] { transform: translateX(-3rem); }
+  #partners-section:not(.is-inview) [data-reveal="from-up"] { transform: translateY(3rem); }
+  #partners-section:not(.is-inview) [data-reveal="from-down"] { transform: translateY(-3rem); }
+  #partners-section.is-inview [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+`
+
+const MARQUEE_CSS = `
+@keyframes afriosh-scroll {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-100%); }
+}
+.afriosh-marquee-group {
+  animation: afriosh-scroll 40s linear infinite;
+  will-change: transform;
+}
+`
 
 const stats = [
   { value: '50+', label: 'Projects completed' },
@@ -7,11 +36,6 @@ const stats = [
   { value: '10+', label: 'Partnered companies' },
 ]
 
-/*
- * Partner companies. Logos served locally from /public/logos so they don't
- * expire. Where no official logo was available, the company name is rendered
- * as text instead (entries without a `src`).
- */
 const logos = [
   { src: '/logos/f2g.png', alt: 'F2G Solutions' },
   { src: '/logos/tes.png', alt: 'Tes Engineering', baked: true },
@@ -29,28 +53,59 @@ const logos = [
   { name: 'Pagumen Tour & Travel' },
 ]
 
-/*
- * Two identical side-by-side groups, each scrolling 0 → -100% of its OWN width.
- * Because the layout offset (+W) and the translate (-W) use the same measured
- * width, the loop point resolves to exactly 0 — no sub-pixel snap at the seam.
- */
-const MARQUEE_CSS = `
-@keyframes afriosh-scroll {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-100%); }
+function statDirection(index) {
+  return index % 2 === 0 ? 'from-up' : 'from-down'
 }
-.afriosh-marquee-group {
-  animation: afriosh-scroll 40s linear infinite;
-  will-change: transform;
-}
-`
 
 export function PartnersSection({ onGetCertified }) {
-  return (
-    <section className="relative w-full overflow-hidden">
-      <style>{MARQUEE_CSS}</style>
+  const sectionRef = useRef(null)
+  const [inView, setInView] = useState(false)
 
-      {/* Background image */}
+  useEffect(() => {
+    const el = sectionRef.current
+    if (!el) return
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setInView(true)
+      return
+    }
+
+    let done = false
+    const activate = () => {
+      if (done) return
+      const rect = el.getBoundingClientRect()
+      const vh = window.innerHeight
+      if (rect.bottom > 0 && rect.top < vh * 0.82) {
+        done = true
+        setInView(true)
+        observer.disconnect()
+      }
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => entries.forEach((e) => { if (e.isIntersecting) activate() }),
+      { rootMargin: '0px 0px -6% 0px', threshold: [0, 0.08, 0.15, 0.25] },
+    )
+
+    observer.observe(el)
+    window.addEventListener('scroll', activate, { passive: true })
+    const timer = window.setTimeout(activate, 120)
+
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('scroll', activate)
+      clearTimeout(timer)
+    }
+  }, [])
+
+  return (
+    <section
+      ref={sectionRef}
+      id="partners-section"
+      className={`relative w-full overflow-hidden ${inView ? 'is-inview' : ''}`}
+    >
+      <style>{MARQUEE_CSS}{PARTNERS_ANIM_CSS}</style>
+
       <img
         src="/partners.jpg"
         alt=""
@@ -59,7 +114,6 @@ export function PartnersSection({ onGetCertified }) {
       />
       <div className="absolute inset-0 bg-navy/80" />
 
-      {/* ── Infinite-scroll logo strip ── */}
       <div className="relative z-10 overflow-hidden border-b border-[#b8cce8]/40 bg-[#ecf2ff] py-5">
         <div className="flex">
           {[0, 1].map((groupIndex) => (
@@ -69,12 +123,8 @@ export function PartnersSection({ onGetCertified }) {
               aria-hidden={groupIndex === 1 ? true : undefined}
             >
               {logos.map((logo, i) => (
-                <li
-                  key={i}
-                  className="flex shrink-0 items-center justify-center px-14"
-                >
+                <li key={i} className="flex shrink-0 items-center justify-center px-14">
                   {logo.dark ? (
-                    /* Light-on-dark logo — featured on a brand-navy chip so it stays visible */
                     <div className="flex items-center rounded-2xl bg-gradient-to-br from-[#0a1b6b] to-navy px-6 py-3 shadow-lg shadow-navy/25 ring-1 ring-white/10">
                       <img
                         src={logo.src}
@@ -102,20 +152,29 @@ export function PartnersSection({ onGetCertified }) {
         </div>
       </div>
 
-      {/* ── Main partners content ── */}
       <div className="relative z-10 overflow-hidden px-6 py-20 sm:px-10 sm:py-28">
         <div className="relative z-10 mx-auto max-w-[962px] text-center">
-          <h2 className="font-display text-[28px] leading-snug sm:text-[40px]">
+          <h2
+            data-reveal="from-left"
+            style={{ transitionDelay: '0ms' }}
+            className="font-display text-[28px] leading-snug sm:text-[40px]"
+          >
             <span className="text-[#ecf2ff]">Trusted by the best companies </span>
             <span className="text-[#ecf2ff]">of the world in the safety area and more</span>
           </h2>
-          <p className="mx-auto mt-9 max-w-xl text-xl text-mist">
+          <p
+            data-reveal="from-right"
+            style={{ transitionDelay: '100ms' }}
+            className="mx-auto mt-9 max-w-xl text-xl text-mist"
+          >
             Learn why professionals trust our solutions to complete their safety journey.
           </p>
           <button
             type="button"
+            data-reveal="from-up"
+            style={{ transitionDelay: '200ms' }}
             onClick={onGetCertified}
-            className="group mt-10 inline-flex h-[61px] items-center gap-3 rounded-[28px] bg-accent pl-7 pr-4 text-lg font-semibold text-white transition hover:bg-accent-hover"
+            className="group mt-10 inline-flex h-[61px] items-center gap-3 rounded-[28px] bg-accent pl-7 pr-4 text-lg font-semibold text-white transition hover:bg-accent-hover hover:shadow-[0_8px_28px_rgba(250,115,4,0.35)]"
           >
             GET STARTED NOW
             <ArrowRight size={22} className="transition group-hover:translate-x-0.5" />
@@ -125,6 +184,8 @@ export function PartnersSection({ onGetCertified }) {
             {stats.map((stat, index) => (
               <div
                 key={`${stat.label}-${index}`}
+                data-reveal={statDirection(index)}
+                style={{ transitionDelay: `${300 + index * 100}ms` }}
                 className={`flex flex-col items-center lg:items-start ${
                   index > 0 ? 'lg:border-l lg:border-white/20 lg:pl-12' : ''
                 }`}
