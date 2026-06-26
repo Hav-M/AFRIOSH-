@@ -1,4 +1,5 @@
 import { LoginForm } from '../components/auth/LoginForm.jsx'
+import { Reveal } from '../components/ui/Reveal.jsx'
 
 export function LoginPage() {
   return (
@@ -20,9 +21,9 @@ export function LoginPage() {
         <div className="absolute left-1/2 top-1/2 h-[380px] w-[380px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-accent/10" />
       </div>
 
-      <div className="relative z-10 w-full max-w-[420px]">
+      <Reveal onMount direction="up" className="relative z-10 w-full max-w-[420px]">
         <LoginForm />
-      </div>
+      </Reveal>
     </div>
   )
 }

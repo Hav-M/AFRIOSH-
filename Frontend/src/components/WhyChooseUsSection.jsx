@@ -8,28 +8,6 @@ import {
 } from 'lucide-react'
 import { SectionBanner } from './ui/SectionBanner.jsx'
 
-const WHY_BANNER_CSS = `
-  #why-choose-us-banner.is-inview [data-reveal] { opacity: 1; transform: none; }
-  #why-choose-us-banner [data-reveal] {
-    opacity: 0;
-    transition: opacity 0.75s cubic-bezier(0.22,1,0.36,1), transform 0.75s cubic-bezier(0.22,1,0.36,1);
-  }
-  #why-choose-us-banner:not(.is-inview) [data-reveal="from-left"] { transform: translateX(3rem); }
-  #why-choose-us-banner:not(.is-inview) [data-reveal="from-right"] { transform: translateX(-3rem); }
-  #why-choose-us-banner:not(.is-inview) [data-reveal="from-up"] { transform: translateY(3rem); }
-`
-
-const WHY_CONTENT_CSS = `
-  #why-choose-us-content.is-inview [data-reveal] { opacity: 1; transform: none; }
-  #why-choose-us-content [data-reveal] {
-    opacity: 0;
-    transition: opacity 0.75s cubic-bezier(0.22,1,0.36,1), transform 0.75s cubic-bezier(0.22,1,0.36,1);
-  }
-  #why-choose-us-content:not(.is-inview) [data-reveal="from-left"] { transform: translateX(3rem); }
-  #why-choose-us-content:not(.is-inview) [data-reveal="from-right"] { transform: translateX(-3rem); }
-  #why-choose-us-content:not(.is-inview) [data-reveal="from-up"] { transform: translateY(3rem); }
-`
-
 function useScrollZone() {
   const ref = useRef(null)
   const [inView, setInView] = useState(false)
@@ -397,8 +375,6 @@ export function WhyChooseUsSection({ showBanner = true }) {
 
   return (
     <section id="why-choose-us" className="w-full scroll-mt-24 bg-navy">
-      <style>{WHY_BANNER_CSS}{WHY_CONTENT_CSS}</style>
-
       {showBanner && (
         <div ref={bannerRef} id="why-choose-us-banner" className={bannerInView ? 'is-inview' : ''}>
           <SectionBanner

@@ -2,6 +2,7 @@ import { Navbar } from '../components/Navbar.jsx'
 import { Footer } from '../components/Footer.jsx'
 import { NetworkingPageHero } from '../components/networking/NetworkingPageHero.jsx'
 import { NetworkingForms } from '../components/networking/NetworkingForms.jsx'
+import { Reveal } from '../components/ui/Reveal.jsx'
 
 export function NetworkingPage() {
   return (
@@ -16,23 +17,29 @@ export function NetworkingPage() {
           <div className="pointer-events-none absolute bottom-0 left-0 top-0 w-2.5 bg-[#e2eaf4]" aria-hidden />
           <div className="pointer-events-none absolute bottom-0 right-0 top-0 w-2.5 bg-[#e2eaf4]" aria-hidden />
 
-          <h2 className="font-display text-[22px] font-bold tracking-wide text-white sm:text-[26px]">
-            Join the HSE Professional Network
-          </h2>
-          <p className="mt-3 text-[13px] font-semibold uppercase tracking-[0.16em] text-info">
-            Career Opportunities — Connecting Talent with Industry
-          </p>
-          <div className="mt-7 max-w-none text-[15px] leading-relaxed text-sky/85">
+          <Reveal onMount delay={0}>
+            <h2 className="font-display text-[22px] font-bold tracking-wide text-white sm:text-[26px]">
+              Join the HSE Professional Network
+            </h2>
+          </Reveal>
+          <Reveal onMount delay={80}>
+            <p className="mt-3 text-[13px] font-semibold uppercase tracking-[0.16em] text-info">
+              Career Opportunities — Connecting Talent with Industry
+            </p>
+          </Reveal>
+          <Reveal onMount delay={160} className="mt-7 max-w-none text-[15px] leading-relaxed text-sky/85">
             <p>
               Whether you are a seasoned HSE professional seeking your next opportunity, or an
               organisation looking to strengthen your safety team, our networking platform connects
               qualified occupational health and safety talent with the right employers across Africa.
             </p>
-          </div>
+          </Reveal>
         </div>
       </section>
 
-      <NetworkingForms />
+      <Reveal>
+        <NetworkingForms />
+      </Reveal>
 
       <Footer />
     </div>

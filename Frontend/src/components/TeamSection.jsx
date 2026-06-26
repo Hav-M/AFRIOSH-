@@ -1,4 +1,5 @@
 import { SectionBanner } from './ui/SectionBanner.jsx'
+import { Reveal } from './ui/Reveal.jsx'
 
 const teamMembers = [
   {
@@ -240,7 +241,9 @@ export function TeamSection({ showBanner = true }) {
                   <div className="h-px flex-1 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
                 </div>
               )}
-              <TeamMember member={member} index={index} />
+              <Reveal direction={index % 2 === 0 ? 'left' : 'right'}>
+                <TeamMember member={member} index={index} />
+              </Reveal>
             </div>
           ))}
         </div>
