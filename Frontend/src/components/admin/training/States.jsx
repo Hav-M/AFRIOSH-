@@ -1,7 +1,7 @@
 // Shared loading / empty state components for the admin dashboard, so every
 // table and panel uses one consistent treatment (decorative icons aria-hidden).
 
-import { AppLoader } from '../ui/AppLoader.jsx'
+import { AppLoader } from '../../ui/AppLoader.jsx'
 
 export function Loading({ label = 'Loading…' }) {
   return <AppLoader variant="section" label={label} />

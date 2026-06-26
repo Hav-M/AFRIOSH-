@@ -5,28 +5,6 @@ import { SectionBanner } from './ui/SectionBanner.jsx'
 import { ServiceCard } from './ui/ServiceCard.jsx'
 import { useCatalog } from '../context/CatalogContext.jsx'
 
-const SERVICES_BANNER_CSS = `
-  #services-banner.is-inview [data-reveal] { opacity: 1; transform: none; }
-  #services-banner [data-reveal] {
-    opacity: 0;
-    transition: opacity 0.75s cubic-bezier(0.22,1,0.36,1), transform 0.75s cubic-bezier(0.22,1,0.36,1);
-  }
-  #services-banner:not(.is-inview) [data-reveal="from-left"] { transform: translateX(3rem); }
-  #services-banner:not(.is-inview) [data-reveal="from-right"] { transform: translateX(-3rem); }
-  #services-banner:not(.is-inview) [data-reveal="from-up"] { transform: translateY(3rem); }
-`
-
-const SERVICES_CONTENT_CSS = `
-  #services-content.is-inview [data-reveal] { opacity: 1; transform: none; }
-  #services-content [data-reveal] {
-    opacity: 0;
-    transition: opacity 0.75s cubic-bezier(0.22,1,0.36,1), transform 0.75s cubic-bezier(0.22,1,0.36,1);
-  }
-  #services-content:not(.is-inview) [data-reveal="from-left"] { transform: translateX(3rem); }
-  #services-content:not(.is-inview) [data-reveal="from-right"] { transform: translateX(-3rem); }
-  #services-content:not(.is-inview) [data-reveal="from-up"] { transform: translateY(3rem); }
-`
-
 function cardDirection(index) {
   return index % 2 === 0 ? 'from-left' : 'from-right'
 }
@@ -431,8 +409,6 @@ export function WhatWeOfferSection({ onGetCertified }) {
 
   return (
     <section id="services" className="w-full scroll-mt-24 bg-mist">
-      <style>{SERVICES_BANNER_CSS}{SERVICES_CONTENT_CSS}</style>
-
       <div ref={bannerRef} id="services-banner" className={bannerInView ? 'is-inview' : ''}>
         <SectionBanner
           image="/services-banner.jpg"

@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 
+// Directional offsets — punchy enough to be noticeable, still overflow-safe.
 const HIDDEN_OFFSET = {
-  up: 'translate-y-12',
-  down: '-translate-y-12',
-  left: 'translate-x-16',
-  right: '-translate-x-16',
-  scale: 'scale-[0.92]',
+  up: 'translate-y-11',
+  down: '-translate-y-11',
+  left: 'translate-x-14',
+  right: '-translate-x-14',
+  scale: '',
   none: '',
 }
 
@@ -19,31 +20,14 @@ export function revealDirection(index, pattern = 'alternate-x') {
   return cycle[index % cycle.length]
 }
 
-/** Section / banner has scrolled into the active viewport band. */
-function isSectionReached(entry) {
-  if (!entry.isIntersecting) return false
-  const { top, bottom } = entry.boundingClientRect
-  const vh = window.innerHeight
-  if (bottom <= 0 || top >= vh) return false
-  return top < vh * 0.82
-}
-
-/** Individual element has scrolled into view. */
-function isElementReached(entry) {
-  if (!entry.isIntersecting) return false
-  const { top, bottom } = entry.boundingClientRect
-  const vh = window.innerHeight
-  if (bottom <= 0 || top >= vh) return false
-  const visibleHeight = Math.min(bottom, vh) - Math.max(top, 0)
-  const ratio = visibleHeight / Math.max(entry.target.offsetHeight, 1)
-  return ratio >= 0.08 && top < vh * 0.88
-}
-
 /**
  * Scroll-triggered entrance animation.
- * - `onMount` → plays immediately (hero only).
- * - `sectionId` → plays when `#sectionId` scrolls into view (banner blocks).
+ * - `onMount` → plays immediately (hero / above-the-fold).
+ * - `sectionId` → plays when `#sectionId` scrolls into view.
  * - default → plays when this element scrolls into view.
+ *
+ * Uses IntersectionObserver only (no per-element scroll listeners), so it stays
+ * smooth even with many instances on a page.
  */
 export function Reveal({
   children,
@@ -54,12 +38,11 @@ export function Reveal({
   once = true,
   onMount = false,
   sectionId = null,
-  duration = 700,
+  duration = 720,
 }) {
   const ref = useRef(null)
   const [visible, setVisible] = useState(false)
   const [reducedMotion, setReducedMotion] = useState(false)
-  const revealedRef = useRef(false)
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -80,77 +63,32 @@ export function Reveal({
       return () => clearTimeout(t)
     }
 
-    let observer
-    let cancelled = false
-    let delayTimer
+    const target = sectionId ? document.getElementById(sectionId) : ref.current
+    if (!target) return
 
-    const reveal = () => {
-      if (revealedRef.current || cancelled) return
-      revealedRef.current = true
-      delayTimer = window.setTimeout(() => {
-        if (!cancelled) setVisible(true)
-      }, delay)
-      if (once && observer) observer.disconnect()
-    }
-
-    const checkEntry = (entry, mode) => {
-      const reached = mode === 'section' ? isSectionReached(entry) : isElementReached(entry)
-      if (reached) reveal()
-    }
-
-    const observeTarget = (target, mode) => {
-      observer = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) checkEntry(entry, mode)
-        },
-        {
-          root: null,
-          rootMargin: '0px 0px -6% 0px',
-          threshold: [0, 0.05, 0.1, 0.2, 0.35],
-        },
-      )
-      observer.observe(target)
-
-      const onScroll = () => {
-        if (revealedRef.current || cancelled) return
-        const rect = target.getBoundingClientRect()
-        const vh = window.innerHeight
-        const fakeEntry = {
-          isIntersecting: rect.bottom > 0 && rect.top < vh,
-          boundingClientRect: rect,
-          target,
+    let revealed = false
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue
+          if (revealed) break
+          revealed = true
+          setVisible(true)
+          if (once) observer.disconnect()
         }
-        checkEntry(fakeEntry, mode)
-      }
-      window.addEventListener('scroll', onScroll, { passive: true })
+      },
+      // Trigger as the element rises into the lower ~92% of the viewport.
+      { root: null, rootMargin: '0px 0px -8% 0px', threshold: [0, 0.05, 0.15] },
+    )
+    observer.observe(target)
 
-      return () => window.removeEventListener('scroll', onScroll)
-    }
-
-    let removeScroll
-    const startTimer = window.setTimeout(() => {
-      if (cancelled) return
-
-      if (sectionId) {
-        const sectionEl = document.getElementById(sectionId)
-        if (sectionEl) removeScroll = observeTarget(sectionEl, 'section')
-        return
-      }
-
-      const el = ref.current
-      if (el) removeScroll = observeTarget(el, 'element')
-    }, 120)
-
-    return () => {
-      cancelled = true
-      clearTimeout(startTimer)
-      clearTimeout(delayTimer)
-      removeScroll?.()
-      observer?.disconnect()
-    }
+    return () => observer.disconnect()
   }, [once, reducedMotion, onMount, delay, sectionId])
 
-  const hidden = reducedMotion ? '' : `opacity-0 ${HIDDEN_OFFSET[direction] ?? HIDDEN_OFFSET.up}`
+  // A whisper of scale on top of the slide+fade gives the motion a premium feel.
+  const hidden = reducedMotion
+    ? ''
+    : `opacity-0 scale-[0.94] ${HIDDEN_OFFSET[direction] ?? HIDDEN_OFFSET.up}`
   const shown = reducedMotion ? '' : SHOWN
 
   return (
@@ -171,7 +109,7 @@ export function RevealStagger({
   children,
   className = '',
   baseDelay = 0,
-  step = 90,
+  step = 80,
   direction = 'up',
   alternate = false,
 }) {

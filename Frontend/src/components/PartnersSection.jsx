@@ -1,23 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight } from 'lucide-react'
 
-const PARTNERS_ANIM_CSS = `
-  #partners-section [data-reveal] {
-    opacity: 0;
-    transition:
-      opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
-      transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  #partners-section:not(.is-inview) [data-reveal="from-left"] { transform: translateX(3rem); }
-  #partners-section:not(.is-inview) [data-reveal="from-right"] { transform: translateX(-3rem); }
-  #partners-section:not(.is-inview) [data-reveal="from-up"] { transform: translateY(3rem); }
-  #partners-section:not(.is-inview) [data-reveal="from-down"] { transform: translateY(-3rem); }
-  #partners-section.is-inview [data-reveal] {
-    opacity: 1;
-    transform: none;
-  }
-`
-
 const MARQUEE_CSS = `
 @keyframes afriosh-scroll {
   from { transform: translateX(0); }
@@ -104,7 +87,7 @@ export function PartnersSection({ onGetCertified }) {
       id="partners-section"
       className={`relative w-full overflow-hidden ${inView ? 'is-inview' : ''}`}
     >
-      <style>{MARQUEE_CSS}{PARTNERS_ANIM_CSS}</style>
+      <style>{MARQUEE_CSS}</style>
 
       <img
         src="/partners.jpg"
