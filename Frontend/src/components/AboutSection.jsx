@@ -14,31 +14,6 @@ import {
 } from 'lucide-react'
 import { SectionBanner } from './ui/SectionBanner.jsx'
 
-const ABOUT_BANNER_CSS = `
-  #about-banner.is-inview [data-reveal] {
-    opacity: 1;
-    transform: none;
-  }
-  #about-banner [data-reveal] {
-    opacity: 0;
-    transition: opacity 0.75s cubic-bezier(0.22,1,0.36,1), transform 0.75s cubic-bezier(0.22,1,0.36,1);
-  }
-  #about-banner:not(.is-inview) [data-reveal="from-left"] { transform: translateX(3rem); }
-  #about-banner:not(.is-inview) [data-reveal="from-right"] { transform: translateX(-3rem); }
-  #about-banner:not(.is-inview) [data-reveal="from-up"] { transform: translateY(3rem); }
-`
-
-const ABOUT_CONTENT_CSS = `
-  #about-content.is-inview [data-reveal] { opacity: 1; transform: none; }
-  #about-content [data-reveal] {
-    opacity: 0;
-    transition: opacity 0.75s cubic-bezier(0.22,1,0.36,1), transform 0.75s cubic-bezier(0.22,1,0.36,1);
-  }
-  #about-content:not(.is-inview) [data-reveal="from-left"] { transform: translateX(3rem); }
-  #about-content:not(.is-inview) [data-reveal="from-right"] { transform: translateX(-3rem); }
-  #about-content:not(.is-inview) [data-reveal="from-up"] { transform: translateY(3rem); }
-`
-
 const coreValues = [
   { icon: HardHat, label: 'Safety First', desc: 'People always come before productivity.' },
   { icon: Handshake, label: 'Integrity', desc: 'Transparent, honest relationships at every level.' },
@@ -109,8 +84,6 @@ export function AboutSection({ showBanner = true }) {
 
   return (
     <section id="about" className="relative w-full overflow-hidden scroll-mt-24 bg-navy">
-      <style>{ABOUT_BANNER_CSS}{ABOUT_CONTENT_CSS}</style>
-
       {showBanner && (
         <div
           ref={bannerRef}

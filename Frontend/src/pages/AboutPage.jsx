@@ -6,6 +6,7 @@ import {
 import { Navbar } from '../components/Navbar.jsx'
 import { Footer } from '../components/Footer.jsx'
 import { AboutPageHero } from '../components/about/AboutPageHero.jsx'
+import { Reveal } from '../components/ui/Reveal.jsx'
 // import { TeamSection } from '../components/TeamSection.jsx'
 
 // ── Data ──────────────────────────────────────────────────────────────────────
@@ -76,6 +77,7 @@ function WhoWeAre() {
 
         {/* Left: text */}
         <div>
+          <Reveal direction="left">
           <div className="mb-5 flex items-center gap-3">
             <div className="h-[2px] w-8 rounded-full bg-accent" />
             <span className="text-[10px] font-black uppercase tracking-[0.3em] text-accent">
@@ -86,7 +88,9 @@ function WhoWeAre() {
           <h2 className="font-display text-[26px] font-bold leading-snug text-white sm:text-[32px]">
             Born From the<br className="hidden sm:block" /> Field, Built for Africa
           </h2>
+          </Reveal>
 
+          <Reveal direction="left" delay={120}>
           <div className="mt-7 space-y-5 text-[15px] leading-relaxed text-sky/75">
             <p>
               <span className="font-semibold text-white">Afriosh</span> was founded by safety
@@ -105,24 +109,26 @@ function WhoWeAre() {
               results, and a professional network that connects talent with opportunity.
             </p>
           </div>
+          </Reveal>
 
           {/* Stats row */}
           <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
-            {stats.map((s) => (
+            {stats.map((s, i) => (
+              <Reveal key={s.label} delay={Math.min(i * 60, 360)}>
               <div
-                key={s.label}
                 className="rounded-2xl border border-white/8 p-4 text-center"
                 style={{ background: 'rgba(255,255,255,0.04)' }}
               >
                 <p className="font-display text-[22px] font-bold text-accent">{s.value}</p>
                 <p className="mt-1 text-[10px] font-semibold uppercase tracking-wide text-white/65">{s.label}</p>
               </div>
+              </Reveal>
             ))}
           </div>
         </div>
 
         {/* Right: overlapping images */}
-        <div className="relative mx-auto w-full max-w-[460px]">
+        <Reveal direction="right" delay={120} className="relative mx-auto w-full max-w-[460px]">
           {/* Dot accent — top right */}
           <div
             aria-hidden
@@ -163,7 +169,7 @@ function WhoWeAre() {
               backgroundSize: '14px 14px',
             }}
           />
-        </div>
+        </Reveal>
       </div>
     </section>
   )
@@ -214,7 +220,7 @@ function OurJourney() {
 
           {/* ── Center: header + timeline ── */}
           <div>
-            <div className="mb-10 text-center">
+            <Reveal className="mb-10 text-center">
               <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-1.5" style={{ background: 'rgba(255,255,255,0.06)' }}>
                 <span className="h-1.5 w-1.5 rounded-full bg-accent" />
                 <span className="text-[10px] font-black uppercase tracking-[0.22em] text-white/55">Our Journey</span>
@@ -225,13 +231,14 @@ function OurJourney() {
               <p className="mx-auto mt-4 max-w-[520px] text-[14px] leading-relaxed text-white/45">
                 From a founding vision in Addis Ababa to a pan-African safety institution — every milestone has been driven by one goal: fewer injuries, safer workplaces.
               </p>
-            </div>
+            </Reveal>
 
             <div className="relative mx-auto max-w-[800px]">
               <div className="absolute left-[19px] top-0 bottom-0 w-[2px] bg-gradient-to-b from-accent via-accent/40 to-transparent sm:left-[23px]" />
               <div className="space-y-10">
                 {milestones.map((m, i) => (
-                  <div key={m.year} className="relative flex gap-8 sm:gap-10">
+                  <Reveal key={m.year} delay={Math.min(i * 60, 360)}>
+                  <div className="relative flex gap-8 sm:gap-10">
                     <div className="relative flex-shrink-0">
                       <div
                         className="relative z-10 flex size-10 items-center justify-center rounded-full border-2 border-accent sm:size-12"
@@ -265,6 +272,7 @@ function OurJourney() {
                       <p className="mt-2.5 text-[13px] leading-relaxed text-white/50">{m.body}</p>
                     </div>
                   </div>
+                  </Reveal>
                 ))}
               </div>
             </div>
@@ -307,7 +315,7 @@ function OurJourney() {
 function MissionVision() {
   return (
     <section className="mx-auto max-w-[1420px] px-6 pt-10 pb-4 sm:px-10 sm:pt-16 sm:pb-6">
-      <div className="mb-8 text-center">
+      <Reveal className="mb-8 text-center">
         <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-1.5" style={{ background: 'rgba(255,255,255,0.06)' }}>
           <span className="h-1.5 w-1.5 rounded-full bg-info" />
           <span className="text-[10px] font-black uppercase tracking-[0.22em] text-white/55">Purpose & Direction</span>
@@ -315,11 +323,12 @@ function MissionVision() {
         <h2 className="font-display text-[24px] font-bold text-white sm:text-[30px]">
           What Drives Us
         </h2>
-      </div>
+      </Reveal>
 
       <div className="grid gap-6 lg:grid-cols-2">
 
         {/* Mission */}
+        <Reveal direction="left">
         <div
           className="relative overflow-hidden rounded-3xl border border-white/8 p-8 sm:p-10"
           style={{ background: 'linear-gradient(145deg, rgba(250,115,4,0.08) 0%, rgba(6,14,103,0.6) 60%)' }}
@@ -353,8 +362,10 @@ function MissionVision() {
             </div>
           </div>
         </div>
+        </Reveal>
 
         {/* Vision */}
+        <Reveal direction="right" delay={100}>
         <div
           className="relative overflow-hidden rounded-3xl border border-white/8 p-8 sm:p-10"
           style={{ background: 'linear-gradient(145deg, rgba(96,165,250,0.1) 0%, rgba(6,14,103,0.6) 60%)' }}
@@ -384,6 +395,7 @@ function MissionVision() {
             </div>
           </div>
         </div>
+        </Reveal>
       </div>
     </section>
   )
@@ -397,7 +409,7 @@ function CoreValues() {
     >
       <div className="mx-auto max-w-[1420px] px-6 py-10 sm:px-10 sm:py-16">
         {/* Header */}
-        <div className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <Reveal className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-1.5" style={{ background: 'rgba(255,255,255,0.06)' }}>
               <span className="h-1.5 w-1.5 rounded-full bg-accent" />
@@ -410,14 +422,14 @@ function CoreValues() {
           <p className="max-w-[340px] text-[13px] leading-relaxed text-white/65">
             Seven principles that guide every training session, every consulting engagement, and every relationship we build.
           </p>
-        </div>
+        </Reveal>
 
         {/* Values grid — 2-col with number + content */}
         <div className="grid gap-px overflow-hidden rounded-3xl border border-white/8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" style={{ background: 'rgba(255,255,255,0.04)' }}>
           {values.map(({ icon: Icon, label, desc }, i) => (
+            <Reveal key={label} delay={Math.min(i * 60, 360)}>
             <div
-              key={label}
-              className="group relative flex flex-col gap-4 bg-navy p-6 transition-colors duration-300 hover:bg-[#07117a]"
+              className="group relative flex h-full flex-col gap-4 bg-navy p-6 transition-colors duration-300 hover:bg-[#07117a]"
             >
               {/* Number watermark */}
               <span
@@ -444,6 +456,7 @@ function CoreValues() {
               {/* Bottom orange line — appears on hover */}
               <div className="absolute bottom-0 left-6 right-6 h-[1.5px] scale-x-0 rounded-full bg-accent/50 transition-transform duration-300 origin-left group-hover:scale-x-100" />
             </div>
+            </Reveal>
           ))}
 
           {/* Filler cell — keeps grid tidy on last row */}
@@ -474,6 +487,7 @@ function ServicesCta() {
         <div className="pointer-events-none absolute left-1/2 top-0 h-40 w-96 -translate-x-1/2 rounded-full bg-accent/10 blur-3xl" aria-hidden />
 
         <div className="relative">
+          <Reveal>
           <p className="mb-3 text-[10px] font-black uppercase tracking-[0.25em] text-accent/70">
             What We Offer
           </p>
@@ -483,17 +497,19 @@ function ServicesCta() {
           <p className="mx-auto mt-4 max-w-[480px] text-[14px] leading-relaxed text-white/50">
             Explore our training programs, consulting services, and professional networking — or reach out directly to discuss how we can support your organisation.
           </p>
+          </Reveal>
 
           <div className="mt-10 flex flex-wrap justify-center gap-3">
-            {quickLinks.map((link) => (
+            {quickLinks.map((link, i) => (
+              <Reveal key={link.to} delay={Math.min(i * 60, 360)}>
               <Link
-                key={link.to}
                 to={link.to}
                 className="inline-flex items-center gap-2 rounded-xl border border-accent/40 bg-accent/10 px-6 py-3 text-[13px] font-bold text-white transition-all duration-200 hover:border-accent hover:bg-accent hover:shadow-[0_4px_20px_rgba(250,115,4,0.35)]"
               >
                 {link.label}
                 <ArrowRight size={14} />
               </Link>
+              </Reveal>
             ))}
           </div>
         </div>

@@ -1,22 +1,5 @@
 import { useEffect, useState } from 'react'
 
-const HERO_ANIM_CSS = `
-  #hero-section [data-hero-reveal] {
-    opacity: 0;
-    transition:
-      opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
-      transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  #hero-section:not(.hero-ready) [data-hero-reveal="from-down"] { transform: translateY(-3rem); }
-  #hero-section:not(.hero-ready) [data-hero-reveal="from-up"] { transform: translateY(3rem); }
-  #hero-section:not(.hero-ready) [data-hero-reveal="from-left"] { transform: translateX(-3rem); }
-  #hero-section:not(.hero-ready) [data-hero-reveal="from-right"] { transform: translateX(3rem); }
-  #hero-section.hero-ready [data-hero-reveal] {
-    opacity: 1;
-    transform: none;
-  }
-`
-
 export function Hero({ onGetCertified }) {
   const [ready, setReady] = useState(false)
 
@@ -31,7 +14,6 @@ export function Hero({ onGetCertified }) {
 
   return (
     <section id="hero-section" className={`relative w-full overflow-hidden bg-navy ${ready ? 'hero-ready' : ''}`}>
-      <style>{HERO_ANIM_CSS}</style>
       <div className="relative min-h-[617px] w-full">
         <img
           src="/hero2.png"

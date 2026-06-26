@@ -42,20 +42,6 @@ const PAGE_CSS = `
     opacity: 0.035;
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
-  #service-detail-page [data-reveal] {
-    opacity: 0;
-    transform: translateY(2.5rem);
-    filter: blur(6px);
-    transition:
-      opacity 0.9s cubic-bezier(0.32, 0.72, 0, 1),
-      transform 0.9s cubic-bezier(0.32, 0.72, 0, 1),
-      filter 0.9s cubic-bezier(0.32, 0.72, 0, 1);
-  }
-  #service-detail-page [data-reveal].is-visible {
-    opacity: 1;
-    transform: translateY(0);
-    filter: blur(0);
-  }
 `
 
 const MODE_UI = {

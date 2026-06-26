@@ -7,6 +7,7 @@ import { PPEPageHero } from '../components/ppe/PPEPageHero.jsx'
 import { PPECard } from '../components/ppe/PPECard.jsx'
 import { PPEEnquiryDrawer } from '../components/ppe/PPEEnquiryDrawer.jsx'
 import { PPE_CATEGORIES } from '../constants/ppeCatalog.js'
+import { Reveal } from '../components/ui/Reveal.jsx'
 
 // ── Filter Pill ───────────────────────────────────────────────────────────────
 function Pill({ label, count, active, onClick }) {
@@ -65,7 +66,7 @@ function ContactCta() {
         <div className="absolute left-0 right-0 top-0 h-[3px] bg-gradient-to-r from-transparent via-accent/50 to-transparent" />
         <div className="pointer-events-none absolute left-1/2 top-0 h-32 w-72 -translate-x-1/2 rounded-full bg-accent/10 blur-3xl" aria-hidden />
 
-        <div className="relative flex flex-col items-center gap-6 text-center sm:flex-row sm:text-left">
+        <Reveal className="relative flex flex-col items-center gap-6 text-center sm:flex-row sm:text-left">
           <div className="flex-1">
             <p className="text-[10px] font-black uppercase tracking-[0.25em] text-accent/70">
               Ready to Order?
@@ -83,7 +84,7 @@ function ContactCta() {
               className="inline-flex items-center gap-2.5 rounded-xl border border-accent/40 bg-accent/10 px-6 py-3 text-[13px] font-bold text-white transition hover:bg-accent hover:shadow-[0_4px_20px_rgba(250,115,4,0.35)]"
             >
               <Phone size={14} />
-              +251 93 571 7171
+              +251 98 784 5020 
             </a>
             <a
               href="mailto:info@afriosh.com"
@@ -94,7 +95,7 @@ function ContactCta() {
               <ArrowRight size={12} />
             </a>
           </div>
-        </div>
+        </Reveal>
       </div>
     </section>
   )
@@ -123,7 +124,7 @@ export function PPEPage() {
 
       {/* ── Filter bar ── */}
       <section className="mx-auto max-w-[1420px] px-6 pt-10 pb-6 sm:px-10">
-        <div className="flex flex-wrap gap-2.5">
+        <Reveal className="flex flex-wrap gap-2.5">
           <Pill
             label="All Equipment"
             count={products.length}
@@ -139,13 +140,13 @@ export function PPEPage() {
               onClick={() => setActiveCategory(cat.key)}
             />
           ))}
-        </div>
+        </Reveal>
       </section>
 
       {/* ── Product grid ── */}
       <section className="mx-auto max-w-[1420px] px-6 pb-12 sm:px-10">
         {/* Result count */}
-        <div className="mb-6 flex items-center gap-2">
+        <Reveal delay={80} className="mb-6 flex items-center gap-2">
           <span className="text-[12px] font-semibold text-white/60">
             {filtered.length} product{filtered.length !== 1 ? 's' : ''}
             {activeCategory !== 'all' && (
@@ -154,18 +155,21 @@ export function PPEPage() {
               </span>
             )}
           </span>
-        </div>
+        </Reveal>
 
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.length === 0 ? (
-            <EmptyState onReset={() => setActiveCategory('all')} />
+            <Reveal className="col-span-full">
+              <EmptyState onReset={() => setActiveCategory('all')} />
+            </Reveal>
           ) : (
-            filtered.map((item) => (
+            filtered.map((item, index) => (
+              <Reveal key={item.id} delay={Math.min(index * 60, 360)}>
               <PPECard
-                key={item.id}
                 item={item}
                 onEnquire={(i) => setDrawerItem(i)}
               />
+              </Reveal>
             ))
           )}
         </div>

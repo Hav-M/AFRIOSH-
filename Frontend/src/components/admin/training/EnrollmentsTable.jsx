@@ -1,7 +1,7 @@
 import { StatusBadge } from './StatusBadge.jsx'
 import { PAYMENT_METHOD_LABELS } from './enrollmentConstants.js'
 import { ChevronRight } from 'lucide-react'
-import { AppLoader } from '../ui/AppLoader.jsx'
+import { AppLoader } from '../../ui/AppLoader.jsx'
 
 function formatSession(startsAt) {
   if (!startsAt) return { date: 'Flexible', time: '—' }
