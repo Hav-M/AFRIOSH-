@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, Mail, CheckCircle2 } from 'lucide-react'
 import { forgotPassword } from '../lib/accountApi.js'
 import { AuthShell, AuthField } from '../components/auth/AuthShell.jsx'
+import { Reveal } from '../components/ui/Reveal.jsx'
 
 export function ForgotPasswordPage() {
   const [email, setEmail] = useState('')
@@ -24,6 +25,7 @@ export function ForgotPasswordPage() {
 
   return (
     <AuthShell>
+      <Reveal onMount direction="up">
       <div className="relative overflow-hidden rounded-[24px] border border-[rgba(232,242,255,0.12)] bg-mist/95 p-8 shadow-[0_32px_80px_rgba(0,0,0,0.45)] backdrop-blur-xl sm:p-10">
         <div className="text-center">
           <Link to="/" className="inline-block">
@@ -72,6 +74,7 @@ export function ForgotPasswordPage() {
           </form>
         )}
       </div>
+      </Reveal>
     </AuthShell>
   )
 }

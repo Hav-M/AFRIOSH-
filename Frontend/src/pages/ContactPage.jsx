@@ -4,6 +4,7 @@ import { Footer } from '../components/Footer.jsx'
 import { ContactPageHero } from '../components/contact/ContactPageHero.jsx'
 import { ContactInfo } from '../components/contact/ContactInfo.jsx'
 import { ContactForm } from '../components/contact/ContactForm.jsx'
+import { Reveal } from '../components/ui/Reveal.jsx'
 
 function MapPlaceholder() {
   return (
@@ -59,13 +60,17 @@ export function ContactPage() {
 
       <section className="mx-auto max-w-[1420px] px-6 py-12 sm:px-10 sm:py-16">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,340px)_1fr] lg:gap-12">
-          <ContactInfo />
-          <ContactForm />
+          <Reveal direction="left">
+            <ContactInfo />
+          </Reveal>
+          <Reveal direction="right" delay={80}>
+            <ContactForm />
+          </Reveal>
         </div>
 
-        <div className="mt-10">
+        <Reveal className="mt-10" delay={160}>
           <MapPlaceholder />
-        </div>
+        </Reveal>
       </section>
 
       <Footer />

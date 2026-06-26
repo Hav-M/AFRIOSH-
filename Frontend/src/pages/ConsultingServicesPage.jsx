@@ -6,6 +6,7 @@ import { ServiceCard } from '../components/ui/ServiceCard.jsx'
 import { ConsultingEnquiryDrawer } from '../components/consulting/ConsultingEnquiryDrawer.jsx'
 import { ConsultingPageHero } from '../components/consulting/ConsultingPageHero.jsx'
 import { useCatalog } from '../context/CatalogContext.jsx'
+import { Reveal } from '../components/ui/Reveal.jsx'
 
 // ── Filter definitions (counts derived from the live catalog) ──────────────────
 const lvl = (list, level) => list.filter(c => (c.level || '').toLowerCase() === level).length
@@ -111,7 +112,7 @@ export function ConsultingServicesPage() {
       <section className="mx-auto max-w-[1420px] px-4 py-12 sm:px-8 sm:py-16 lg:px-10">
 
         {/* ── Section header ── */}
-        <div className="relative px-6 sm:px-10">
+        <Reveal className="relative px-6 sm:px-10">
           <div className="pointer-events-none absolute bottom-0 left-0 top-0 w-2.5 bg-[#e2eaf4]" aria-hidden />
           <div className="pointer-events-none absolute bottom-0 right-0 top-0 w-2.5 bg-[#e2eaf4]" aria-hidden />
 
@@ -134,10 +135,10 @@ export function ConsultingServicesPage() {
               team to discuss a consulting engagement tailored to your operations.
             </p>
           </div>
-        </div>
+        </Reveal>
 
         {/* ── Filters ── */}
-        <div className="mt-10 flex flex-col gap-3 px-6 sm:px-10">
+        <Reveal delay={100} className="mt-10 flex flex-col gap-3 px-6 sm:px-10">
           {/* Level / expertise row */}
           <div className="flex flex-wrap items-center gap-2">
             <span className="mr-1 text-[10px] font-black uppercase tracking-[0.22em] text-white/60">
@@ -169,18 +170,18 @@ export function ConsultingServicesPage() {
               />
             ))}
           </div>
-        </div>
+        </Reveal>
 
         {/* ── Cards / empty state ── */}
         {visible.length === 0 ? (
-          <div className="px-6 sm:px-10">
+          <Reveal className="px-6 sm:px-10">
             <EmptyState onReset={() => { setLevelFilter('all'); setModeFilter('all') }} />
-          </div>
+          </Reveal>
         ) : (
           <div className="mt-10 grid gap-6 px-6 sm:grid-cols-2 sm:px-10 xl:grid-cols-4">
-            {visible.map(service => (
+            {visible.map((service, index) => (
+              <Reveal key={service.id} delay={Math.min(index * 60, 360)}>
               <ServiceCard
-                key={service.id}
                 id={service.id}
                 type="consulting"
                 title={service.title}
@@ -196,6 +197,7 @@ export function ConsultingServicesPage() {
                   deliveryModes: service.deliveryModes,
                 }}
               />
+              </Reveal>
             ))}
           </div>
         )}

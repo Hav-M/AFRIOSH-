@@ -1,11 +1,10 @@
 import { Link } from 'react-router-dom'
-import { ChevronRight, Phone, Mail, MapPin, Clock, ArrowRight, ShieldCheck, Globe, Award } from 'lucide-react'
+import { ChevronRight, Phone, Mail, MapPin, Clock, ShieldCheck, Globe, Award } from 'lucide-react'
 
 // ── Data ──────────────────────────────────────────────────────────────────────
 
 const companyLinks = [
   { label: 'About Afriosh',   to: '/about'   },
-  { label: 'Our Team',        to: '/about'   },
   { label: 'Our Partners',    to: '/about'   },
   { label: 'Careers',         to: '/contact' },
 ]
@@ -69,54 +68,6 @@ function SocialIcon({ href, label, children }) {
 export function Footer() {
   return (
     <footer id="contact" className="w-full scroll-mt-24">
-
-      {/* ── CTA strip ── */}
-      <div
-        className="relative overflow-hidden"
-        style={{ background: 'linear-gradient(135deg, #07117a 0%, #060e67 60%, #040a52 100%)' }}
-      >
-        {/* Dot grid */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0"
-          style={{
-            backgroundImage: 'radial-gradient(rgba(199,219,244,0.07) 1px, transparent 1px)',
-            backgroundSize: '28px 28px',
-          }}
-        />
-        {/* Orange glow */}
-        <div className="pointer-events-none absolute right-0 top-1/2 h-40 w-72 -translate-y-1/2 rounded-full bg-accent/10 blur-3xl" aria-hidden />
-
-        <div className="relative mx-auto flex max-w-[1420px] flex-col items-start justify-between gap-6 px-6 py-10 sm:flex-row sm:items-center sm:px-10">
-          <div>
-            <p className="text-[10px] font-black uppercase tracking-[0.28em] text-accent/70">
-              Ready to get started?
-            </p>
-            <h2 className="mt-2 font-display text-[20px] font-bold text-white sm:text-[24px]">
-              Elevate Safety at Your Organisation
-            </h2>
-            <p className="mt-2 max-w-[480px] text-[13px] leading-relaxed text-white/45">
-              From certified training to full-site audits — our team is ready to help you build a safer, more compliant workplace.
-            </p>
-          </div>
-          <div className="flex shrink-0 flex-wrap gap-3">
-            <Link
-              to="/contact"
-              className="inline-flex items-center gap-2 rounded-xl px-6 py-3 text-[13px] font-bold text-white transition hover:brightness-110"
-              style={{ background: '#fa7304', boxShadow: '0 4px 18px rgba(250,115,4,0.35)' }}
-            >
-              Talk to an Expert
-              <ArrowRight size={14} />
-            </Link>
-            <Link
-              to="/training-services"
-              className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/8 px-6 py-3 text-[13px] font-bold text-white transition hover:border-white/35 hover:bg-white/14"
-            >
-              Browse Services
-            </Link>
-          </div>
-        </div>
-      </div>
 
       {/* ── Main section ── */}
       <div className="bg-mist">

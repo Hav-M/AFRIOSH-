@@ -5,6 +5,7 @@ import { ApiError } from '../lib/api.js'
 import { useAuth } from '../context/AuthContext.jsx'
 import { getUserHomePath } from '../lib/authRoutes.js'
 import { AuthShell, AuthField } from '../components/auth/AuthShell.jsx'
+import { Reveal } from '../components/ui/Reveal.jsx'
 
 const INITIAL = { firstName: '', lastName: '', email: '', password: '', confirmPassword: '' }
 
@@ -39,6 +40,7 @@ export function RegisterPage() {
 
   return (
     <AuthShell>
+      <Reveal onMount direction="up">
       <form
         onSubmit={handleSubmit}
         className="relative overflow-hidden rounded-[24px] border border-[rgba(232,242,255,0.12)] bg-mist/95 p-8 shadow-[0_32px_80px_rgba(0,0,0,0.45)] backdrop-blur-xl sm:p-10"
@@ -98,6 +100,7 @@ export function RegisterPage() {
           </Link>
         </p>
       </form>
+      </Reveal>
     </AuthShell>
   )
 }
