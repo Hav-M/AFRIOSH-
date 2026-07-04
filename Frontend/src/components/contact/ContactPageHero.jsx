@@ -61,7 +61,7 @@ export function ContactPageHero() {
           </div>
 
           <p className="mt-5 max-w-[620px] text-[15px] leading-relaxed text-white/70 sm:text-[17px]">
-            Whether you need training, consulting, or just have a question — our team is ready to help. We respond within one business day.
+            Whether you need training, consultancy, or just have a question — our team is ready to help. We respond within one business day.
           </p>
 
           <div className="mt-9 flex flex-wrap items-center justify-center gap-3">

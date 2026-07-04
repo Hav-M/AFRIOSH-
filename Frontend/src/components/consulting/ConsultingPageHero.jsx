@@ -63,7 +63,7 @@ export function ConsultingPageHero() {
           <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 py-2 backdrop-blur-sm">
             <span className="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-info" aria-hidden />
             <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/85">
-              Expert Consulting Services
+              Expert Consultancy Services
             </span>
           </div>
 
@@ -71,7 +71,7 @@ export function ConsultingPageHero() {
           <h1 className="font-display text-[28px] font-bold leading-[1.2] tracking-wide text-white sm:text-[38px] lg:text-[46px]">
             Occupational Health &amp; Safety
             <br />
-            <span className="text-[#93c5fd]">Consulting Services</span>
+            <span className="text-[#93c5fd]">Consultancy Services</span>
           </h1>
 
           {/* Accent rule */}

@@ -33,9 +33,6 @@ const mapSession = (row) => ({
   startsAt: row.startsAt,
   endsAt: row.endsAt,
   location: row.location,
-  maxSeats: row.maxSeats,
-  seatsReserved: row.seatsReserved,
-  seatsAvailable: Math.max(0, row.maxSeats - row.seatsReserved),
   status: row.status,
   enrollmentCount: row._count?.enrollments ?? (Number(row.enrollmentCount) || 0),
 });
@@ -240,7 +237,7 @@ const listAdminSessions = async (req, res, next) => {
 const createSession = async (req, res, next) => {
   try {
     const courseId = Number(req.params.courseId || req.body.courseId);
-    const { startsAt, endsAt, location, maxSeats, status } = req.body;
+    const { startsAt, endsAt, location, status } = req.body;
 
     if (!courseId || !startsAt) {
       return res.status(400).json({ success: false, message: 'courseId and startsAt are required' });
@@ -257,7 +254,6 @@ const createSession = async (req, res, next) => {
         startsAt: new Date(startsAt),
         endsAt: endsAt ? new Date(endsAt) : null,
         location: location?.trim() || null,
-        maxSeats: maxSeats != null ? Number(maxSeats) : 20,
         status: status || 'open',
       },
       include: {
@@ -281,7 +277,6 @@ const updateSession = async (req, res, next) => {
     if (req.body.startsAt !== undefined) data.startsAt = new Date(req.body.startsAt);
     if (req.body.endsAt !== undefined) data.endsAt = req.body.endsAt ? new Date(req.body.endsAt) : null;
     if (req.body.location !== undefined) data.location = req.body.location;
-    if (req.body.maxSeats !== undefined) data.maxSeats = Number(req.body.maxSeats);
     if (req.body.status !== undefined) data.status = req.body.status;
 
     if (Object.keys(data).length === 0) {
