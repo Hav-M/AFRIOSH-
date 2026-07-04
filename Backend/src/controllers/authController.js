@@ -12,12 +12,12 @@ const signToken = (user) =>
 
 const register = async (req, res, next) => {
   try {
-    const { firstName, lastName, email, password } = req.body;
+    const { firstName, middleName, lastName, email, password } = req.body;
 
-    if (!firstName || !lastName || !email || !password) {
+    if (!firstName || !middleName || !lastName || !email || !password) {
       return res.status(400).json({
         success: false,
-        message: 'firstName, lastName, email, and password are required',
+        message: 'firstName, middleName, lastName, email, and password are required',
       });
     }
 
@@ -42,6 +42,7 @@ const register = async (req, res, next) => {
     const created = await prisma.user.create({
       data: {
         firstName: firstName.trim(),
+        middleName: middleName.trim(),
         lastName: lastName.trim(),
         email: normalizedEmail,
         passwordHash,
@@ -52,6 +53,7 @@ const register = async (req, res, next) => {
     const user = {
       id: created.id,
       firstName: created.firstName,
+      middleName: created.middleName ?? null,
       lastName: created.lastName,
       email: created.email,
       phone: created.phone ?? null,
@@ -87,6 +89,7 @@ const me = async (req, res, next) => {
       select: {
         id: true,
         firstName: true,
+        middleName: true,
         lastName: true,
         email: true,
         phone: true,
@@ -153,6 +156,7 @@ const login = async (req, res, next) => {
     const payload = {
       id: user.id,
       firstName: user.firstName,
+      middleName: user.middleName ?? null,
       lastName: user.lastName,
       email: user.email,
       phone: user.phone ?? null,

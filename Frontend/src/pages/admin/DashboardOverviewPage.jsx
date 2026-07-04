@@ -102,7 +102,7 @@ export function DashboardOverviewPage() {
       to: '/dashboard/training/courses', 
       label: 'Manage courses & sessions', 
       tone: 'navy',
-      description: 'Create new programs, schedule cohorts, and adjust seat limits.'
+      description: 'Create new programs, schedule cohorts, and manage session status.'
     },
   ]
 

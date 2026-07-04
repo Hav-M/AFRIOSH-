@@ -60,10 +60,10 @@ export function loginRequest(email, password) {
   });
 }
 
-export function registerRequest(firstName, lastName, email, password) {
+export function registerRequest(firstName, middleName, lastName, email, password) {
   return apiRequest('/auth/register', {
     method: 'POST',
-    body: JSON.stringify({ firstName, lastName, email, password }),
+    body: JSON.stringify({ firstName, middleName, lastName, email, password }),
   });
 }
 

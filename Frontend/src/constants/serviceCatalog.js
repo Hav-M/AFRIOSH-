@@ -300,6 +300,46 @@ export const trainingCatalog = [
     ],
     includes: ['Training materials', 'Certificate of completion', 'Gap analysis template', 'Audit checklist'],
   },
+  {
+    id: 'defensive-driving',
+    type: 'training',
+    title: 'DEFENSIVE DRIVING',
+    // Placeholder image until the admin uploads a dedicated one.
+    image: assets.training.incident,
+    tagline: 'Drive safely, anticipate hazards, and prevent road incidents on and off site.',
+    duration: '2 Days',
+    format: 'Classroom · Practical',
+    level: 'All Levels',
+    certificate: 'Included',
+    language: 'English / Amharic',
+    deliveryModes: [classroom('2 Days')],
+    keyPoints: [
+      'Hazard perception and safe following distances',
+      'Journey planning, fatigue and distraction management',
+      'Vehicle checks and emergency handling techniques',
+    ],
+    overview: [
+      'Defensive driving equips drivers with the mindset and skills to anticipate hazards, react safely, and avoid collisions — protecting people, vehicles and cargo. This programme combines classroom theory with practical exercises tailored to workplace and field driving conditions.',
+      'Participants learn to manage risk on the road, carry out effective vehicle inspections, and respond calmly to emergencies. (Placeholder content — the admin can refine these details later.)',
+    ],
+    objectives: [
+      'Apply defensive driving principles to anticipate and avoid hazards',
+      'Maintain safe following distances and manage speed for conditions',
+      'Recognise and manage fatigue, distraction and impairment',
+      'Carry out pre-journey vehicle safety checks',
+    ],
+    targetAudience: 'Company drivers, field staff, fleet operators, and any employee who drives for work.',
+    modules: [
+      'Principles of Defensive Driving',
+      'Hazard Perception and Anticipation',
+      'Safe Following Distance and Speed Management',
+      'Fatigue, Distraction and Impairment',
+      'Vehicle Inspection and Maintenance Basics',
+      'Adverse Conditions and Emergency Handling',
+      'Practical Driving Assessment',
+    ],
+    includes: ['Training materials', 'Certificate of completion', 'Driver safety checklist'],
+  },
 ]
 
 export const consultingCatalog = [

@@ -1,12 +1,38 @@
 import { useMemo, useState } from 'react'
-import { Search } from 'lucide-react'
+import { Plus, Search } from 'lucide-react'
 import { Navbar } from '../components/Navbar.jsx'
 import { Footer } from '../components/Footer.jsx'
 import { ServiceCard } from '../components/ui/ServiceCard.jsx'
-import { ConsultingEnquiryDrawer } from '../components/consulting/ConsultingEnquiryDrawer.jsx'
+import { ConsultingEnquiryDrawer, OTHER_SERVICE_ID } from '../components/consulting/ConsultingEnquiryDrawer.jsx'
 import { ConsultingPageHero } from '../components/consulting/ConsultingPageHero.jsx'
 import { useCatalog } from '../context/CatalogContext.jsx'
 import { Reveal } from '../components/ui/Reveal.jsx'
+
+// ── "Add your own" tile — same footprint as a ServiceCard ─────────────────────
+function AddYourOwnCard({ onClick }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="group relative flex h-[378px] w-full flex-col items-center justify-center gap-4 overflow-hidden rounded-[14px] border-2 border-dashed border-white/20 bg-white/[0.04] p-6 text-center transition-all hover:border-accent/60 hover:bg-accent/[0.06]"
+    >
+      <div className="flex size-16 items-center justify-center rounded-2xl bg-white/8 text-white/70 transition-all group-hover:bg-accent group-hover:text-white">
+        <Plus size={30} strokeWidth={2.25} />
+      </div>
+      <div>
+        <h3 className="font-display text-base font-bold uppercase tracking-wide text-white">
+          My service isn't listed
+        </h3>
+        <p className="mt-2 text-[13px] leading-relaxed text-sky/70">
+          Don't see what you need? Tell us about your own consultancy service and we'll get back to you.
+        </p>
+      </div>
+      <span className="mt-1 inline-flex items-center gap-1.5 rounded-full border border-accent/50 px-4 py-1.5 text-[12px] font-bold text-accent transition group-hover:bg-accent group-hover:text-white">
+        Add your own now
+      </span>
+    </button>
+  )
+}
 
 // ── Filter definitions (counts derived from the live catalog) ──────────────────
 const lvl = (list, level) => list.filter(c => (c.level || '').toLowerCase() === level).length
@@ -117,14 +143,14 @@ export function ConsultingServicesPage() {
           <div className="pointer-events-none absolute bottom-0 right-0 top-0 w-2.5 bg-[#e2eaf4]" aria-hidden />
 
           <h2 className="font-display text-[22px] font-bold tracking-wide text-white sm:text-[26px]">
-            Explore All Consulting Services
+            Explore All Consultancy Services
           </h2>
           <p className="mt-3 text-[13px] font-semibold uppercase tracking-[0.16em] text-info">
             Occupational Health &amp; Safety — Expert Advisory
           </p>
           <div className="mt-7 max-w-none space-y-5 text-[15px] leading-relaxed text-sky/85">
             <p>
-              Our consulting services are delivered by experienced OH&amp;S specialists who bring
+              Our consultancy services are delivered by experienced OH&amp;S specialists who bring
               deep technical expertise and practical field knowledge to every engagement. We help
               organizations assess their current risk exposure, close compliance gaps, and build
               management systems that hold up under audit and in practice.
@@ -132,7 +158,7 @@ export function ConsultingServicesPage() {
             <p>
               Browse our service offerings below — covering HAZOP studies, safety audits, fire
               risk assessments, equipment inspection programs, and more — and reach out to our
-              team to discuss a consulting engagement tailored to your operations.
+              team to discuss a consultancy engagement tailored to your operations.
             </p>
           </div>
         </Reveal>
@@ -176,6 +202,9 @@ export function ConsultingServicesPage() {
         {visible.length === 0 ? (
           <Reveal className="px-6 sm:px-10">
             <EmptyState onReset={() => { setLevelFilter('all'); setModeFilter('all') }} />
+            <div className="mx-auto mt-8 max-w-sm">
+              <AddYourOwnCard onClick={() => openDrawer(null, null, OTHER_SERVICE_ID)} />
+            </div>
           </Reveal>
         ) : (
           <div className="mt-10 grid gap-6 px-6 sm:grid-cols-2 sm:px-10 xl:grid-cols-4">
@@ -199,6 +228,9 @@ export function ConsultingServicesPage() {
               />
               </Reveal>
             ))}
+            <Reveal delay={Math.min(visible.length * 60, 360)}>
+              <AddYourOwnCard onClick={() => openDrawer(null, null, OTHER_SERVICE_ID)} />
+            </Reveal>
           </div>
         )}
       </section>

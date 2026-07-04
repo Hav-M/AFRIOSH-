@@ -5,8 +5,8 @@ const contactItems = [
     icon: Phone,
     title: 'Call Us',
     lines: [
-      { label: '+251 93 571 7171', href: 'tel:+251935717171' },
-      { label: '+251 97 667 6767', href: 'tel:+251976676767' },
+      { label: '+251 98 784 5020', href: 'tel:+251 98 784 5020' },
+      { label: '+251 90 176 7779', href: '+251 90 176 7779' },
     ],
   },
   {
@@ -45,7 +45,7 @@ export function ContactInfo() {
           Get in Touch
         </h2>
         <p className="mt-3 text-[14px] leading-relaxed text-sky/65">
-          Reach out for training registrations, consulting inquiries, or general questions. Our team responds within one business day.
+          Reach out for training registrations, consultancy inquiries, or general questions. Our team responds within one business day.
         </p>
       </div>
 
