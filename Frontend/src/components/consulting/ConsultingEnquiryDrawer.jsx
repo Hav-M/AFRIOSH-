@@ -8,28 +8,27 @@ import {
   Eye,
   EyeOff,
   FileText,
-  GraduationCap,
   Loader2,
   Lock,
   LogIn,
   Mail,
+  MapPin,
   MessageSquare,
-  Phone,
+  Plus,
   Shield,
-  Star,
   User,
   UserPlus,
-  Video,
   X,
 } from 'lucide-react'
 import { useCatalog } from '../../context/CatalogContext.jsx'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { submitConsultingInquiry } from '../../lib/trainingApi.js'
 import {
-  AUTH_STEP, MODE_SELECTOR_CONFIG,
-  INITIAL_AUTH_FORM, COMING_SOON_DELIVERY_MESSAGE, isComingSoonDeliveryMode, cx,
+  AUTH_STEP,
+  INITIAL_AUTH_FORM, cx,
 } from '../enquiry/enquiryShared.js'
 import { StepBar } from '../enquiry/StepBar.jsx'
+import { PhoneField } from '../ui/PhoneField.jsx'
 import { useFocusTrap } from '../../hooks/useFocusTrap.js'
 
 /* ─── constants ─── */
@@ -40,23 +39,24 @@ const STEPS = [
 ]
 
 const INITIAL_FORM = {
-  firstName: '', lastName: '', email: '', phone: '',
-  organization: '', role: '', projectDescription: '', timeline: '',
+  firstName: '', middleName: '', lastName: '', email: '', phone: '',
+  organization: '', role: '', location: '', projectDescription: '', timeline: '',
+  customService: '',
 }
+
+// Sentinel id for the "my service isn't listed" option.
+export const OTHER_SERVICE_ID = '__other__'
 
 /* ─── main drawer ─── */
 export function ConsultingEnquiryDrawer({
   open,
   onClose,
-  defaultMode = null,
-  availableModes = null,
   defaultServiceId = null,
 }) {
   const { consulting: consultingCatalog } = useCatalog()
   const { user: authUser, token, login, register, logout } = useAuth()
   const [step, setStep] = useState(1)
   const [selectedServiceId, setSelectedServiceId] = useState(null)
-  const [deliveryMode, setDeliveryMode] = useState(defaultMode ?? 'classroom')
   const [hoveredId, setHoveredId] = useState(null)
   const [form, setForm] = useState(INITIAL_FORM)
   const [submitting, setSubmitting] = useState(false)
@@ -67,21 +67,14 @@ export function ConsultingEnquiryDrawer({
   const [authForm, setAuthForm] = useState(INITIAL_AUTH_FORM)
   const [authError, setAuthError] = useState('')
   const [authLoading, setAuthLoading] = useState(false)
-  const [comingSoonNotice, setComingSoonNotice] = useState('')
   const panelRef = useRef(null)
   useFocusTrap(panelRef, open)
 
+  const isOther = selectedServiceId === OTHER_SERVICE_ID
   const service = useMemo(
     () => consultingCatalog.find((c) => c.id === selectedServiceId) ?? null,
     [selectedServiceId, consultingCatalog],
   )
-
-  // Delivery modes: always follow the selected service's own modes; fall back to
-  // the prop while no service is chosen yet.
-  const serviceDeliveryModes = useMemo(() => {
-    if (service) return service.deliveryModes ?? []
-    return availableModes ?? []
-  }, [service, availableModes])
 
   const needsAuthStep = false
   const effectiveSteps = needsAuthStep ? [AUTH_STEP, ...STEPS] : STEPS
@@ -108,45 +101,34 @@ export function ConsultingEnquiryDrawer({
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     if (open) {
-      let mode = defaultMode ?? 'classroom'
-      if (isComingSoonDeliveryMode(mode)) mode = 'classroom'
-      setDeliveryMode(mode)
-      setComingSoonNotice('')
       // Prefill from the unified (global) session if already signed in.
       if (authUser) {
         setForm((f) => ({
           ...f,
           firstName: authUser.firstName || f.firstName,
+          middleName: authUser.middleName || f.middleName,
           lastName: authUser.lastName || f.lastName,
           email: authUser.email || f.email,
         }))
       }
-      const isNeedsAuth = false
-      setStep(isNeedsAuth && !authUser ? 0 : 1)
+      setStep(1)
       return
     }
-    setStep(1); setSelectedServiceId(null); setDeliveryMode(defaultMode ?? 'classroom')
+    setStep(1); setSelectedServiceId(null)
     setForm(INITIAL_FORM); setSubmitting(false); setSubmitError(''); setShowModal(false)
     setReferenceCode(''); setHoveredId(null)
-    setAuthMode('login'); setAuthForm(INITIAL_AUTH_FORM); setAuthError(''); setComingSoonNotice('')
+    setAuthMode('login'); setAuthForm(INITIAL_AUTH_FORM); setAuthError('')
   }, [open]) // eslint-disable-line
 
-  // When service changes, keep current mode if valid, else reset to first.
-  useEffect(() => {
-    if (!service) return
-    const modes = service.deliveryModes ?? []
-    if (modes.length === 0) return
-    const available = modes.map((m) => m.mode)
-    if (!available.includes(deliveryMode) || isComingSoonDeliveryMode(deliveryMode)) {
-      const firstAvailable = modes.find((m) => !isComingSoonDeliveryMode(m.mode))
-      setDeliveryMode(firstAvailable?.mode ?? modes[0].mode)
-    }
-  }, [service?.id]) // eslint-disable-line
-
-  // Auto-select the service that matches defaultServiceId on open.
+  // Auto-select the service that matches defaultServiceId on open (or the
+  // "not listed" option when opened from the "add your own" card).
   useEffect(() => {
     if (!open || !defaultServiceId) return
     if (selectedServiceId) return
+    if (defaultServiceId === OTHER_SERVICE_ID) {
+      setSelectedServiceId(OTHER_SERVICE_ID)
+      return
+    }
     const match = consultingCatalog.find((c) => c.id === defaultServiceId)
     if (match) setSelectedServiceId(match.id)
   }, [open, defaultServiceId]) // eslint-disable-line
@@ -158,7 +140,7 @@ export function ConsultingEnquiryDrawer({
   const handleAuth = async () => {
     setAuthError('')
     if (authMode === 'signup') {
-      if (!authForm.firstName || !authForm.lastName || !authForm.email || !authForm.password) {
+      if (!authForm.firstName || !authForm.middleName || !authForm.lastName || !authForm.email || !authForm.password) {
         setAuthError('All fields are required.'); return
       }
       if (authForm.password.length < 6) { setAuthError('Password must be at least 6 characters.'); return }
@@ -170,11 +152,12 @@ export function ConsultingEnquiryDrawer({
     try {
       // Unified auth: persists into the global session (header reflects it too).
       const user = authMode === 'signup'
-        ? await register(authForm.firstName, authForm.lastName, authForm.email, authForm.password)
+        ? await register(authForm.firstName, authForm.middleName, authForm.lastName, authForm.email, authForm.password)
         : await login(authForm.email, authForm.password)
       setForm((f) => ({
         ...f,
         firstName: user.firstName || f.firstName,
+        middleName: user.middleName || f.middleName,
         lastName: user.lastName || f.lastName,
         email: user.email || f.email,
       }))
@@ -185,10 +168,15 @@ export function ConsultingEnquiryDrawer({
     }
   }
 
+  const serviceChosen = isOther ? Boolean(form.customService.trim()) : Boolean(service)
+
   const canContinue =
     step === 0 ? Boolean(authUser) :
-    step === 1 ? Boolean(service) :
-    step === 2 ? Boolean(form.firstName && form.lastName && form.email && form.phone) :
+    step === 1 ? serviceChosen :
+    step === 2 ? Boolean(
+      form.firstName && form.middleName && form.lastName && form.email && form.phone &&
+      form.organization && form.location && form.timeline
+    ) :
     true
 
   const handleSubmit = async () => {
@@ -197,16 +185,17 @@ export function ConsultingEnquiryDrawer({
     setSubmitError('')
     try {
       const body = new FormData()
-      body.append('serviceId', selectedServiceId)
-      body.append('deliveryMode', deliveryMode)
+      body.append('serviceId', isOther ? form.customService.trim() : selectedServiceId)
       body.append('firstName', form.firstName)
+      body.append('middleName', form.middleName)
       body.append('lastName', form.lastName)
       body.append('email', form.email)
       body.append('phone', form.phone)
-      if (form.organization) body.append('organization', form.organization)
+      body.append('organization', form.organization)
+      body.append('location', form.location)
+      body.append('preferredTimeline', form.timeline)
       if (form.role) body.append('roleTitle', form.role)
       if (form.projectDescription) body.append('projectDescription', form.projectDescription)
-      if (form.timeline) body.append('preferredTimeline', form.timeline)
       const data = await submitConsultingInquiry(body, token)
       setReferenceCode(data.inquiry?.referenceCode || '')
       setShowModal(true)
@@ -222,10 +211,12 @@ export function ConsultingEnquiryDrawer({
     submitting ? 'Submitting…' :
     'SUBMIT INQUIRY'
 
-  const fullName = [form.firstName, form.lastName].filter(Boolean).join(' ')
-  const serviceTitle = service
-    ? (service.titleLines ? service.titleLines.join(' ') : service.title) ?? ''
-    : ''
+  const fullName = [form.firstName, form.middleName, form.lastName].filter(Boolean).join(' ')
+  const serviceTitle = isOther
+    ? (form.customService.trim() || 'Custom consultancy service')
+    : service
+      ? (service.titleLines ? service.titleLines.join(' ') : service.title) ?? ''
+      : ''
 
   return (
     <>
@@ -263,10 +254,10 @@ export function ConsultingEnquiryDrawer({
                 </div>
                 <div>
                   <p className="text-[9px] font-bold uppercase tracking-[0.26em] text-accent/90">
-                    {deliveryMode === 'webinar' ? 'Webinar Consulting' : 'Consulting Service'}
+                    Consultancy Service
                   </p>
                   <h2 className="font-display text-[15px] font-bold leading-tight text-white">
-                    {step === 0 ? 'Your Account' : 'Request a Consultation'}
+                    {step === 0 ? 'Your Account' : 'Request Consultancy'}
                   </h2>
                 </div>
               </div>
@@ -362,9 +353,10 @@ export function ConsultingEnquiryDrawer({
                     )}
 
                     {authMode === 'signup' && (
-                      <div className="grid gap-5 sm:grid-cols-2">
+                      <div className="grid gap-5 sm:grid-cols-3">
                         <ModernField label="First Name" value={authForm.firstName} onChange={setAuth('firstName')} placeholder="Abebe" icon={User} required />
-                        <ModernField label="Last Name" value={authForm.lastName} onChange={setAuth('lastName')} placeholder="Kebede" icon={User} required />
+                        <ModernField label="Middle Name" value={authForm.middleName} onChange={setAuth('middleName')} placeholder="Kebede" icon={User} required />
+                        <ModernField label="Last Name" value={authForm.lastName} onChange={setAuth('lastName')} placeholder="Lemma" icon={User} required />
                       </div>
                     )}
 
@@ -412,8 +404,8 @@ export function ConsultingEnquiryDrawer({
               <div className="px-6 py-6">
                 <div className="mb-5">
                   <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-accent">Step {stepN} of {totalSteps}</p>
-                  <h3 className="mt-1 font-display text-[17px] font-bold text-navy">Choose a consulting service</h3>
-                  <p className="mt-1 text-[12px] text-navy/48">Select the service that best fits your organisation's needs.</p>
+                  <h3 className="mt-1 font-display text-[17px] font-bold text-navy">Choose a consultancy service</h3>
+                  <p className="mt-1 text-[12px] text-navy/48">Select the service that best fits your organisation's needs — or add your own if it isn't listed.</p>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -455,16 +447,11 @@ export function ConsultingEnquiryDrawer({
 
                         <div className="absolute inset-x-0 bottom-0 p-3.5">
                           <span className="mb-1.5 inline-block rounded-md bg-accent/85 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.16em] text-white">
-                            Consulting
+                            Consultancy
                           </span>
                           <h4 className="font-display text-[11px] font-bold leading-snug tracking-wide text-white">
                             {title}
                           </h4>
-                          {c.duration && (
-                            <p className="mt-1 flex items-center gap-1 text-[10px] text-white/55">
-                              <Clock size={9} />{c.duration}
-                            </p>
-                          )}
                           <div className={cx(
                             'mt-2.5 inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[10px] font-bold transition-all duration-200',
                             sel ? 'bg-accent text-white' : 'bg-white/15 text-white/70 group-hover:bg-white/25 group-hover:text-white',
@@ -475,55 +462,45 @@ export function ConsultingEnquiryDrawer({
                       </button>
                     )
                   })}
+
+                  {/* "Not listed" / add-your-own tile */}
+                  <button
+                    type="button"
+                    onClick={() => setSelectedServiceId(OTHER_SERVICE_ID)}
+                    className={cx(
+                      'group relative flex flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border-2 border-dashed p-3.5 text-center transition-all duration-300 focus:outline-none',
+                      isOther
+                        ? 'border-accent bg-accent/[0.06] shadow-[0_8px_28px_rgba(250,115,4,0.18)]'
+                        : 'border-navy/15 bg-white/60 hover:border-accent/40 hover:bg-accent/[0.03]',
+                    )}
+                    style={{ aspectRatio: '3/4' }}
+                  >
+                    <div className={cx(
+                      'flex size-11 items-center justify-center rounded-full transition',
+                      isOther ? 'bg-accent text-white' : 'bg-navy/[0.06] text-navy/60 group-hover:bg-accent/15 group-hover:text-accent',
+                    )}>
+                      <Plus size={20} strokeWidth={2.5} />
+                    </div>
+                    <span className="font-display text-[11px] font-bold leading-snug text-navy">
+                      My service isn't listed
+                    </span>
+                    <span className="text-[9px] font-semibold uppercase tracking-wider text-navy/45">
+                      Add your own
+                    </span>
+                  </button>
                 </div>
 
-                {/* Delivery mode selector */}
-                {service && serviceDeliveryModes.length > 0 && (
-                  <div className="mt-7">
-                    <h4 className="mb-3 font-display text-[13px] font-bold text-navy">Delivery Mode</h4>
-                    <div className="grid grid-cols-3 gap-2">
-                      {serviceDeliveryModes.map((dm) => {
-                        const cfg = MODE_SELECTOR_CONFIG[dm.mode]
-                        if (!cfg) return null
-                        const { Icon } = cfg
-                        const isActive = deliveryMode === dm.mode
-                        const comingSoon = isComingSoonDeliveryMode(dm.mode)
-                        return (
-                          <button
-                            key={dm.mode}
-                            type="button"
-                            disabled={comingSoon}
-                            onClick={() => {
-                              if (comingSoon) {
-                                setComingSoonNotice(COMING_SOON_DELIVERY_MESSAGE)
-                                return
-                              }
-                              setComingSoonNotice('')
-                              setDeliveryMode(dm.mode)
-                            }}
-                            className={cx(
-                              'flex flex-col items-center gap-1.5 rounded-xl border-2 px-3 py-3.5 text-[11px] font-bold transition-all',
-                              comingSoon
-                                ? 'cursor-not-allowed border-line/60 bg-surface text-navy/35 grayscale'
-                                : isActive ? cfg.activeClass : cfg.inactiveClass,
-                            )}
-                          >
-                            <Icon size={17} className={comingSoon ? 'opacity-50' : undefined} />
-                            <span>{dm.label}</span>
-                            {comingSoon ? (
-                              <span className="text-[8px] font-black uppercase tracking-wider text-navy/40">Coming soon</span>
-                            ) : dm.duration ? (
-                              <span className="text-[9px] font-medium opacity-60">{dm.duration}</span>
-                            ) : null}
-                          </button>
-                        )
-                      })}
-                    </div>
-                    {comingSoonNotice && (
-                      <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-[11px] font-semibold leading-relaxed text-amber-900">
-                        {comingSoonNotice}
-                      </p>
-                    )}
+                {/* Custom service name (only when "not listed" is chosen) */}
+                {isOther && (
+                  <div className="mt-6">
+                    <ModernField
+                      label="Which consultancy service do you need?"
+                      value={form.customService}
+                      onChange={set('customService')}
+                      placeholder="e.g. Environmental impact assessment"
+                      icon={Briefcase}
+                      required
+                    />
                   </div>
                 )}
               </div>
@@ -544,27 +521,24 @@ export function ConsultingEnquiryDrawer({
                 </div>
 
                 {/* Selected service pill */}
-                {service && (
+                {(service || isOther) && (
                   <div className="group relative mb-10 overflow-hidden rounded-[24px] border border-navy/5 bg-white p-4 shadow-[0_10px_30px_-10px_rgba(6,14,103,0.12)]">
                     <div className="absolute right-0 top-0 -mr-4 -mt-4 size-24 rounded-full bg-accent/5 blur-2xl transition-all group-hover:bg-accent/10" />
                     <div className="flex items-center gap-4">
-                      <div className="relative size-14 shrink-0 overflow-hidden rounded-2xl shadow-sm">
-                        <img src={service.image} alt="" className="h-full w-full object-cover" />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
+                      <div className="relative flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-navy/[0.06] shadow-sm">
+                        {isOther ? (
+                          <Briefcase size={22} className="text-accent" />
+                        ) : (
+                          <>
+                            <img src={service.image} alt="" className="h-full w-full object-cover" />
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
+                          </>
+                        )}
                       </div>
                       <div className="min-w-0">
                         <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-accent">Selected Service</p>
                         <h4 className="mt-1 truncate font-display text-[13px] font-bold text-navy">{serviceTitle}</h4>
-                        <div className="mt-1.5 flex flex-wrap items-center gap-3">
-                          <span className="flex items-center gap-1 text-[11px] font-medium text-navy/70">
-                            <Clock size={11} className="text-accent" />{service.duration || 'Project-Based'}
-                          </span>
-                          <span className="h-3 w-px bg-navy/10" />
-                          <span className="flex items-center gap-1 text-[11px] font-medium text-navy/70">
-                            {deliveryMode === 'webinar' ? <Video size={11} className="text-violet-500" /> : <GraduationCap size={11} className="text-royal" />}
-                            {deliveryMode === 'webinar' ? 'Webinar' : 'On-Site'}
-                          </span>
-                        </div>
+                        <p className="mt-1 text-[11px] font-medium text-navy/55">Pricing is negotiable · delivered on-site</p>
                       </div>
                     </div>
                   </div>
@@ -582,9 +556,12 @@ export function ConsultingEnquiryDrawer({
                     </div>
                     <div className="grid gap-x-5 gap-y-7 sm:grid-cols-2">
                       <ModernField label="First Name" value={form.firstName} onChange={set('firstName')} placeholder="e.g. Abebe" icon={User} required />
-                      <ModernField label="Last Name" value={form.lastName} onChange={set('lastName')} placeholder="e.g. Kebede" icon={User} required />
+                      <ModernField label="Middle Name" value={form.middleName} onChange={set('middleName')} placeholder="e.g. Kebede" icon={User} required />
+                      <ModernField label="Last Name" value={form.lastName} onChange={set('lastName')} placeholder="e.g. Lemma" icon={User} required />
                       <ModernField label="Email Address" value={form.email} onChange={set('email')} placeholder="name@company.com" icon={Mail} type="email" required />
-                      <ModernField label="WhatsApp / Phone" value={form.phone} onChange={set('phone')} placeholder="+251 9…" icon={Phone} required />
+                      <div className="sm:col-span-2">
+                        <PhoneField label="WhatsApp / Phone" value={form.phone} onChange={(v) => setForm((f) => ({ ...f, phone: v }))} required />
+                      </div>
                     </div>
                   </div>
 
@@ -598,8 +575,11 @@ export function ConsultingEnquiryDrawer({
                       <div className="h-px flex-1 bg-gradient-to-r from-accent/10 to-transparent" />
                     </div>
                     <div className="grid gap-x-5 gap-y-7 sm:grid-cols-2">
-                      <ModernField label="Organisation / Company" value={form.organization} onChange={set('organization')} placeholder="Company, NGO or Self" icon={FileText} />
+                      <ModernField label="Organisation / Company" value={form.organization} onChange={set('organization')} placeholder="Company, NGO or institution" icon={FileText} required />
                       <ModernField label="Your Role / Title" value={form.role} onChange={set('role')} placeholder="e.g. Safety Manager" icon={Shield} />
+                      <div className="sm:col-span-2">
+                        <ModernField label="Location / Site Address" value={form.location} onChange={set('location')} placeholder="City, region & site where the work is needed" icon={MapPin} required />
+                      </div>
                     </div>
                   </div>
 
@@ -611,7 +591,7 @@ export function ConsultingEnquiryDrawer({
                     </div>
                     <div>
                       <label className="mb-2 block text-[10px] font-[900] uppercase tracking-[0.18em] text-navy/65">
-                        Project Description <span className="text-accent">*</span>
+                        Detailed description of the service you need <span className="text-accent">*</span>
                       </label>
                       <textarea
                         value={form.projectDescription}
@@ -627,6 +607,7 @@ export function ConsultingEnquiryDrawer({
                       onChange={set('timeline')}
                       placeholder="e.g. Within 1 month, Q3 2025, ASAP"
                       icon={Clock}
+                      required
                     />
                   </div>
                 </div>
@@ -648,41 +629,30 @@ export function ConsultingEnquiryDrawer({
                 </div>
 
                 {/* Service summary card */}
-                {service && (
-                  <div className="group relative overflow-hidden rounded-[24px] bg-navy p-5 shadow-[0_12px_40px_-8px_rgba(6,14,103,0.3)]">
+                <div className="group relative overflow-hidden rounded-[24px] bg-navy p-5 shadow-[0_12px_40px_-8px_rgba(6,14,103,0.3)]">
+                  {!isOther && service?.image && (
                     <img src={service.image} alt="" className="absolute inset-0 h-full w-full object-cover opacity-25 mix-blend-overlay transition-transform duration-700 group-hover:scale-105" />
-                    <div className="absolute inset-0 bg-gradient-to-r from-navy via-navy/80 to-transparent" />
-                    <div className="relative z-10">
-                      <div className="flex items-center gap-2 text-accent">
-                        <div className="size-1.5 animate-pulse rounded-full bg-accent" />
-                        <span className="text-[9px] font-black uppercase tracking-[0.2em]">Requesting</span>
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-r from-navy via-navy/80 to-transparent" />
+                  <div className="relative z-10">
+                    <div className="flex items-center gap-2 text-accent">
+                      <div className="size-1.5 animate-pulse rounded-full bg-accent" />
+                      <span className="text-[9px] font-black uppercase tracking-[0.2em]">Requesting</span>
+                    </div>
+                    <h4 className="mt-2 max-w-[80%] font-display text-[15px] font-bold leading-tight text-white">
+                      {serviceTitle}
+                    </h4>
+                    <div className="mt-4 flex flex-wrap items-center gap-3">
+                      <div className="flex items-center gap-2 rounded-lg bg-white/10 px-3 py-1.5 backdrop-blur-md">
+                        <Briefcase size={12} className="text-[#93b4ff]" />
+                        <span className="text-[11px] font-bold text-white/90">On-site consultancy</span>
                       </div>
-                      <h4 className="mt-2 max-w-[80%] font-display text-[15px] font-bold leading-tight text-white">
-                        {serviceTitle}
-                      </h4>
-                      <div className="mt-4 flex flex-wrap items-center gap-3">
-                        <div className="flex items-center gap-2 rounded-lg bg-white/10 px-3 py-1.5 backdrop-blur-md">
-                          <Clock size={12} className="text-accent" />
-                          <span className="text-[11px] font-bold text-white/90">{service.duration}</span>
-                        </div>
-                        <div className="flex items-center gap-2 rounded-lg bg-white/10 px-3 py-1.5 backdrop-blur-md">
-                          {deliveryMode === 'webinar'
-                            ? <Video size={12} className="text-violet-400" />
-                            : <GraduationCap size={12} className="text-[#93b4ff]" />}
-                          <span className="text-[11px] font-bold text-white/90">
-                            {deliveryMode === 'webinar' ? 'Webinar' : 'On-Site'}
-                          </span>
-                        </div>
-                        {service.level && (
-                          <div className="flex items-center gap-1.5 text-white/65">
-                            <Star size={10} />
-                            <span className="text-[11px] font-bold">{service.level}</span>
-                          </div>
-                        )}
+                      <div className="flex items-center gap-2 rounded-lg bg-white/10 px-3 py-1.5 backdrop-blur-md">
+                        <span className="text-[11px] font-bold text-accent">Negotiable pricing</span>
                       </div>
                     </div>
                   </div>
-                )}
+                </div>
 
                 {/* Details grid */}
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -695,7 +665,8 @@ export function ConsultingEnquiryDrawer({
                       <ReviewRow label="Full Name" value={fullName} />
                       <ReviewRow label="Email" value={form.email} />
                       <ReviewRow label="Phone" value={form.phone} />
-                      {form.organization && <ReviewRow label="Organisation" value={form.organization} />}
+                      <ReviewRow label="Organisation" value={form.organization} />
+                      <ReviewRow label="Location" value={form.location} />
                       {form.role && <ReviewRow label="Role" value={form.role} />}
                     </div>
                   </div>
@@ -706,7 +677,7 @@ export function ConsultingEnquiryDrawer({
                       <span className="text-[10px] font-black uppercase tracking-widest text-navy/60">Project</span>
                     </div>
                     <div className="space-y-3">
-                      {form.timeline && <ReviewRow label="Timeline" value={form.timeline} accent />}
+                      <ReviewRow label="Timeline" value={form.timeline} accent />
                       {form.projectDescription && (
                         <div className="border-b border-[#f2f4fb] py-2 last:border-0">
                           <span className="text-[11px] text-navy/70">Description</span>
@@ -715,16 +686,13 @@ export function ConsultingEnquiryDrawer({
                           </p>
                         </div>
                       )}
-                      {!form.timeline && !form.projectDescription && (
-                        <p className="text-[12px] text-navy/60">No project brief added</p>
-                      )}
                     </div>
                   </div>
                 </div>
 
                 <div className="rounded-2xl border border-amber-100/50 bg-amber-50/50 p-4">
                   <p className="text-[11px] leading-relaxed text-navy/60">
-                    By submitting, you agree that the above details are accurate. A member of our consulting team will contact you at <span className="font-bold text-navy">{form.email}</span> within 2 business days to discuss your project and provide a tailored proposal.
+                    By submitting, you agree that the above details are accurate. Our team will review your request and contact you at <span className="font-bold text-navy">{form.email}</span> to agree a price and arrange for a consultant to carry out the work on-site.
                   </p>
                 </div>
               </div>
@@ -861,23 +829,23 @@ function ConsultingSuccessModal({ onClose, email, referenceCode, serviceTitle })
           {serviceTitle && (
             <p className="mt-1 text-[12px] font-semibold text-navy/60">{serviceTitle}</p>
           )}
-          <p className="mt-2 text-[13px] leading-relaxed text-navy/50">
-            Our consulting team has received your request and will review it promptly.
+          <p className="mt-2 text-[13px] leading-relaxed text-navy/70">
+            Our consultancy team has received your request and will review it promptly.
           </p>
           <div className="mx-auto mt-4 inline-flex items-center gap-2 rounded-full border border-orange-200 bg-orange-50 px-4 py-1.5 text-[11px] font-bold text-orange-700">
             <span className="size-1.5 animate-pulse rounded-full bg-orange-500" />
             Under review
           </div>
-          <div className="mt-5 space-y-3 rounded-2xl bg-[#f4f6fc] p-4 text-left">
-            <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-navy/32">What happens next</p>
+          <div className="mt-5 space-y-3 rounded-2xl bg-[#eef1f9] p-4 text-left ring-1 ring-navy/10">
+            <p className="text-[9px] font-black uppercase tracking-[0.2em] text-navy/70">What happens next</p>
             {[
               'Our team reviews your inquiry (within 2 business days)',
-              `We'll reach out to ${email || 'your email'} with a tailored proposal`,
-              'A dedicated consultant is assigned to your project',
+              `We'll contact you at ${email || 'your email'} to agree a price`,
+              'A consultant is assigned and carries out the work on-site',
             ].map((item, i) => (
               <div key={i} className="flex items-start gap-3">
                 <div className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-navy text-[9px] font-bold text-white">{i + 1}</div>
-                <p className="text-[12px] leading-relaxed text-navy/58">{item}</p>
+                <p className="text-[12px] font-medium leading-relaxed text-navy">{item}</p>
               </div>
             ))}
           </div>

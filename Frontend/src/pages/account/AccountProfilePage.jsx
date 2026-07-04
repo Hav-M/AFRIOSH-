@@ -4,6 +4,7 @@ import { ApiError } from '../../lib/api.js'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { updateProfile, changePassword } from '../../lib/accountApi.js'
 import { DashboardCard, DashboardPageHeader } from '../../components/dashboard/DashboardPageHeader.jsx'
+import { PhoneField } from '../../components/ui/PhoneField.jsx'
 
 const inputCls =
   'h-11 w-full rounded-xl border-2 border-line bg-white px-4 text-[14px] font-medium text-navy outline-none transition focus:border-accent/50'
@@ -22,6 +23,7 @@ export function AccountProfilePage() {
 
   const [profile, setProfile] = useState({
     firstName: user?.firstName ?? '',
+    middleName: user?.middleName ?? '',
     lastName: user?.lastName ?? '',
     email: user?.email ?? '',
     phone: user?.phone ?? '',
@@ -79,10 +81,14 @@ export function AccountProfilePage() {
             <h2 className="font-display text-lg font-bold text-navy">Profile details</h2>
             <p className="mt-1 text-[13px] text-navy/55">Your name and contact information.</p>
             <div className="mt-6 space-y-4">
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-4 sm:grid-cols-3">
                 <div>
                   <label className={labelCls}>First name</label>
                   <input className={`mt-1.5 ${inputCls}`} value={profile.firstName} onChange={setP('firstName')} required />
+                </div>
+                <div>
+                  <label className={labelCls}>Middle name</label>
+                  <input className={`mt-1.5 ${inputCls}`} value={profile.middleName} onChange={setP('middleName')} required />
                 </div>
                 <div>
                   <label className={labelCls}>Last name</label>
@@ -95,7 +101,9 @@ export function AccountProfilePage() {
               </div>
               <div>
                 <label className={labelCls}>Phone</label>
-                <input className={`mt-1.5 ${inputCls}`} value={profile.phone} onChange={setP('phone')} placeholder="Optional" />
+                <div className="mt-1.5">
+                  <PhoneField value={profile.phone} onChange={(v) => { setProfile((f) => ({ ...f, phone: v })); setPOk(''); setPError('') }} placeholder="Optional" />
+                </div>
               </div>
               <Banner kind="error">{pError}</Banner>
               <Banner kind="ok">{pOk && <span className="inline-flex items-center gap-1.5"><CheckCircle2 size={14} /> {pOk}</span>}</Banner>

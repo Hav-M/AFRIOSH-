@@ -7,7 +7,7 @@ import { getUserHomePath } from '../lib/authRoutes.js'
 import { AuthShell, AuthField } from '../components/auth/AuthShell.jsx'
 import { Reveal } from '../components/ui/Reveal.jsx'
 
-const INITIAL = { firstName: '', lastName: '', email: '', password: '', confirmPassword: '' }
+const INITIAL = { firstName: '', middleName: '', lastName: '', email: '', password: '', confirmPassword: '' }
 
 export function RegisterPage() {
   const { register } = useAuth()
@@ -22,14 +22,14 @@ export function RegisterPage() {
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
-    if (!form.firstName || !form.lastName || !form.email || !form.password) {
+    if (!form.firstName || !form.middleName || !form.lastName || !form.email || !form.password) {
       setError('All fields are required.'); return
     }
     if (form.password.length < 8) { setError('Password must be at least 8 characters.'); return }
     if (form.password !== form.confirmPassword) { setError('Passwords do not match.'); return }
     setSubmitting(true)
     try {
-      const user = await register(form.firstName, form.lastName, form.email, form.password)
+      const user = await register(form.firstName, form.middleName, form.lastName, form.email, form.password)
       navigate(getUserHomePath(user), { replace: true })
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Could not create your account. Please try again.')
@@ -64,8 +64,9 @@ export function RegisterPage() {
         )}
 
         <div className="mt-8 space-y-5">
-          <div className="grid gap-5 sm:grid-cols-2">
+          <div className="grid gap-5 sm:grid-cols-3">
             <AuthField id="firstName" label="First name" value={form.firstName} onChange={set('firstName')} icon={User} required />
+            <AuthField id="middleName" label="Middle name" value={form.middleName} onChange={set('middleName')} icon={User} required />
             <AuthField id="lastName" label="Last name" value={form.lastName} onChange={set('lastName')} icon={User} required />
           </div>
           <AuthField id="email" label="Email" type="email" value={form.email} onChange={set('email')} icon={Mail} required />

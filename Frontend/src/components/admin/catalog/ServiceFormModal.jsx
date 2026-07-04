@@ -6,7 +6,7 @@ import { linesToText, textToLines } from './catalogSerialize.js'
 
 const TYPE_OPTIONS = [
   { value: 'training', label: 'Training' },
-  { value: 'consulting', label: 'Consulting' },
+  { value: 'consulting', label: 'Consultancy' },
 ]
 
 // Mounted with key={service?.dbId ?? 'new'} so state inits fresh.
@@ -42,15 +42,20 @@ export function ServiceFormModal({ service, token, onClose, onSaved, createFn, u
 
   const set = (k) => (v) => setF((p) => ({ ...p, [k]: v }))
 
+  // Consultancy is delivered on-site only — it carries no delivery modes.
+  const isConsultancy = f.type === 'consulting'
+
   const handleSave = async () => {
     setError('')
-    let deliveryModes
-    try {
-      deliveryModes = f.deliveryModes.trim() ? JSON.parse(f.deliveryModes) : []
-      if (!Array.isArray(deliveryModes)) throw new Error('must be an array')
-    } catch {
-      setError('Delivery modes must be valid JSON (an array).')
-      return
+    let deliveryModes = []
+    if (!isConsultancy) {
+      try {
+        deliveryModes = f.deliveryModes.trim() ? JSON.parse(f.deliveryModes) : []
+        if (!Array.isArray(deliveryModes)) throw new Error('must be an array')
+      } catch {
+        setError('Delivery modes must be valid JSON (an array).')
+        return
+      }
     }
     if (!f.slug.trim() || !f.title.trim()) {
       setError('Slug and title are required.')
@@ -133,7 +138,10 @@ export function ServiceFormModal({ service, token, onClose, onSaved, createFn, u
           <TextAreaField label="Objectives (one per line)" value={f.objectives} onChange={set('objectives')} rows={4} />
           <TextAreaField label="Modules (one per line)" value={f.modules} onChange={set('modules')} rows={4} />
           <TextAreaField label="Includes (one per line)" value={f.includes} onChange={set('includes')} />
-          <TextAreaField label="Delivery modes (JSON array)" value={f.deliveryModes} onChange={set('deliveryModes')} rows={6} hint='e.g. [{"mode":"classroom","label":"Classroom","duration":"3 Days"}]' />
+          {/* Delivery modes apply to training only — consultancy is delivered on-site. */}
+          {!isConsultancy && (
+            <TextAreaField label="Delivery modes (JSON array)" value={f.deliveryModes} onChange={set('deliveryModes')} rows={6} hint='e.g. [{"mode":"classroom","label":"Classroom","duration":"3 Days"}]' />
+          )}
           <div className="flex flex-wrap items-center gap-6 pt-1">
             <CheckboxField label="Show hazard icon" checked={f.showHazardIcon} onChange={set('showHazardIcon')} />
             <CheckboxField label="Active (visible on site)" checked={f.isActive} onChange={set('isActive')} />
