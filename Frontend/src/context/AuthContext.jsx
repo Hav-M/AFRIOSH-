@@ -67,8 +67,8 @@ export function AuthProvider({ children }) {
   )
 
   const register = useCallback(
-    async (firstName, lastName, email, password, rememberMe = true) => {
-      const data = await registerRequest(firstName, lastName, email, password)
+    async (firstName, middleName, lastName, email, password, rememberMe = true) => {
+      const data = await registerRequest(firstName, middleName, lastName, email, password)
       persistSession(data.token, data.user, rememberMe)
       return data.user
     },

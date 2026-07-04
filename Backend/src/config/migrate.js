@@ -62,6 +62,51 @@ async function ensureContactColumns() {
   }
 }
 
+// Adds middle_name to any table that holds a person's first/last name.
+async function ensureMiddleNameColumn(tableName) {
+  if (!(await tableExists(tableName))) return;
+  if (!(await columnExists(tableName, 'middle_name'))) {
+    await pool.query(
+      `ALTER TABLE ${tableName} ADD COLUMN middle_name VARCHAR(100) NULL AFTER first_name`
+    );
+  }
+}
+
+// Middle name on user accounts.
+async function ensureUserMiddleNameColumn() {
+  await ensureMiddleNameColumn('users');
+}
+
+// Removes the seat concept from sessions and enrollments (status is kept and
+// managed manually by admins). Also adds middle_name to enrollments.
+async function ensureSeatColumnsRemoved() {
+  if (await tableExists('training_sessions')) {
+    if (await columnExists('training_sessions', 'seats_reserved')) {
+      await pool.query('ALTER TABLE training_sessions DROP COLUMN seats_reserved');
+    }
+    if (await columnExists('training_sessions', 'max_seats')) {
+      await pool.query('ALTER TABLE training_sessions DROP COLUMN max_seats');
+    }
+  }
+  if (await tableExists('training_enrollments')) {
+    await ensureMiddleNameColumn('training_enrollments');
+    if (await columnExists('training_enrollments', 'assigned_seat')) {
+      await pool.query('ALTER TABLE training_enrollments DROP COLUMN assigned_seat');
+    }
+  }
+}
+
+// Consultancy inquiries: middle name + a location (required at the app layer).
+async function ensureConsultingInquiryColumns() {
+  if (!(await tableExists('consulting_inquiries'))) return;
+  await ensureMiddleNameColumn('consulting_inquiries');
+  if (!(await columnExists('consulting_inquiries', 'location'))) {
+    await pool.query(
+      'ALTER TABLE consulting_inquiries ADD COLUMN location VARCHAR(255) NULL AFTER role_title'
+    );
+  }
+}
+
 async function applySqlFile(relativePath) {
   const sqlPath = path.join(__dirname, relativePath);
   const sql = fs.readFileSync(sqlPath, 'utf8');
@@ -325,9 +370,9 @@ async function seedTrainingCourses() {
     endsAt.setDate(endsAt.getDate() + c.days);
 
     await pool.query(
-      `INSERT INTO training_sessions (course_id, starts_at, ends_at, location, max_seats, status)
-       VALUES (?, ?, ?, ?, ?, 'open')`,
-      [courseId, startsAt, endsAt, 'Addis Ababa — Training Center', 25]
+      `INSERT INTO training_sessions (course_id, starts_at, ends_at, location, status)
+       VALUES (?, ?, ?, ?, 'open')`,
+      [courseId, startsAt, endsAt, 'Addis Ababa — Training Center']
     );
   }
 }
@@ -336,11 +381,14 @@ async function runMigrations() {
   await ensureCoreTables();        // users + contact_messages first (FKs depend on users)
   await ensureUsersLastLoginColumn();
   await ensureUserAccountColumns();
+  await ensureUserMiddleNameColumn();
   await ensureContactColumns();
   await ensureTrainingTables();
   await seedTrainingCourses();
+  await ensureSeatColumnsRemoved();
   await ensureNetworkingTables();
   await ensureInquiryTables();
+  await ensureConsultingInquiryColumns();
   await ensureSubmissionColumns();
   await ensureSubmissionUserLinks();
   await ensurePasswordResetTable();

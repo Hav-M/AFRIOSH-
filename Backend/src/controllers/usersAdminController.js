@@ -7,7 +7,7 @@ const ROLES = ['admin', 'staff', 'user'];
 const escapeLike = (s) => s.replace(/[%_\\]/g, (m) => `\\${m}`);
 
 const USER_COLUMNS =
-  'id, first_name AS firstName, last_name AS lastName, email, phone, role, is_active AS isActive, last_login_at AS lastLoginAt, created_at AS createdAt';
+  'id, first_name AS firstName, middle_name AS middleName, last_name AS lastName, email, phone, role, is_active AS isActive, last_login_at AS lastLoginAt, created_at AS createdAt';
 
 // ── List / search / paginate ────────────────────────────────────────────────
 const listUsers = async (req, res, next) => {
@@ -22,8 +22,8 @@ const listUsers = async (req, res, next) => {
     }
     if (q && q.trim()) {
       const term = `%${escapeLike(q.trim())}%`;
-      conditions.push('(first_name LIKE ? OR last_name LIKE ? OR email LIKE ?)');
-      params.push(term, term, term);
+      conditions.push('(first_name LIKE ? OR middle_name LIKE ? OR last_name LIKE ? OR email LIKE ?)');
+      params.push(term, term, term, term);
     }
 
     const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
@@ -47,9 +47,9 @@ const listUsers = async (req, res, next) => {
 // ── Create (admin-provisioned staff/admin/user) ──────────────────────────────
 const createUser = async (req, res, next) => {
   try {
-    const { firstName, lastName, email, password, role } = req.body;
-    if (!firstName || !lastName || !email || !password) {
-      return res.status(400).json({ success: false, message: 'firstName, lastName, email and password are required' });
+    const { firstName, middleName, lastName, email, password, role } = req.body;
+    if (!firstName || !middleName || !lastName || !email || !password) {
+      return res.status(400).json({ success: false, message: 'firstName, middleName, lastName, email and password are required' });
     }
     if (String(password).length < 8) {
       return res.status(400).json({ success: false, message: 'Password must be at least 8 characters long' });
@@ -61,8 +61,8 @@ const createUser = async (req, res, next) => {
     if (dupe.length) return res.status(409).json({ success: false, message: 'Email is already registered' });
 
     const [result] = await pool.query(
-      'INSERT INTO users (first_name, last_name, email, password_hash, role) VALUES (?, ?, ?, ?, ?)',
-      [String(firstName).trim(), String(lastName).trim(), normalized, await hashPassword(password), userRole]
+      'INSERT INTO users (first_name, middle_name, last_name, email, password_hash, role) VALUES (?, ?, ?, ?, ?, ?)',
+      [String(firstName).trim(), String(middleName).trim(), String(lastName).trim(), normalized, await hashPassword(password), userRole]
     );
     const [rows] = await pool.query(`SELECT ${USER_COLUMNS} FROM users WHERE id = ?`, [result.insertId]);
     return res.status(201).json({ success: true, user: rows[0] });
@@ -76,12 +76,13 @@ const updateUser = async (req, res, next) => {
   try {
     const targetId = Number(req.params.id);
     const selfId = Number(req.user.sub);
-    const { firstName, lastName, phone, role, isActive } = req.body;
+    const { firstName, middleName, lastName, phone, role, isActive } = req.body;
 
     const updates = [];
     const values = [];
 
     if (firstName !== undefined && String(firstName).trim()) { updates.push('first_name = ?'); values.push(String(firstName).trim()); }
+    if (middleName !== undefined && String(middleName).trim()) { updates.push('middle_name = ?'); values.push(String(middleName).trim()); }
     if (lastName !== undefined && String(lastName).trim()) { updates.push('last_name = ?'); values.push(String(lastName).trim()); }
     if (phone !== undefined) { updates.push('phone = ?'); values.push(String(phone).trim() || null); }
 

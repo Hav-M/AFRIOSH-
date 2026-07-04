@@ -46,7 +46,6 @@ export function EnrollmentDetailPanel({
   onClose,
   onUpdated,
 }) {
-  const [seatInput, setSeatInput] = useState('')
   const [adminNotes, setAdminNotes] = useState('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -64,7 +63,6 @@ export function EnrollmentDetailPanel({
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     if (enrollment) {
-      setSeatInput(enrollment.assignedSeat || '')
       setAdminNotes(enrollment.adminNotes || '')
       setError('')
     }
@@ -96,7 +94,6 @@ export function EnrollmentDetailPanel({
     try {
       const updated = await updateEnrollment(token, enrollment.id, {
         status,
-        assignedSeat: seatInput || undefined,
         adminNotes: adminNotes || undefined,
       })
       onUpdated?.(updated)
@@ -128,7 +125,7 @@ export function EnrollmentDetailPanel({
               <div>
                 <p className="font-display text-[11px] font-black uppercase tracking-[0.3em] text-white/65">Enrollment</p>
                 <div className="flex items-center gap-2">
-                  <h3 className="font-display text-xl font-bold">{enrollment.firstName} {enrollment.lastName}</h3>
+                  <h3 className="font-display text-xl font-bold">{[enrollment.firstName, enrollment.middleName, enrollment.lastName].filter(Boolean).join(' ')}</h3>
                   <StatusBadge status={enrollment.status} />
                 </div>
               </div>
@@ -226,8 +223,6 @@ export function EnrollmentDetailPanel({
 
           <section className="space-y-6">
             <SectionTitle icon={FileText} title="Admin notes" />
-            <ModernField label="Assigned seat (classroom)" icon={Ticket} value={seatInput}
-              onChange={(e) => setSeatInput(e.target.value)} placeholder="e.g. B-012" />
             <textarea value={adminNotes} onChange={(e) => setAdminNotes(e.target.value)} rows={3}
               placeholder="Internal notes…"
               className="w-full rounded-2xl border-2 border-line bg-white p-4 text-[13px] font-semibold text-navy outline-none focus:border-accent/40" />

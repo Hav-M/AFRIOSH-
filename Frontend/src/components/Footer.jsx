@@ -11,7 +11,7 @@ const companyLinks = [
 
 const serviceLinks = [
   { label: 'Training Services',   to: '/training-services'   },
-  { label: 'Consulting Services', to: '/consulting-services' },
+  { label: 'Consultancy Services', to: '/consulting-services' },
   { label: 'Networking',          to: '/networking'          },
   { label: 'PPE Equipment',       to: '/ppe'                 },
 ]

@@ -1,6 +1,8 @@
 export const recruiterFields = [
   { name: 'companyName', label: 'Name of Recruiting Company', placeholder: 'Enter company name', required: true },
-  { name: 'contactPerson', label: 'Contact Person Name', placeholder: 'Enter contact person name', required: true },
+  { name: 'contactFirstName', label: 'Contact First Name', placeholder: 'e.g. Abebe', required: true },
+  { name: 'contactMiddleName', label: 'Contact Middle Name', placeholder: 'e.g. Kebede', required: true },
+  { name: 'contactLastName', label: 'Contact Last Name', placeholder: 'e.g. Lemma', required: true },
   { name: 'jobPosition', label: 'Job Position', placeholder: 'Enter job position', required: true },
   { name: 'duration', label: 'Duration', placeholder: 'e.g. 6 months', required: true },
   { name: 'email', label: 'Email', placeholder: 'Enter email address', type: 'email', required: true },
@@ -33,7 +35,9 @@ export const recruiterFields = [
 ]
 
 export const jobSeekerFields = [
-  { name: 'givenName', label: 'Given Name', placeholder: 'Enter your full name', required: true },
+  { name: 'firstName', label: 'First Name', placeholder: 'e.g. Abebe', required: true },
+  { name: 'middleName', label: 'Middle Name', placeholder: 'e.g. Kebede', required: true },
+  { name: 'lastName', label: 'Last Name', placeholder: 'e.g. Lemma', required: true },
   { name: 'citizenship', label: 'Citizenship', placeholder: 'Enter citizenship', required: true },
   {
     name: 'authorizedCountries',

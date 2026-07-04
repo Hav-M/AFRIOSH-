@@ -252,7 +252,7 @@ export function ServiceDetailPage({ type }) {
   const lines = service.titleLines ?? [service.title]
   const isTraining = type === 'training'
   const listPath = isTraining ? '/training-services' : '/consulting-services'
-  const listLabel = isTraining ? 'Training programmes' : 'Consulting services'
+  const listLabel = isTraining ? 'Training programmes' : 'Consultancy services'
 
   const metaPills = [
     service.duration && { Icon: Clock, label: 'Duration', value: service.duration },
@@ -265,17 +265,15 @@ export function ServiceDetailPage({ type }) {
   const activeModeUi = activeDm ? MODE_UI[activeDm.mode] ?? MODE_UI.classroom : null
   const activeModeComingSoon = isComingSoonDeliveryMode(activeMode)
 
-  const ctaLabel = activeModeComingSoon
-    ? 'Coming soon'
-    : isTraining
-      ? activeMode === 'elearning'
+  const ctaLabel = !isTraining
+    ? 'Request consultancy'
+    : activeModeComingSoon
+      ? 'Coming soon'
+      : activeMode === 'elearning'
         ? 'Sign up for e-learning'
         : activeMode === 'webinar'
           ? 'Sign up for webinar'
           : 'Register now'
-      : activeMode === 'webinar'
-        ? 'Request webinar'
-        : 'Request consultation'
 
   function startEnrollment(mode = activeMode) {
     if (isComingSoonDeliveryMode(mode)) {
@@ -317,14 +315,14 @@ export function ServiceDetailPage({ type }) {
         listLabel={listLabel}
         ctaLabel={ctaLabel}
         onRegister={() => startEnrollment()}
-        disabled={activeModeComingSoon}
+        disabled={isTraining && activeModeComingSoon}
       />
 
       {/* ── Hero: editorial split ── */}
       <header className="relative overflow-hidden pb-6 pt-4 lg:pb-10">
         <div className="mx-auto grid max-w-[1420px] gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:items-start lg:gap-8 lg:px-10">
           <div className="lg:col-span-7" data-reveal style={{ transitionDelay: '0ms' }}>
-            <Eyebrow>{isTraining ? 'Training programme' : 'Consulting service'}</Eyebrow>
+            <Eyebrow>{isTraining ? 'Training programme' : 'Consultancy service'}</Eyebrow>
 
             <h1 className="mt-6 font-display text-[clamp(1.75rem,4.5vw,3.25rem)] font-bold leading-[1.05] tracking-tight text-white">
               {lines.map((line) => (
@@ -346,7 +344,7 @@ export function ServiceDetailPage({ type }) {
               </div>
             )}
 
-            {service.deliveryModes?.length > 0 && (
+            {isTraining && service.deliveryModes?.length > 0 && (
               <div className="mt-8">
                 <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.2em] text-white/40">
                   Delivery options
@@ -386,7 +384,7 @@ export function ServiceDetailPage({ type }) {
             )}
 
             <div className="mt-10 lg:hidden">
-              <PrimaryButton onClick={() => startEnrollment()} disabled={activeModeComingSoon}>
+              <PrimaryButton onClick={() => startEnrollment()} disabled={isTraining && activeModeComingSoon}>
                 {ctaLabel}
               </PrimaryButton>
             </div>
@@ -410,7 +408,7 @@ export function ServiceDetailPage({ type }) {
                 <BezelCard>
                   <div className="p-5 sm:p-6">
                     <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-accent/80">
-                      Programme highlights
+                      {isTraining ? 'Programme highlights' : 'Key outcomes'}
                     </p>
                     <ul className="mt-4 space-y-3">
                       {service.keyPoints.slice(0, 3).map((point) => (
@@ -456,7 +454,82 @@ export function ServiceDetailPage({ type }) {
               </section>
             )}
 
-            {service.objectives?.length > 0 && (
+            {/* ── Consultancy-only sections (keep the page balanced) ── */}
+            {!isTraining && (
+              <>
+                <section data-reveal style={{ transitionDelay: '80ms' }} className="py-4">
+                  <Eyebrow>Section 02</Eyebrow>
+                  <h2 className="mt-4 font-display text-[clamp(1.5rem,3vw,2rem)] font-bold tracking-tight text-white">
+                    How it works
+                  </h2>
+                  <p className="mt-3 max-w-xl text-[14px] text-sky/55">
+                    A straightforward on-site engagement — with pricing agreed up front.
+                  </p>
+                  <ol className="mt-10 grid gap-4 sm:grid-cols-3">
+                    {[
+                      { n: '01', t: 'Share your requirements', d: 'Submit your organisation, site and the service you need through the enquiry form.' },
+                      { n: '02', t: 'We agree a price', d: 'Our team reviews your request and contacts you to agree a negotiable price.' },
+                      { n: '03', t: 'On-site delivery', d: 'A dedicated consultant carries out the work at your site.' },
+                    ].map((s) => (
+                      <li key={s.n}>
+                        <BezelCard>
+                          <div className="h-full p-5">
+                            <span className="font-mono text-[13px] font-bold text-accent">{s.n}</span>
+                            <p className="mt-3 font-display text-[15px] font-bold text-white">{s.t}</p>
+                            <p className="mt-2 text-[13px] leading-relaxed text-sky/65">{s.d}</p>
+                          </div>
+                        </BezelCard>
+                      </li>
+                    ))}
+                  </ol>
+                </section>
+
+                {service.includes?.length > 0 && (
+                  <section data-reveal style={{ transitionDelay: '120ms' }} className="py-4">
+                    <Eyebrow>Section 03</Eyebrow>
+                    <h2 className="mt-4 font-display text-[clamp(1.5rem,3vw,2rem)] font-bold tracking-tight text-white">
+                      What you&apos;ll receive
+                    </h2>
+                    <p className="mt-3 max-w-xl text-[14px] text-sky/55">
+                      Tangible deliverables handed over at the end of the engagement.
+                    </p>
+                    <div className="mt-10 grid gap-4 sm:grid-cols-2">
+                      {service.includes.map((item, i) => (
+                        <BezelCard key={i}>
+                          <div className="flex items-center gap-4 p-5">
+                            <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-accent/12 text-accent">
+                              <Check size={17} strokeWidth={2.25} />
+                            </span>
+                            <p className="text-[14px] font-medium text-white/85">{item}</p>
+                          </div>
+                        </BezelCard>
+                      ))}
+                    </div>
+                  </section>
+                )}
+
+                {service.targetAudience && (
+                  <section data-reveal style={{ transitionDelay: '160ms' }} className="py-4">
+                    <Eyebrow>Section 04</Eyebrow>
+                    <h2 className="mt-4 font-display text-[clamp(1.5rem,3vw,2rem)] font-bold tracking-tight text-white">
+                      Who this is for
+                    </h2>
+                    <div className="mt-8">
+                      <BezelCard>
+                        <div className="flex items-start gap-4 p-6">
+                          <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-accent/12 text-accent">
+                            <Users size={18} strokeWidth={1.75} />
+                          </span>
+                          <p className="text-[15px] leading-relaxed text-sky/75">{service.targetAudience}</p>
+                        </div>
+                      </BezelCard>
+                    </div>
+                  </section>
+                )}
+              </>
+            )}
+
+            {isTraining && service.objectives?.length > 0 && (
               <section data-reveal style={{ transitionDelay: '80ms' }} className="py-4">
                 <Eyebrow>Section 02</Eyebrow>
                 <h2 className="mt-4 font-display text-[clamp(1.5rem,3vw,2rem)] font-bold tracking-tight text-white">
@@ -486,11 +559,11 @@ export function ServiceDetailPage({ type }) {
               </section>
             )}
 
-            {service.modules?.length > 0 && (
+            {isTraining && service.modules?.length > 0 && (
               <section data-reveal style={{ transitionDelay: '120ms' }} className="py-4">
                 <Eyebrow>Section 03</Eyebrow>
                 <h2 className="mt-4 font-display text-[clamp(1.5rem,3vw,2rem)] font-bold tracking-tight text-white">
-                  {isTraining ? 'Course outline' : 'Scope of work'}
+                  Course outline
                 </h2>
                 <p className="mt-3 max-w-xl text-[14px] text-sky/55">
                   A step-by-step breakdown of every module covered in this programme.
@@ -513,7 +586,7 @@ export function ServiceDetailPage({ type }) {
               </section>
             )}
 
-            {service.deliveryModes?.length > 0 && activeDm && (
+            {isTraining && service.deliveryModes?.length > 0 && activeDm && (
               <section data-reveal style={{ transitionDelay: '160ms' }} className="py-4">
                 <Eyebrow>Section 04</Eyebrow>
                 <h2 className="mt-4 font-display text-[clamp(1.5rem,3vw,2rem)] font-bold tracking-tight text-white">
@@ -610,15 +683,15 @@ export function ServiceDetailPage({ type }) {
                 <div className="p-6">
                   <Eyebrow>{isTraining ? 'Enrolment' : 'Enquiry'}</Eyebrow>
                   <h3 className="mt-4 font-display text-[22px] font-bold leading-snug text-white">
-                    {isTraining ? 'Reserve your seat' : 'Start a consultation'}
+                    {isTraining ? 'Reserve your place' : 'Start a consultancy'}
                   </h3>
                   <p className="mt-3 text-[14px] leading-relaxed text-sky/60">
                     {isTraining
                       ? 'Register delegates and move your team toward safer, compliant operations.'
-                      : 'Share your requirements and we will tailor the engagement to your site.'}
+                      : 'Share your requirements and we will carry out the work on-site. Pricing is negotiable.'}
                   </p>
 
-                  {activeDm && (
+                  {isTraining && activeDm && (
                     <div className="mt-5 rounded-2xl bg-white/[0.04] p-4 ring-1 ring-white/8">
                       <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/40">Selected mode</p>
                       <p className="mt-1 text-[15px] font-semibold text-white">{activeDm.label}</p>
@@ -633,14 +706,15 @@ export function ServiceDetailPage({ type }) {
                   )}
 
                   <div className="mt-6 hidden lg:block">
-                    <PrimaryButton onClick={() => startEnrollment()} disabled={activeModeComingSoon} className="w-full justify-between">
+                    <PrimaryButton onClick={() => startEnrollment()} disabled={isTraining && activeModeComingSoon} className="w-full justify-between">
                       {ctaLabel}
                     </PrimaryButton>
                   </div>
                 </div>
               </BezelCard>
 
-              {service.includes?.length > 0 && (
+              {/* For consultancy these live in the main column (see above) to keep the page balanced. */}
+              {isTraining && service.includes?.length > 0 && (
                 <BezelCard>
                   <div className="p-6">
                     <div className="mb-4 flex items-center gap-2">
@@ -659,7 +733,7 @@ export function ServiceDetailPage({ type }) {
                 </BezelCard>
               )}
 
-              {service.targetAudience && (
+              {isTraining && service.targetAudience && (
                 <BezelCard>
                   <div className="p-6">
                     <div className="mb-4 flex items-center gap-2">
@@ -677,7 +751,7 @@ export function ServiceDetailPage({ type }) {
 
       {/* Mobile sticky CTA */}
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-[#060e67]/95 p-4 backdrop-blur-xl lg:hidden">
-        <PrimaryButton onClick={() => startEnrollment()} disabled={activeModeComingSoon} className="w-full justify-between">
+        <PrimaryButton onClick={() => startEnrollment()} disabled={isTraining && activeModeComingSoon} className="w-full justify-between">
           {ctaLabel}
         </PrimaryButton>
       </div>
