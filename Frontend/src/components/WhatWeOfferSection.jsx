@@ -176,7 +176,7 @@ function OfferSearchBar() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Search trainings & consulting services…"
+          placeholder="Search trainings & consultancy services…"
           className="min-w-0 flex-1 bg-transparent text-[15px] italic text-navy outline-none placeholder:text-[#a9b4c2]/80"
           autoComplete="off"
         />
@@ -216,7 +216,7 @@ function OfferSearchBar() {
               )}
               {suggestions.some((s) => s.type === 'consulting') && (
                 <span className="rounded-full bg-navy/8 px-2 py-0.5 text-[9px] font-bold text-navy/60">
-                  Consulting
+                  Consultancy
                 </span>
               )}
             </div>
@@ -434,7 +434,7 @@ export function WhatWeOfferSection({ onGetCertified }) {
             style={{ transitionDelay: '160ms' }}
             className="mt-3 max-w-[520px] text-[14px] leading-relaxed text-sky/65"
           >
-            Comprehensive occupational safety training and consulting solutions for every industry.
+            Comprehensive occupational safety training and consultancy solutions for every industry.
           </p>
         </SectionBanner>
       </div>
@@ -507,7 +507,7 @@ export function WhatWeOfferSection({ onGetCertified }) {
             {visibleConsulting.length > 0 && (
               <div id="consulting-services" className={`scroll-mt-24 ${visibleTraining.length > 0 ? 'mt-14' : 'mt-8'}`}>
                 <div data-reveal="from-right" style={{ transitionDelay: '0ms' }}>
-                  <SectionTitle>CONSULTING SERVICES</SectionTitle>
+                  <SectionTitle>CONSULTANCY SERVICES</SectionTitle>
                 </div>
                 <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                   {visibleConsulting.map((service, index) => (

@@ -115,7 +115,7 @@ export function DashboardEnrollmentsPage() {
           label="Approved Access"
           value={(stats.approvedCount ?? 0) + (stats.paymentVerifiedCount ?? 0)}
           tone="success"
-          desc="Trainees with verified seats"
+          desc="Trainees with verified places"
         />
         <StatChip
           icon={ShieldAlert}

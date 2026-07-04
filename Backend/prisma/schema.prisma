@@ -41,6 +41,7 @@ enum DeliveryMode {
 model User {
   id           Int       @id @default(autoincrement()) @db.UnsignedInt
   firstName    String    @map("first_name") @db.VarChar(100)
+  middleName   String?   @map("middle_name") @db.VarChar(100)
   lastName     String    @map("last_name") @db.VarChar(100)
   email        String    @unique @db.VarChar(255)
   phone     String?  @db.VarChar(40)
@@ -118,8 +119,6 @@ model TrainingSession {
   startsAt      DateTime              @map("starts_at")
   endsAt        DateTime?             @map("ends_at")
   location      String?               @db.VarChar(255)
-  maxSeats      Int                   @default(20) @map("max_seats") @db.UnsignedInt
-  seatsReserved Int                   @default(0) @map("seats_reserved") @db.UnsignedInt
   status        TrainingSessionStatus @default(open)
   createdAt     DateTime              @default(now()) @map("created_at")
   updatedAt     DateTime              @updatedAt @map("updated_at")
@@ -144,6 +143,7 @@ model TrainingEnrollment {
   sessionId         Int                 @map("session_id") @db.UnsignedInt
   courseId          Int                 @map("course_id") @db.UnsignedInt
   firstName         String              @map("first_name") @db.VarChar(100)
+  middleName        String?             @map("middle_name") @db.VarChar(100)
   lastName          String              @map("last_name") @db.VarChar(100)
   email             String              @db.VarChar(255)
   phone             String              @db.VarChar(40)
@@ -158,7 +158,6 @@ model TrainingEnrollment {
   txRef             String?             @map("tx_ref") @db.VarChar(120)
   proofFilePath     String?             @map("proof_file_path") @db.VarChar(500)
   chapaTxRef        String?             @map("chapa_tx_ref") @db.VarChar(120)
-  assignedSeat      String?             @map("assigned_seat") @db.VarChar(40)
   reviewedById      Int?                @map("reviewed_by") @db.UnsignedInt
   reviewedAt        DateTime?           @map("reviewed_at")
   adminNotes        String?             @map("admin_notes") @db.Text
@@ -227,11 +226,13 @@ model ConsultingInquiry {
   serviceId           String?  @map("service_id") @db.VarChar(100)
   deliveryMode        String?  @map("delivery_mode") @db.VarChar(50)
   firstName           String   @map("first_name") @db.VarChar(100)
+  middleName          String?  @map("middle_name") @db.VarChar(100)
   lastName            String   @map("last_name") @db.VarChar(100)
   email               String   @db.VarChar(255)
   phone               String   @db.VarChar(40)
   organization        String?  @db.VarChar(200)
   roleTitle           String?  @map("role_title") @db.VarChar(150)
+  location            String?  @db.VarChar(255)
   projectDescription  String?  @map("project_description") @db.Text
   preferredTimeline   String?  @map("preferred_timeline") @db.VarChar(100)
   createdAt           DateTime @default(now()) @map("created_at")

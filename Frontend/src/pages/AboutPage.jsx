@@ -36,8 +36,8 @@ const milestones = [
   },
   {
     year: '2022',
-    title: 'Consulting Division Launched',
-    body: 'Expanded beyond training to offer specialist consulting services — HAZOP studies, compliance audits, fire risk assessments, and OH&S management system implementations.',
+    title: 'Consultancy Division Launched',
+    body: 'Expanded beyond training to offer specialist consultancy services — HAZOP studies, compliance audits, fire risk assessments, and OH&S management system implementations.',
   },
   {
     year: '2023',
@@ -63,7 +63,7 @@ const values = [
 
 const quickLinks = [
   { label: 'Training Services',   to: '/training-services'   },
-  { label: 'Consulting Services', to: '/consulting-services' },
+  { label: 'Consultancy Services', to: '/consulting-services' },
   { label: 'Networking',          to: '/networking'          },
   { label: 'Contact Us',          to: '/contact'             },
 ]
@@ -105,7 +105,7 @@ function WhoWeAre() {
             </p>
             <p>
               Today we serve organisations across construction, manufacturing, healthcare,
-              and energy — providing training that sticks, consulting that delivers measurable
+              and energy — providing training that sticks, consultancy that delivers measurable
               results, and a professional network that connects talent with opportunity.
             </p>
           </div>
@@ -348,7 +348,7 @@ function MissionVision() {
               Empowering Safe<br />Workplaces Globally
             </h3>
             <p className="mt-5 text-[14px] leading-relaxed text-sky/65">
-              To provide expert training and consulting services that promote occupational
+              To provide expert training and consultancy services that promote occupational
               health and safety standards. We are dedicated to empowering organizations to
               protect their workforce, reduce risks, and cultivate a culture of safety that
               results in sustainable operational success.
@@ -420,7 +420,7 @@ function CoreValues() {
             </h2>
           </div>
           <p className="max-w-[340px] text-[13px] leading-relaxed text-white/65">
-            Seven principles that guide every training session, every consulting engagement, and every relationship we build.
+            Seven principles that guide every training session, every consultancy engagement, and every relationship we build.
           </p>
         </Reveal>
 
@@ -495,7 +495,7 @@ function ServicesCta() {
             Ready to Work With Us?
           </h2>
           <p className="mx-auto mt-4 max-w-[480px] text-[14px] leading-relaxed text-white/50">
-            Explore our training programs, consulting services, and professional networking — or reach out directly to discuss how we can support your organisation.
+            Explore our training programs, consultancy services, and professional networking — or reach out directly to discuss how we can support your organisation.
           </p>
           </Reveal>
 

@@ -4,6 +4,7 @@ import {
   Megaphone, MessageSquare, Upload, Briefcase,
 } from 'lucide-react'
 import { FormField } from '../ui/FormField.jsx'
+import { PhoneField } from '../ui/PhoneField.jsx'
 import { FormActions } from '../ui/FormActions.jsx'
 import { FileUploadField } from '../ui/FileUploadField.jsx'
 import { recruiterFields, jobSeekerFields } from '../../constants/networkingForms.js'
@@ -225,6 +226,9 @@ function JobSeekerFormBlock() {
 
     const payload = new FormData()
     jobSeekerFields.forEach((f) => payload.append(f.name, formData[f.name]))
+    // Backend stores a single givenName — combine the split name fields.
+    payload.append('givenName', [formData.firstName, formData.middleName, formData.lastName]
+      .map((v) => (v || '').trim()).filter(Boolean).join(' '))
     payload.append('advertiseText', advertiseText)
     payload.append('feedbackText', feedbackText)
     payload.append('feedbackName', feedbackContact.name)
@@ -437,22 +441,13 @@ function JobSeekerFormBlock() {
 
                 <div className="flex flex-col gap-1.5">
                   <OptionalLabel>Phone</OptionalLabel>
-                  <input
-                    name="phone"
-                    type="tel"
+                  <PhoneField
+                    theme="dark"
                     value={feedbackContact.phone}
-                    onChange={handleFbChange}
+                    onChange={(v) => setFeedbackContact((c) => ({ ...c, phone: v }))}
                     placeholder="Your phone number"
-                    aria-invalid={!!fbErrors.phone}
-                    className={`${inputCls} h-[46px] ${fbErrors.phone ? 'border-red-400/60' : ''}`}
-                    style={inputStyle}
+                    error={fbErrors.phone}
                   />
-                  {fbErrors.phone && (
-                    <div className="flex items-center gap-1.5">
-                      <AlertCircle size={12} className="shrink-0 text-red-400" />
-                      <p className="text-[11px] font-medium text-red-400">{fbErrors.phone}</p>
-                    </div>
-                  )}
                 </div>
               </div>
             </SubPanel>
@@ -499,7 +494,9 @@ function RecruiterFormBlock() {
 
     setSubmitting(true)
     try {
-      await submitRecruiter(formData)
+      const contactPerson = [formData.contactFirstName, formData.contactMiddleName, formData.contactLastName]
+        .map((v) => (v || '').trim()).filter(Boolean).join(' ')
+      await submitRecruiter({ ...formData, contactPerson })
       handleClear()
       setSubmitted(true)
     } catch (err) {

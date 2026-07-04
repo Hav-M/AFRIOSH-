@@ -338,11 +338,8 @@ export function DashboardCoursesPage() {
 
                             <div className="mt-6 flex items-end justify-between border-t border-surface pt-4">
                               <div>
-                                <p className="text-[10px] font-black uppercase tracking-widest text-navy/40">Reserved</p>
-                                <div className="mt-1 flex items-end gap-1">
-                                  <span className="font-display text-[15px] font-bold text-navy leading-none">{s.seatsReserved}</span>
-                                  <span className="text-[11px] font-semibold text-navy/40">/ {s.maxSeats} seats</span>
-                                </div>
+                                <p className="text-[10px] font-black uppercase tracking-widest text-navy/40">Status</p>
+                                <p className="mt-1 font-display text-[14px] font-bold capitalize text-navy leading-none">{s.status}</p>
                               </div>
                               <div className="text-right">
                                 <p className="text-[10px] font-black uppercase tracking-widest text-navy/40">Registered</p>

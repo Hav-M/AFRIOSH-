@@ -11,7 +11,7 @@ const RESET_TTL_MINUTES = 60;
 const updateProfile = async (req, res, next) => {
   try {
     const userId = req.user.sub;
-    const { firstName, lastName, phone, email } = req.body;
+    const { firstName, middleName, lastName, phone, email } = req.body;
 
     const updates = [];
     const values = [];
@@ -19,6 +19,10 @@ const updateProfile = async (req, res, next) => {
     if (firstName !== undefined) {
       if (!String(firstName).trim()) return res.status(400).json({ success: false, message: 'First name cannot be empty' });
       updates.push('first_name = ?'); values.push(String(firstName).trim());
+    }
+    if (middleName !== undefined) {
+      if (!String(middleName).trim()) return res.status(400).json({ success: false, message: 'Middle name cannot be empty' });
+      updates.push('middle_name = ?'); values.push(String(middleName).trim());
     }
     if (lastName !== undefined) {
       if (!String(lastName).trim()) return res.status(400).json({ success: false, message: 'Last name cannot be empty' });
@@ -41,7 +45,7 @@ const updateProfile = async (req, res, next) => {
     await pool.query(`UPDATE users SET ${updates.join(', ')} WHERE id = ?`, values);
 
     const [rows] = await pool.query(
-      'SELECT id, first_name AS firstName, last_name AS lastName, email, phone, role, is_active AS isActive, last_login_at AS lastLoginAt, created_at AS createdAt FROM users WHERE id = ? LIMIT 1',
+      'SELECT id, first_name AS firstName, middle_name AS middleName, last_name AS lastName, email, phone, role, is_active AS isActive, last_login_at AS lastLoginAt, created_at AS createdAt FROM users WHERE id = ? LIMIT 1',
       [userId]
     );
     return res.json({ success: true, user: rows[0] });
