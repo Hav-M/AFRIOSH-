@@ -75,7 +75,7 @@ export function EnrollmentsTable({ enrollments, loading, onSelect, actionLabel =
                   </td>
                   <td className="px-4 py-2.5 align-middle">
                     <p className="text-[13px] font-medium leading-snug text-navy">
-                      {row.firstName} {row.lastName}
+                      {[row.firstName, row.middleName, row.lastName].filter(Boolean).join(' ')}
                     </p>
                     <p className="mt-0.5 truncate text-[12px] text-navy/45">{row.email}</p>
                   </td>

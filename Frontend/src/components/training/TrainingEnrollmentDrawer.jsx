@@ -45,6 +45,7 @@ import {
 import { StepBar } from '../enquiry/StepBar.jsx'
 import { useFocusTrap } from '../../hooks/useFocusTrap.js'
 import { AppLoader } from '../ui/AppLoader.jsx'
+import { PhoneField } from '../ui/PhoneField.jsx'
 
 const courseImageBySlug = Object.fromEntries(
   trainingCourses.map((c) => [c.id, c.image])
@@ -73,8 +74,8 @@ const PAYMENT_TYPE_META = {
 }
 
 const INITIAL_FORM = {
-  firstName: '', lastName: '', email: '', phone: '',
-  organization: '', role: '', note: '', txRef: '', screenshot: null,
+  firstName: '', middleName: '', lastName: '', email: '', phone: '',
+  organization: '', role: '', location: '', timeline: '', note: '', txRef: '', screenshot: null,
 }
 /* ─────────────── main drawer ─────────────── */
 export function TrainingEnrollmentDrawer({
@@ -160,6 +161,7 @@ export function TrainingEnrollmentDrawer({
     setForm((f) => ({
       ...f,
       firstName: user.firstName || f.firstName,
+      middleName: user.middleName || f.middleName,
       lastName: user.lastName || f.lastName,
       email: user.email || f.email,
     }))
@@ -306,13 +308,16 @@ export function TrainingEnrollmentDrawer({
   const canContinue = isConsulting
     ? (
       step === 1 ? Boolean(consultingService) :
-      step === 2 ? Boolean(form.firstName && form.lastName && form.email && form.phone) :
+      step === 2 ? Boolean(
+        form.firstName && form.middleName && form.lastName && form.email && form.phone &&
+        form.organization && form.location && form.timeline
+      ) :
       true
     )
     : (
       step === 1 ? Boolean(course) :
       step === 2 ? Boolean(deliveryMode && session) :
-      step === 3 ? Boolean(form.firstName && form.lastName && form.email && form.phone) :
+      step === 3 ? Boolean(form.firstName && form.middleName && form.lastName && form.email && form.phone) :
       step === 4 ? Boolean(selectedPaymentMethodId) && (
         selectedPaymentMethod?.type === 'chapa' || form.txRef.trim().length >= 4
       ) :
@@ -328,12 +333,14 @@ export function TrainingEnrollmentDrawer({
       if (isConsulting) {
         const body = new FormData()
         body.append('serviceId', selectedConsultingId)
-        body.append('deliveryMode', deliveryMode)
         body.append('firstName', form.firstName)
+        body.append('middleName', form.middleName)
         body.append('lastName', form.lastName)
         body.append('email', form.email)
         body.append('phone', form.phone)
-        if (form.organization) body.append('organization', form.organization)
+        body.append('organization', form.organization)
+        body.append('location', form.location)
+        body.append('preferredTimeline', form.timeline)
         if (form.role) body.append('roleTitle', form.role)
         if (form.note) body.append('projectDescription', form.note)
         const data = await submitConsultingInquiry(body, token)
@@ -344,6 +351,7 @@ export function TrainingEnrollmentDrawer({
         body.append('sessionId', String(session.id))
         body.append('deliveryMode', deliveryMode)
         body.append('firstName', form.firstName)
+        body.append('middleName', form.middleName)
         body.append('lastName', form.lastName)
         body.append('email', form.email)
         body.append('phone', form.phone)
@@ -364,7 +372,7 @@ export function TrainingEnrollmentDrawer({
     }
   }
 
-  const fullName = [form.firstName, form.lastName].filter(Boolean).join(' ')
+  const fullName = [form.firstName, form.middleName, form.lastName].filter(Boolean).join(' ')
   const pmLabel = selectedPaymentMethod?.name ?? ''
   const consultingTitle = consultingService
     ? (consultingService.titleLines ? consultingService.titleLines.join(' ') : consultingService.title)
@@ -590,11 +598,12 @@ export function TrainingEnrollmentDrawer({
                   </div>
                 )}
 
-                {/* ── Delivery mode (consulting only on step 1) ── */}
-                {isConsulting && consultingService && courseDeliveryModes.length > 0 && (
-                  <div className="mt-7">
-                    <h4 className="mb-3 font-display text-[13px] font-bold text-navy">Delivery mode</h4>
-                    <DeliveryModeCards modes={courseDeliveryModes} deliveryMode={deliveryMode} onPick={pickDeliveryMode} comingSoonNotice={comingSoonNotice} />
+                {/* Consultancy is delivered on-site with negotiable pricing — no delivery mode to pick. */}
+                {isConsulting && consultingService && (
+                  <div className="mt-6 rounded-2xl border border-navy/[0.06] bg-white/80 px-5 py-4">
+                    <p className="text-[12px] leading-relaxed text-navy/60">
+                      <span className="font-bold text-accent">On-site consultancy.</span> Our team carries out the work at your site. Pricing is negotiable and agreed with you before any work begins.
+                    </p>
                   </div>
                 )}
               </div>
@@ -632,7 +641,7 @@ export function TrainingEnrollmentDrawer({
                       <DrawerSectionTitle
                         icon={CalendarDays}
                         title="Select your session"
-                        subtitle="Choose a date and location. Seats update in real time."
+                        subtitle="Choose a date and location that works for you."
                       />
                       <div className="grid gap-3 sm:grid-cols-2">
                         {course.sessions.map((s) => {
@@ -690,25 +699,14 @@ export function TrainingEnrollmentDrawer({
                                     </div>
                                   )}
                                 </div>
-                                <div className="mt-3 flex flex-wrap gap-2 pl-[52px]">
-                                  <span className={cx(
-                                    'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider',
-                                    s.seatsAvailable > 10
-                                      ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80'
-                                      : s.seatsAvailable > 3
-                                        ? 'bg-amber-50 text-amber-700 ring-1 ring-amber-200/80'
-                                        : 'bg-rose-50 text-rose-700 ring-1 ring-rose-200/80',
-                                  )}>
-                                    <Users size={9} />
-                                    {s.seatsAvailable} seats
-                                  </span>
-                                  {isSoon && (
+                                {isSoon && (
+                                  <div className="mt-3 flex flex-wrap gap-2 pl-[52px]">
                                     <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-amber-700 ring-1 ring-amber-200/80">
                                       <Clock size={9} />
                                       Starting soon
                                     </span>
-                                  )}
-                                </div>
+                                  </div>
+                                )}
                               </div>
                             </button>
                           )
@@ -798,9 +796,13 @@ export function TrainingEnrollmentDrawer({
                       />
                       <div className="grid gap-5 sm:grid-cols-2">
                         <EnhancedField label="First name" value={form.firstName} onChange={set('firstName')} placeholder="e.g. Abebe" icon={User} required type="text" description="Given name" />
-                        <EnhancedField label="Last name" value={form.lastName} onChange={set('lastName')} placeholder="e.g. Kebede" icon={User} required type="text" description="Family name" />
+                        <EnhancedField label="Middle name" value={form.middleName} onChange={set('middleName')} placeholder="e.g. Kebede" icon={User} required type="text" description="Father's name" />
+                        <EnhancedField label="Last name" value={form.lastName} onChange={set('lastName')} placeholder="e.g. Lemma" icon={User} required type="text" description="Family name" />
                         <EnhancedField label="Email address" value={form.email} onChange={set('email')} placeholder="name@company.com" icon={Mail} required type="email" description="Confirmation sent here" />
-                        <EnhancedField label="WhatsApp / phone" value={form.phone} onChange={set('phone')} placeholder="+251 9..." icon={Phone} required type="tel" description="For enrollment updates" />
+                        <div className="sm:col-span-2">
+                          <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-navy/55">WhatsApp / phone <span className="text-accent">*</span></label>
+                          <PhoneField value={form.phone} onChange={(v) => setForm((f) => ({ ...f, phone: v }))} required />
+                        </div>
                       </div>
                     </div>
                   </DrawerBezel>
@@ -809,13 +811,24 @@ export function TrainingEnrollmentDrawer({
                     <div className="p-6">
                       <DrawerSectionTitle
                         icon={isConsulting ? Briefcase : GraduationCap}
-                        title={isConsulting ? 'Organization details' : 'Professional context'}
-                        subtitle={isConsulting ? 'Optional but helps us tailor the engagement.' : 'Helps us customize materials for your industry.'}
+                        title={isConsulting ? 'Organisation details' : 'Professional context'}
+                        subtitle={isConsulting ? 'Tell us where the work is needed and by when.' : 'Helps us customize materials for your industry.'}
                       />
                       <div className="grid gap-5 sm:grid-cols-2">
-                        <EnhancedField label="Organization" value={form.organization} onChange={set('organization')} placeholder="Company or institution" icon={Briefcase} type="text" />
+                        <EnhancedField label="Organization" value={form.organization} onChange={set('organization')} placeholder="Company or institution" icon={Briefcase} type="text" required={isConsulting} />
                         <EnhancedField label="Current role" value={form.role} onChange={set('role')} placeholder="e.g. Safety Manager" icon={Shield} type="text" />
+                        {isConsulting && (
+                          <>
+                            <EnhancedField label="Location / site" value={form.location} onChange={set('location')} placeholder="City, region & site" icon={MapPin} type="text" required description="Where the work is needed" />
+                            <EnhancedField label="Preferred timeline" value={form.timeline} onChange={set('timeline')} placeholder="e.g. Within 1 month, ASAP" icon={Clock} type="text" required description="When you need it" />
+                          </>
+                        )}
                       </div>
+                      {isConsulting && (
+                        <p className="mt-4 rounded-xl bg-accent/[0.06] px-4 py-2.5 text-[12px] font-medium text-navy/60">
+                          Pricing for consultancy work is negotiable — our team will agree it with you before any work begins.
+                        </p>
+                      )}
                     </div>
                   </DrawerBezel>
 
@@ -1099,12 +1112,12 @@ export function TrainingEnrollmentDrawer({
                       </div>
                       <div className="mt-4 pt-4 border-t border-white/10 flex items-center gap-3">
                         <span className="flex items-center gap-1.5 text-[11px] text-white/80">
-                          {deliveryMode === 'webinar' ? <Video size={12} className="text-violet-300" /> : <GraduationCap size={12} className="text-blue-300" />}
-                          {deliveryMode === 'webinar' ? 'Webinar' : 'On-Site'}
+                          <Briefcase size={12} className="text-blue-300" />
+                          On-Site
                         </span>
                         <span className="flex items-center gap-1.5 text-[11px] text-white/80">
                           <Shield size={12} className="text-emerald-300" />
-                          Expert Team
+                          Negotiable pricing
                         </span>
                       </div>
                     </div>
@@ -1125,7 +1138,8 @@ export function TrainingEnrollmentDrawer({
                       <CompactReviewRow label="Full Name" value={fullName} />
                       <CompactReviewRow label="Email" value={form.email} />
                       <CompactReviewRow label="Phone" value={form.phone} />
-                      {form.organization && <CompactReviewRow label="Organization" value={form.organization} />}
+                      <CompactReviewRow label="Organisation" value={form.organization} />
+                      <CompactReviewRow label="Location" value={form.location} />
                       {form.role && <CompactReviewRow label="Role" value={form.role} />}
                     </div>
                   </div>
@@ -1139,6 +1153,7 @@ export function TrainingEnrollmentDrawer({
                       <h4 className="font-display text-[12px] font-bold text-navy">Project Details</h4>
                     </div>
                     <div className="space-y-2.5">
+                      <CompactReviewRow label="Timeline" value={form.timeline} accent />
                       {form.note ? (
                         <div className="py-1.5">
                           <p className="text-[10px] font-medium text-navy/60 mb-1.5">Description</p>
@@ -1152,7 +1167,7 @@ export function TrainingEnrollmentDrawer({
                       )}
                       <div className="pt-2 border-t border-[#f8f9fc]">
                         <p className="text-[10px] font-medium text-navy/60 mb-1">Next Steps</p>
-                        <p className="text-[10px] text-navy/70">Our team will contact you within 2 business days</p>
+                        <p className="text-[10px] text-navy/70">Our team will review your request and contact you to agree a price</p>
                       </div>
                     </div>
                   </div>

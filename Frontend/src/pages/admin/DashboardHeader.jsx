@@ -18,7 +18,7 @@ const SECTIONS = [
   { label: 'Services Catalog', to: '/dashboard/catalog/services' },
   { label: 'PPE Products', to: '/dashboard/catalog/ppe' },
   { label: 'Contact Messages', to: '/dashboard/submissions/contact' },
-  { label: 'Consulting Enquiries', to: '/dashboard/submissions/consulting' },
+  { label: 'Consultancy Enquiries', to: '/dashboard/submissions/consulting' },
   { label: 'PPE Enquiries', to: '/dashboard/submissions/ppe' },
   { label: 'Job Seekers', to: '/dashboard/submissions/job-seekers' },
   { label: 'Recruiters', to: '/dashboard/submissions/recruiters' },
