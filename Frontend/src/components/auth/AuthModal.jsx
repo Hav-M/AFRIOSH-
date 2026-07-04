@@ -5,7 +5,7 @@ import { useAuth } from '../../context/AuthContext.jsx'
 import { AuthField } from './AuthShell.jsx'
 
 const LOGIN_INIT = { email: '', password: '' }
-const SIGNUP_INIT = { firstName: '', lastName: '', email: '', password: '', confirmPassword: '' }
+const SIGNUP_INIT = { firstName: '', middleName: '', lastName: '', email: '', password: '', confirmPassword: '' }
 
 export function AuthModal({ open, onClose, onSuccess, title, subtitle }) {
   const { login, register } = useAuth()
@@ -55,7 +55,7 @@ export function AuthModal({ open, onClose, onSuccess, title, subtitle }) {
   const handleSignup = async (e) => {
     e.preventDefault()
     setError('')
-    if (!signupForm.firstName || !signupForm.lastName || !signupForm.email || !signupForm.password) {
+    if (!signupForm.firstName || !signupForm.middleName || !signupForm.lastName || !signupForm.email || !signupForm.password) {
       setError('All fields are required.')
       return
     }
@@ -71,6 +71,7 @@ export function AuthModal({ open, onClose, onSuccess, title, subtitle }) {
     try {
       const user = await register(
         signupForm.firstName,
+        signupForm.middleName,
         signupForm.lastName,
         signupForm.email,
         signupForm.password,
@@ -138,9 +139,11 @@ export function AuthModal({ open, onClose, onSuccess, title, subtitle }) {
             </form>
           ) : (
             <form onSubmit={handleSignup} className="space-y-4">
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-4 sm:grid-cols-3">
                 <AuthField id="firstName" label="First name" value={signupForm.firstName}
                   onChange={(e) => setSignupForm((f) => ({ ...f, firstName: e.target.value }))} icon={User} required />
+                <AuthField id="middleName" label="Middle name" value={signupForm.middleName}
+                  onChange={(e) => setSignupForm((f) => ({ ...f, middleName: e.target.value }))} icon={User} required />
                 <AuthField id="lastName" label="Last name" value={signupForm.lastName}
                   onChange={(e) => setSignupForm((f) => ({ ...f, lastName: e.target.value }))} icon={User} required />
               </div>

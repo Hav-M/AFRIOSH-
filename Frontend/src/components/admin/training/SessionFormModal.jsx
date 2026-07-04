@@ -38,7 +38,6 @@ const EMPTY = {
   startsAt: '',
   endsAt: '',
   location: '',
-  maxSeats: 25,
   status: 'open',
 }
 
@@ -64,7 +63,6 @@ export function SessionFormModal({ open, session, courseTitle, onClose, onSave, 
         startsAt: toDatetimeLocal(session.startsAt),
         endsAt: toDatetimeLocal(session.endsAt),
         location: session.location || '',
-        maxSeats: session.maxSeats ?? 25,
         status: session.status || 'open',
       })
     } else {
@@ -81,7 +79,6 @@ export function SessionFormModal({ open, session, courseTitle, onClose, onSave, 
       startsAt: new Date(form.startsAt).toISOString(),
       endsAt: form.endsAt ? new Date(form.endsAt).toISOString() : null,
       location: form.location,
-      maxSeats: Number(form.maxSeats) || 25,
       status: form.status,
     })
   }
@@ -145,16 +142,13 @@ export function SessionFormModal({ open, session, courseTitle, onClose, onSave, 
               </div>
             </div>
 
-            {/* Location & Scale */}
+            {/* Location */}
             <div className="space-y-6">
               <div className="flex items-center gap-2">
                 <MapPin size={14} className="text-accent" />
-                <h4 className="font-display text-[11px] font-black uppercase tracking-widest text-navy">Venue & Capacity</h4>
+                <h4 className="font-display text-[11px] font-black uppercase tracking-widest text-navy">Venue</h4>
               </div>
-              <div className="grid gap-6 sm:grid-cols-2">
-                <ModernField label="Location / URL" icon={MapPin} value={form.location} onChange={set('location')} placeholder="e.g. Bole Campus" />
-                <ModernField label="Max Attendees" icon={Users} type="number" min={1} value={form.maxSeats} onChange={set('maxSeats')} />
-              </div>
+              <ModernField label="Location / URL" icon={MapPin} value={form.location} onChange={set('location')} placeholder="e.g. Bole Campus" />
             </div>
 
             {/* Status Selector */}

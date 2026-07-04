@@ -96,7 +96,7 @@ export function DashboardSessionsPage() {
   }
 
   // Session analytics calculations
-  const totalBookedSessions = sessions.filter((s) => s.seatsReserved >= s.maxSeats).length
+  const totalBookedSessions = sessions.filter((s) => s.status === 'full').length
   const totalClassroomSessions = sessions.filter((s) => s.location && s.location.toLowerCase() !== 'online').length
   const totalOnlineSessions = sessions.length - totalClassroomSessions
 
@@ -118,7 +118,7 @@ export function DashboardSessionsPage() {
               Session Scheduler
             </h1>
             <p className="max-w-2xl text-[13px] leading-relaxed text-sky/75">
-              Coordinate learning schedules, monitor classroom capacities, check room bookings, and publish new teaching slots. Expand details to edit individual student seat counts.
+              Coordinate learning schedules, check room bookings, and publish new teaching slots. Expand details to manage each session's status.
             </p>
           </div>
           
@@ -216,18 +216,12 @@ export function DashboardSessionsPage() {
                   <th className="px-6 py-4">Program Details</th>
                   <th className="px-6 py-4">Timing</th>
                   <th className="px-6 py-4">Venue / Location</th>
-                  <th className="px-6 py-4">Occupancy</th>
                   <th className="px-6 py-4">Status</th>
                   <th className="px-6 py-4" aria-label="Actions" />
                 </tr>
               </thead>
               <tbody className="divide-y divide-line/30">
                 {sessions.map((s) => {
-                  const percent = Math.round((s.seatsReserved / s.maxSeats) * 100) || 0
-                  const isFull = s.seatsReserved >= s.maxSeats
-                  const isNearLimit = percent >= 85 && !isFull
-                  const progressColor = isFull ? 'bg-rose-500' : isNearLimit ? 'bg-amber-500' : 'bg-accent'
-
                   return (
                     <tr key={s.id} className="group transition-all hover:bg-surface/50">
                       <td className="px-6 py-5 font-display text-[13px] font-black text-navy max-w-sm">
@@ -246,20 +240,6 @@ export function DashboardSessionsPage() {
                         <div className="flex items-center gap-2">
                           <MapPin size={14} className="text-navy/50" />
                           <span className="text-[12px] font-bold text-navy/85">{s.location || 'Distributed / Remote'}</span>
-                        </div>
-                      </td>
-                      <td className="px-6 py-5">
-                        <div className="w-36 space-y-1.5">
-                          <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-wider text-navy/70">
-                            <span>{s.seatsReserved} / {s.maxSeats} slots</span>
-                            <span className={isFull ? 'text-rose-600' : isNearLimit ? 'text-amber-600' : 'text-accent'}>{percent}%</span>
-                          </div>
-                          <div className="h-2 w-full overflow-hidden rounded-full bg-line">
-                            <div 
-                              className={`h-full ${progressColor} transition-all duration-1000`} 
-                              style={{ width: `${percent}%` }}
-                            />
-                          </div>
                         </div>
                       </td>
                       <td className="px-6 py-5"><StatusBadge status={s.status} /></td>

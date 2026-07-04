@@ -273,7 +273,7 @@ function SearchBar() {
                   <Briefcase size={10} className="text-steel" />
                 </div>
                 <span className="text-[10px] font-black uppercase tracking-[0.22em] text-steel/80">
-                  Consulting Services
+                  Consultancy Services
                 </span>
               </div>
 
@@ -309,7 +309,7 @@ function SearchBar() {
                 className="mt-3 flex items-center gap-1.5 rounded-xl border border-steel/20 px-3 py-2 text-[10px] font-bold text-steel/50 transition hover:border-steel/40 hover:bg-steel/10 hover:text-steel"
               >
                 <ArrowRight size={10} />
-                View all consulting services
+                View all consultancy services
               </Link>
             </div>
           </div>
@@ -335,7 +335,7 @@ function SearchBar() {
               )}
               {suggestions.some((s) => s.type === 'consulting') && (
                 <span className="rounded-full bg-steel/20 px-2 py-0.5 text-[9px] font-bold text-steel">
-                  Consulting
+                  Consultancy
                 </span>
               )}
             </div>

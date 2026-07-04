@@ -7,7 +7,9 @@ import { submitPpeInquiry } from '../../lib/ppeApi.js'
 import { useFocusTrap } from '../../hooks/useFocusTrap.js'
 
 const ENQUIRY_FIELDS = [
-  { name: 'fullName', label: 'Full Name',            placeholder: 'Enter your full name',   required: true },
+  { name: 'firstName',  label: 'First Name',  placeholder: 'e.g. Abebe',  required: true },
+  { name: 'middleName', label: 'Middle Name', placeholder: 'e.g. Kebede', required: true },
+  { name: 'lastName',   label: 'Last Name',   placeholder: 'e.g. Lemma',  required: true },
   { name: 'email',    label: 'Email Address',         placeholder: 'you@company.com',        required: true, type: 'email' },
   { name: 'phone',    label: 'Phone Number',          placeholder: '9XX XXX XXXX',           required: true, type: 'tel', phone: true },
   { name: 'company',  label: 'Company / Organization',placeholder: 'Optional'                               },
@@ -62,8 +64,13 @@ export function PPEEnquiryDrawer({ item, onClose }) {
 
     setSubmitting(true)
     try {
+      const fullName = [formData.firstName, formData.middleName, formData.lastName]
+        .map((v) => (v || '').trim())
+        .filter(Boolean)
+        .join(' ')
       await submitPpeInquiry({
         ...formData,
+        fullName,
         itemName: item?.name ?? '',
         itemCategory: item?.category ?? '',
       })

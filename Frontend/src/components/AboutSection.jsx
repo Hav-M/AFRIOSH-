@@ -160,7 +160,7 @@ export function AboutSection({ showBanner = true }) {
                   shared vision among experienced professionals who recognized the growing need
                   for specialized occupational safety expertise in the ever-evolving global
                   workforce. As industries face new challenges and regulatory changes, there was a
-                  clear demand for a training and consulting institute that could deliver both{' '}
+                  clear demand for a training and consultancy institute that could deliver both{' '}
                   <span className="font-semibold text-white">
                     in-depth knowledge and practical solutions
                   </span>
@@ -172,7 +172,7 @@ export function AboutSection({ showBanner = true }) {
                     decades of hands-on expertise
                   </span>{' '}
                   in occupational health and safety — delivering high-quality training,
-                  comprehensive consulting, and tailored solutions that empower organizations to
+                  comprehensive consultancy, and tailored solutions that empower organizations to
                   exceed industry standards.
                 </p>
               </div>
@@ -271,7 +271,7 @@ export function AboutSection({ showBanner = true }) {
                     Empowering Safe<br />Workplaces Globally
                   </h3>
                   <p className="mt-5 max-w-xl text-[14px] leading-relaxed text-sky/70">
-                    To provide expert training and consulting services that promote occupational
+                    To provide expert training and consultancy services that promote occupational
                     health and safety standards. We are dedicated to empowering organizations to
                     protect their workforce, reduce risks, and cultivate a culture of safety that
                     results in sustainable operational success.

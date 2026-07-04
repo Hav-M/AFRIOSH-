@@ -19,7 +19,7 @@ const fmtDate = (s) => (s ? new Date(s).toLocaleDateString(undefined, { month: '
 
 // ── Create-user modal ──────────────────────────────────────────────────────────
 function CreateUserModal({ token, onClose, onCreated }) {
-  const [f, setF] = useState({ firstName: '', lastName: '', email: '', password: '', role: 'user' })
+  const [f, setF] = useState({ firstName: '', middleName: '', lastName: '', email: '', password: '', role: 'user' })
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const panelRef = useRef(null)
@@ -28,7 +28,7 @@ function CreateUserModal({ token, onClose, onCreated }) {
 
   const save = async () => {
     setError('')
-    if (!f.firstName.trim() || !f.lastName.trim() || !f.email.trim() || !f.password) {
+    if (!f.firstName.trim() || !f.middleName.trim() || !f.lastName.trim() || !f.email.trim() || !f.password) {
       setError('All fields are required.'); return
     }
     if (f.password.length < 8) { setError('Password must be at least 8 characters.'); return }
@@ -61,8 +61,9 @@ function CreateUserModal({ token, onClose, onCreated }) {
           </button>
         </div>
         <div className="flex-1 space-y-5 overflow-y-auto px-8 py-7">
-          <div className="grid gap-5 sm:grid-cols-2">
+          <div className="grid gap-5 sm:grid-cols-3">
             <div><label className={labelCls}>First name *</label><input className={`mt-1.5 ${inputCls}`} value={f.firstName} onChange={set('firstName')} /></div>
+            <div><label className={labelCls}>Middle name *</label><input className={`mt-1.5 ${inputCls}`} value={f.middleName} onChange={set('middleName')} /></div>
             <div><label className={labelCls}>Last name *</label><input className={`mt-1.5 ${inputCls}`} value={f.lastName} onChange={set('lastName')} /></div>
           </div>
           <div><label className={labelCls}>Email *</label><input type="email" className={`mt-1.5 ${inputCls}`} value={f.email} onChange={set('email')} /></div>
@@ -229,7 +230,7 @@ export function DashboardUsersPage() {
                     return (
                       <tr key={u.id} className="transition-colors hover:bg-surface/50">
                         <td className="px-6 py-4 font-bold text-navy">
-                          {u.firstName} {u.lastName}{isSelf && <span className="ml-2 rounded bg-navy/5 px-1.5 py-0.5 text-[10px] font-bold text-navy/50">You</span>}
+                          {[u.firstName, u.middleName, u.lastName].filter(Boolean).join(' ')}{isSelf && <span className="ml-2 rounded bg-navy/5 px-1.5 py-0.5 text-[10px] font-bold text-navy/50">You</span>}
                         </td>
                         <td className="px-6 py-4 text-navy/70">{u.email}</td>
                         <td className="px-6 py-4">

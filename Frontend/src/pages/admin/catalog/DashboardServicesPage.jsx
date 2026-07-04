@@ -42,7 +42,7 @@ export function DashboardServicesPage() {
     <div className="space-y-8 pb-20">
       <PageHeader
         title="Services Catalog"
-        subtitle="Training & consulting services shown on the public website."
+        subtitle="Training & consultancy services shown on the public website."
         onRefresh={reload}
         action={
           <button

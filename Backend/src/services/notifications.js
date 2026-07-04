@@ -61,7 +61,7 @@ async function sendEnrollmentReceivedEmail(enrollment) {
 
 async function sendEnrollmentStatusSms({ phone, firstName, referenceCode, status, courseTitle }) {
   const messageMap = {
-    approved: `Hi ${firstName}, your seat for ${courseTitle} is confirmed. Ref: ${referenceCode}.`,
+    approved: `Hi ${firstName}, your place for ${courseTitle} is confirmed. Ref: ${referenceCode}.`,
     payment_verified: `Hi ${firstName}, your payment for ${courseTitle} (${referenceCode}) was verified.`,
     rejected: `Hi ${firstName}, we could not approve enrollment ${referenceCode}. Contact Afriosh support.`,
     cancelled: `Hi ${firstName}, enrollment ${referenceCode} was cancelled. Contact us if you have questions.`,

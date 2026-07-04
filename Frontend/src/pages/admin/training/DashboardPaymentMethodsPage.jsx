@@ -9,6 +9,7 @@ import {
   updatePaymentMethod,
 } from '../../../lib/paymentApi.js'
 import { ErrorBanner } from './DashboardCoursesPage.jsx'
+import { Loading } from '../../../components/admin/training/States.jsx'
 
 const METHOD_TYPES = [
   { value: 'bank', label: 'Bank transfer' },

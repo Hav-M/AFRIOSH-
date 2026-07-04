@@ -12,7 +12,7 @@ import { GraduationCap, Monitor, Video } from 'lucide-react'
 export const AUTH_STEP = { id: 0, label: 'Account' }
 
 export const INITIAL_AUTH_FORM = {
-  firstName: '', lastName: '', email: '', password: '', confirmPassword: '',
+  firstName: '', middleName: '', lastName: '', email: '', password: '', confirmPassword: '',
 }
 
 export const MODE_SELECTOR_CONFIG = {

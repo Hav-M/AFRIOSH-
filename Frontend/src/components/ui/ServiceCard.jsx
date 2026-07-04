@@ -86,7 +86,9 @@ export function ServiceCard({
   function handleRegisterClick(e) {
     e.stopPropagation()
     const modes = detail?.deliveryModes ?? []
-    if (directRegister && type === 'training') {
+    // Consulting has no delivery format to choose, and direct-register training
+    // cards both open the drawer straight away — never the format picker.
+    if (type === 'consulting' || (directRegister && type === 'training')) {
       onRegister?.(null, modes, id, type)
       close()
       return
@@ -205,8 +207,8 @@ export function ServiceCard({
               )}
             </div>
 
-            {/* Delivery mode badges */}
-            {detail.deliveryModes?.length > 0 && (
+            {/* Delivery mode badges (training only — consultancy has no formats) */}
+            {type !== 'consulting' && detail.deliveryModes?.length > 0 && (
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {detail.deliveryModes.map((dm) => (
                   <DeliveryBadge key={dm.mode} mode={dm.mode} label={dm.label} comingSoon={isComingSoonDeliveryMode(dm.mode)} />
