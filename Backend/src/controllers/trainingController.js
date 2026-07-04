@@ -5,11 +5,6 @@ const { generateReferenceCode } = require('../utils/referenceCode');
 const { notifyEnrollmentStatusChange, sendEnrollmentReceivedEmail } = require('../services/notifications');
 const { signFileToken } = require('../utils/fileTokens');
 
-// An enrollment holds a seat while in any of these statuses; releasing it
-// (rejected/cancelled) frees the seat. Seats are reserved at submission time.
-const SEAT_OCCUPYING_STATUSES = ['pending', 'payment_verified', 'approved'];
-const occupiesSeat = (status) => SEAT_OCCUPYING_STATUSES.includes(status);
-
 const toInt = (value) => Number(value);
 
 const DELIVERY_MODES = ['classroom', 'elearning', 'webinar'];
@@ -42,6 +37,7 @@ const mapEnrollment = (e) => ({
   sessionId: e.sessionId,
   courseId: e.courseId,
   firstName: e.firstName,
+  middleName: e.middleName ?? null,
   lastName: e.lastName,
   email: e.email,
   phone: e.phone,
@@ -57,7 +53,6 @@ const mapEnrollment = (e) => ({
   txRef: e.txRef,
   proofFilePath: e.proofFilePath,
   chapaTxRef: e.chapaTxRef,
-  assignedSeat: e.assignedSeat,
   reviewedBy: e.reviewedById,
   reviewedAt: e.reviewedAt,
   adminNotes: e.adminNotes,
@@ -70,8 +65,6 @@ const mapEnrollment = (e) => ({
   sessionStartsAt: e.session?.startsAt ?? null,
   sessionEndsAt: e.session?.endsAt ?? null,
   sessionLocation: e.session?.location ?? null,
-  maxSeats: e.session?.maxSeats ?? null,
-  seatsReserved: e.session?.seatsReserved ?? null,
 });
 
 const mapLearnerEnrollment = (e) => ({
@@ -79,27 +72,6 @@ const mapLearnerEnrollment = (e) => ({
   hasAccess: hasLearnerAccess(e.status),
   courseImageUrl: e.course?.imageUrl ?? null,
 });
-
-const adjustSessionSeats = async (tx, sessionId, delta) => {
-  const session = await tx.trainingSession.findUnique({
-    where: { id: sessionId },
-    select: { seatsReserved: true, maxSeats: true, status: true },
-  });
-  if (!session) return;
-
-  const newReserved = Math.max(0, session.seatsReserved + delta);
-  let newStatus = session.status;
-  if (session.status === 'open' && newReserved >= session.maxSeats) {
-    newStatus = 'full';
-  } else if (session.status === 'full' && newReserved < session.maxSeats) {
-    newStatus = 'open';
-  }
-
-  await tx.trainingSession.update({
-    where: { id: sessionId },
-    data: { seatsReserved: newReserved, status: newStatus },
-  });
-};
 
 const fetchEnrollmentById = async (id) => {
   const enrollment = await prisma.trainingEnrollment.findUnique({
@@ -135,9 +107,6 @@ const listPublicCatalog = async (_req, res, next) => {
             startsAt: s.startsAt,
             endsAt: s.endsAt,
             location: s.location,
-            maxSeats: s.maxSeats,
-            seatsReserved: s.seatsReserved,
-            seatsAvailable: Math.max(0, s.maxSeats - s.seatsReserved),
             status: s.status,
           })),
       })
@@ -153,6 +122,7 @@ const createEnrollment = async (req, res, next) => {
   const {
     sessionId,
     firstName,
+    middleName,
     lastName,
     email,
     phone,
@@ -175,10 +145,10 @@ const createEnrollment = async (req, res, next) => {
 
   const userId = req.user?.sub ? Number(req.user.sub) : null;
 
-  if (!sessionId || !firstName || !lastName || !email || !phone || !paymentMethodId) {
+  if (!sessionId || !firstName || !middleName || !lastName || !email || !phone || !paymentMethodId) {
     return res.status(400).json({
       success: false,
-      message: 'sessionId, firstName, lastName, email, phone, and paymentMethodId are required',
+      message: 'sessionId, firstName, middleName, lastName, email, phone, and paymentMethodId are required',
     });
   }
 
@@ -212,8 +182,8 @@ const createEnrollment = async (req, res, next) => {
   try {
     const result = await prisma.$transaction(async (tx) => {
       const locked = await tx.$queryRaw`
-        SELECT s.id, s.course_id AS courseId, s.status, s.max_seats AS maxSeats,
-               s.seats_reserved AS seatsReserved, c.title AS courseTitle, c.is_active AS isActive
+        SELECT s.id, s.course_id AS courseId, s.status,
+               c.title AS courseTitle, c.is_active AS isActive
         FROM training_sessions s
         INNER JOIN training_courses c ON c.id = s.course_id
         WHERE s.id = ${Number(sessionId)}
@@ -233,9 +203,6 @@ const createEnrollment = async (req, res, next) => {
       if (session.status !== 'open') {
         return { error: { status: 400, message: 'Session is not open for enrollment' } };
       }
-      if (Number(session.seatsReserved) >= Number(session.maxSeats)) {
-        return { error: { status: 400, message: 'Session is full' } };
-      }
 
       let referenceCode = generateReferenceCode();
       let enrollment = null;
@@ -248,6 +215,7 @@ const createEnrollment = async (req, res, next) => {
               sessionId: sessionIdNum,
               courseId: courseIdNum,
               firstName: firstName.trim(),
+              middleName: middleName?.trim() || null,
               lastName: lastName.trim(),
               email: email.trim().toLowerCase(),
               phone: phone.trim(),
@@ -276,8 +244,6 @@ const createEnrollment = async (req, res, next) => {
       if (!enrollment) {
         return { error: { status: 500, message: 'Could not create enrollment' } };
       }
-
-      await adjustSessionSeats(tx, sessionIdNum, 1);
 
       return {
         enrollment,
@@ -386,7 +352,7 @@ const getEnrollment = async (req, res, next) => {
 
 const updateEnrollment = async (req, res, next) => {
   try {
-    let { status, assignedSeat, adminNotes } = req.body;
+    let { status, adminNotes } = req.body;
     const allowedStatuses = ['pending', 'payment_verified', 'approved', 'rejected', 'cancelled'];
 
     if (status && !allowedStatuses.includes(status)) {
@@ -404,9 +370,6 @@ const updateEnrollment = async (req, res, next) => {
       updateData.reviewedById = req.user.sub;
       updateData.reviewedAt = new Date();
     }
-    if (assignedSeat !== undefined) {
-      updateData.assignedSeat = assignedSeat || null;
-    }
     if (adminNotes !== undefined) {
       updateData.adminNotes = adminNotes || null;
     }
@@ -417,44 +380,17 @@ const updateEnrollment = async (req, res, next) => {
 
     const enrollmentId = Number(req.params.id);
 
-    await prisma.$transaction(async (tx) => {
-      const locked = await tx.$queryRaw`
-        SELECT id, session_id AS sessionId, status
-        FROM training_enrollments
-        WHERE id = ${enrollmentId}
-        FOR UPDATE
-      `;
+    const existing = await prisma.trainingEnrollment.findUnique({
+      where: { id: enrollmentId },
+      select: { id: true },
+    });
+    if (!existing) {
+      return res.status(404).json({ success: false, message: 'Enrollment not found' });
+    }
 
-      if (locked.length === 0) {
-        throw Object.assign(new Error('Enrollment not found'), { statusCode: 404 });
-      }
-
-      const current = locked[0];
-      const nextStatus = status || current.status;
-      const seatDelta =
-        (occupiesSeat(nextStatus) ? 1 : 0) - (occupiesSeat(current.status) ? 1 : 0);
-
-      if (seatDelta > 0) {
-        const sessionLocked = await tx.$queryRaw`
-          SELECT max_seats AS maxSeats, seats_reserved AS seatsReserved
-          FROM training_sessions
-          WHERE id = ${current.sessionId}
-          FOR UPDATE
-        `;
-        const session = sessionLocked[0];
-        if (Number(session.seatsReserved) + seatDelta > Number(session.maxSeats)) {
-          throw Object.assign(new Error('Session has no seats left'), { statusCode: 400 });
-        }
-      }
-
-      await tx.trainingEnrollment.update({
-        where: { id: enrollmentId },
-        data: updateData,
-      });
-
-      if (seatDelta !== 0) {
-        await adjustSessionSeats(tx, toInt(current.sessionId), seatDelta);
-      }
+    await prisma.trainingEnrollment.update({
+      where: { id: enrollmentId },
+      data: updateData,
     });
 
     const enrollment = await fetchEnrollmentById(enrollmentId);

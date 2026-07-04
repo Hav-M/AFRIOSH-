@@ -38,7 +38,11 @@ export function ContactForm() {
 
     setSubmitting(true)
     try {
-      await submitContactMessage(formData)
+      const fullName = [formData.firstName, formData.middleName, formData.lastName]
+        .map((v) => (v || '').trim())
+        .filter(Boolean)
+        .join(' ')
+      await submitContactMessage({ ...formData, fullName })
       handleClear()
       setSubmitted(true)
     } catch (err) {

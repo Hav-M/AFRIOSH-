@@ -74,7 +74,6 @@ function deliveryDetailsBlock(enrollment) {
       <ul style="margin:0;padding-left:20px;color:#060e67;">
         <li><strong>Date & time:</strong> ${fmtDate(enrollment.sessionStartsAt)}${enrollment.sessionEndsAt ? ` — ${fmtDate(enrollment.sessionEndsAt)}` : ''}</li>
         <li><strong>Location:</strong> ${enrollment.sessionLocation || 'To be confirmed — we will contact you if needed.'}</li>
-        ${enrollment.assignedSeat ? `<li><strong>Seat:</strong> ${enrollment.assignedSeat}</li>` : ''}
       </ul>
       <p style="margin:16px 0 0;">Please arrive 15 minutes early with a valid ID. Bring any materials listed in your course welcome pack.</p>`;
   }
