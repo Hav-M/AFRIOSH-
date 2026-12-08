@@ -12,6 +12,14 @@ const { apiLimiter } = require('./middleware/rateLimiters');
 
 const app = express();
 
+// Hosting: when the server sits behind a proxy ("front door"), TRUST_PROXY
+// tells it how many there are, so limits see each visitor's real address.
+// Unset (the default) on your own computer.
+const trustProxy = (process.env.TRUST_PROXY || '').trim();
+if (trustProxy) {
+  app.set('trust proxy', /^\d+$/.test(trustProxy) ? Number(trustProxy) : trustProxy);
+}
+
 const allowedOrigins = getCorsOrigins();
 
 app.use(helmet());
@@ -38,8 +46,9 @@ app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
 // Public payment provider logos (non-sensitive marketing assets)
+// Payment proof screenshots are NOT public: admins open them through a
+// short-lived signed link (GET /api/files/download).
 app.use('/uploads/payment-logos', express.static(path.join(__dirname, '../uploads/payment-logos')));
-app.use('/uploads/payment-proofs', express.static(path.join(__dirname, '../uploads/payment-proofs')));
 
 app.use('/api', apiLimiter, routes);
 

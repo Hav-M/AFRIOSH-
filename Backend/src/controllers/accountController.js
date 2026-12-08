@@ -3,6 +3,8 @@ const crypto = require('crypto');
 const { pool } = require('../config/db');
 const { hashPassword, comparePassword } = require('../utils/password');
 const { sendMail } = require('../utils/email');
+const { getAppUrl } = require('../config/env');
+const { signToken } = require('../utils/authToken');
 
 const sha256 = (s) => crypto.createHash('sha256').update(s).digest('hex');
 const RESET_TTL_MINUTES = 60;
@@ -64,14 +66,16 @@ const changePassword = async (req, res, next) => {
     if (String(newPassword).length < 8) {
       return res.status(400).json({ success: false, message: 'New password must be at least 8 characters long' });
     }
-    const [rows] = await pool.query('SELECT password_hash AS passwordHash FROM users WHERE id = ? LIMIT 1', [userId]);
+    const [rows] = await pool.query('SELECT id, email, role, password_hash AS passwordHash FROM users WHERE id = ? LIMIT 1', [userId]);
     if (!rows.length) return res.status(404).json({ success: false, message: 'User not found' });
 
     const ok = await comparePassword(currentPassword, rows[0].passwordHash);
     if (!ok) return res.status(400).json({ success: false, message: 'Current password is incorrect' });
 
-    await pool.query('UPDATE users SET password_hash = ? WHERE id = ?', [await hashPassword(newPassword), userId]);
-    return res.json({ success: true, message: 'Password changed successfully' });
+    const newHash = await hashPassword(newPassword);
+    await pool.query('UPDATE users SET password_hash = ? WHERE id = ?', [newHash, userId]);
+    // Every older login pass stops working; this device gets a fresh one.
+    return res.json({ success: true, message: 'Password changed successfully', token: signToken(rows[0], newHash) });
   } catch (error) {
     return next(error);
   }
@@ -147,8 +151,7 @@ const forgotPassword = async (req, res, next) => {
       [userId, tokenHash, RESET_TTL_MINUTES]
     );
 
-    const base = process.env.FRONTEND_URL || 'http://localhost:5173';
-    const resetUrl = `${base}/reset-password?token=${rawToken}`;
+    const resetUrl = `${getAppUrl()}/reset-password?token=${rawToken}`;
     await sendMail({
       to: normalized,
       subject: 'Reset your Afriosh password',

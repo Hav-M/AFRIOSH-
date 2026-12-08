@@ -96,8 +96,10 @@ async function sendMail({ to, subject, text, html }) {
 
   if (!t) {
     // eslint-disable-next-line no-console
-    console.log(`[email:skipped] SMTP not configured — would send to: ${to} | Subject: ${subject}`);
-    if (text) console.log(text);
+    console.log(`[email:skipped] Email not set up — not sent | Subject: ${subject}`);
+    // Only on a developer's computer: show the email text (it can contain
+    // secret links such as password resets, so never log it on the live site).
+    if (text && process.env.NODE_ENV !== 'production') console.log(`(dev only) would send to ${to}:\n${text}`);
     return { delivered: false, reason: 'not_configured' };
   }
 

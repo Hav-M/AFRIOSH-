@@ -14,7 +14,8 @@ import { Loading } from '../../../components/admin/training/States.jsx'
 const METHOD_TYPES = [
   { value: 'bank', label: 'Bank transfer' },
   { value: 'mobile', label: 'Mobile wallet' },
-  { value: 'chapa', label: 'Chapa / Online' },
+  // Online payment (Chapa) is not built yet, so it can't be chosen.
+  { value: 'chapa', label: 'Chapa / Online (coming soon)', disabled: true },
 ]
 
 export function DashboardPaymentMethodsPage() {
@@ -175,7 +176,7 @@ export function DashboardPaymentMethodsPage() {
                   }`}
                 >
                   {/* Decorative background logo outline */}
-                  <div className="absolute -right-6 -bottom-6 opacity-[0.03] group-hover:scale-115 transition-transform duration-500">
+                  <div className="pointer-events-none absolute z-0 -right-6 -bottom-6 opacity-[0.03] group-hover:scale-115 transition-transform duration-500" aria-hidden>
                     <CreditCard size={120} className="text-navy" />
                   </div>
 
@@ -280,7 +281,7 @@ export function DashboardPaymentMethodsPage() {
                   </div>
 
                   {/* Actions Dock */}
-                  <div className="mt-6 flex items-center justify-between border-t border-line/30 pt-4">
+                  <div className="relative z-10 mt-6 flex items-center justify-between border-t border-line/30 pt-4">
                     <p className="text-[10px] font-black uppercase tracking-widest text-navy/40">Gateway Controls</p>
                     <div className="flex gap-2">
                       <button 
@@ -294,7 +295,7 @@ export function DashboardPaymentMethodsPage() {
                       <button 
                         type="button" 
                         onClick={async () => {
-                          if (!confirm(`Delete "${m.name}"?`)) return
+                          if (!confirm(`Delete "${m.name}"? This cannot be undone. Bookings that used it will stay, but will show only the payment type (for example "Bank transfer").`)) return
                           try { await deletePaymentMethod(token, m.id); await load() } catch (err) { setError(err.message) }
                         }} 
                         className="flex size-9 items-center justify-center rounded-xl bg-rose-50 text-rose-400 transition-all hover:bg-rose-500 hover:text-white"
@@ -325,7 +326,7 @@ export function DashboardPaymentMethodsPage() {
                   onChange={(e) => setModal((prev) => ({ ...prev, type: e.target.value }))}
                   className="h-11 w-full appearance-none rounded-xl border-2 border-line bg-surface/50 px-3.5 text-sm font-bold text-navy outline-none focus:border-accent/40 focus:bg-white"
                 >
-                  {METHOD_TYPES.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                  {METHOD_TYPES.map((o) => <option key={o.value} value={o.value} disabled={o.disabled}>{o.label}</option>)}
                 </select>
                 <div className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 border-l-4 border-r-4 border-t-4 border-transparent border-t-navy/50" />
               </div>

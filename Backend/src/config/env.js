@@ -22,6 +22,17 @@ function validateEnv() {
     errors.push(`JWT_SECRET is too short (min ${MIN_SECRET_LENGTH} characters).`);
   }
 
+  // Live site: links in emails (password reset, bookings) must point to the
+  // real website address, never to localhost.
+  if (process.env.NODE_ENV === 'production') {
+    const appUrl = (process.env.APP_URL || '').trim();
+    if (!appUrl) {
+      errors.push('APP_URL is required in production (the public website address, e.g. https://afriosh.com).');
+    } else if (!/^https?:\/\//i.test(appUrl) || /localhost|127\.0\.0\.1/i.test(appUrl)) {
+      errors.push('APP_URL must be the public website address (e.g. https://afriosh.com), not localhost.');
+    }
+  }
+
   if (errors.length) {
     console.error('\n[config] Invalid environment configuration:');
     errors.forEach((e) => console.error(`  - ${e}`));
@@ -51,7 +62,14 @@ function getCorsOrigins() {
     .filter(Boolean);
 }
 
+// The website address used in email links. One setting for every email.
+function getAppUrl() {
+  const raw = (process.env.APP_URL || process.env.FRONTEND_URL || 'http://localhost:5173').trim();
+  return raw.replace(/\/+$/, '');
+}
+
 module.exports = {
   validateEnv,
   getCorsOrigins,
+  getAppUrl,
 };

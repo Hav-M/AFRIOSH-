@@ -1,8 +1,21 @@
+const { getAppUrl } = require('../config/env');
+
 const DELIVERY_LABELS = {
   classroom: 'Classroom (in-person)',
   elearning: 'E-learning',
   webinar: 'Webinar (live online)',
 };
+
+// Makes any typed text safe to put inside an HTML email: characters such as
+// < > " are shown as plain text, so they can't become links or formatting.
+function esc(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 
 function fmtDate(value) {
   if (!value) return '—';
@@ -22,7 +35,8 @@ function fmtMoney(amount, currency = 'ETB') {
 }
 
 function baseLayout({ title, bodyHtml }) {
-  const brand = process.env.MAIL_FROM_NAME || 'Afriosh';
+  const brand = esc(process.env.MAIL_FROM_NAME || 'Afriosh');
+  title = esc(title);
   return `<!DOCTYPE html>
 <html lang="en">
 <head><meta charset="utf-8"><title>${title}</title></head>
@@ -56,7 +70,7 @@ function invoiceBlock(enrollment) {
   const tableRows = rows.map(([label, value]) => `
     <tr>
       <td style="padding:10px 12px;border-bottom:1px solid #e4eaf5;font-size:12px;font-weight:700;color:#060e6799;text-transform:uppercase;letter-spacing:0.05em;">${label}</td>
-      <td style="padding:10px 12px;border-bottom:1px solid #e4eaf5;font-size:14px;font-weight:600;color:#060e67;text-align:right;">${value}</td>
+      <td style="padding:10px 12px;border-bottom:1px solid #e4eaf5;font-size:14px;font-weight:600;color:#060e67;text-align:right;">${esc(value)}</td>
     </tr>`).join('');
 
   return `
@@ -65,15 +79,14 @@ function invoiceBlock(enrollment) {
 }
 
 function deliveryDetailsBlock(enrollment) {
-  const appUrl = (process.env.APP_URL || 'http://localhost:5173').replace(/\/$/, '');
-  const dashboardUrl = `${appUrl}/my-learning`;
+  const dashboardUrl = `${getAppUrl()}/my-learning`;
 
   if (enrollment.deliveryMode === 'classroom') {
     return `
       <h2 style="margin:24px 0 12px;font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#060e67;">Classroom details</h2>
       <ul style="margin:0;padding-left:20px;color:#060e67;">
         <li><strong>Date & time:</strong> ${fmtDate(enrollment.sessionStartsAt)}${enrollment.sessionEndsAt ? ` — ${fmtDate(enrollment.sessionEndsAt)}` : ''}</li>
-        <li><strong>Location:</strong> ${enrollment.sessionLocation || 'To be confirmed — we will contact you if needed.'}</li>
+        <li><strong>Location:</strong> ${esc(enrollment.sessionLocation || 'To be confirmed — we will contact you if needed.')}</li>
       </ul>
       <p style="margin:16px 0 0;">Please arrive 15 minutes early with a valid ID. Bring any materials listed in your course welcome pack.</p>`;
   }
@@ -86,9 +99,9 @@ function deliveryDetailsBlock(enrollment) {
   }
 
   if (enrollment.deliveryMode === 'webinar') {
-    const zoomHint = enrollment.sessionLocation?.startsWith('http')
-      ? `<p><strong>Zoom link:</strong> <a href="${enrollment.sessionLocation}">${enrollment.sessionLocation}</a></p>`
-      : `<p><strong>Zoom link:</strong> ${enrollment.sessionLocation || 'You will receive the Zoom meeting link before the session starts.'}</p>`;
+    const zoomHint = /^https?:\/\//i.test(enrollment.sessionLocation || '')
+      ? `<p><strong>Zoom link:</strong> <a href="${esc(enrollment.sessionLocation)}">${esc(enrollment.sessionLocation)}</a></p>`
+      : `<p><strong>Zoom link:</strong> ${esc(enrollment.sessionLocation || 'You will receive the Zoom meeting link before the session starts.')}</p>`;
     return `
       <h2 style="margin:24px 0 12px;font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#060e67;">Webinar details</h2>
       <ul style="margin:0;padding-left:20px;color:#060e67;">
@@ -106,7 +119,7 @@ function buildEnrollmentApprovedEmail(enrollment) {
   const firstName = enrollment.firstName || 'there';
   const subject = `Enrollment confirmed — ${enrollment.courseTitle} (${enrollment.referenceCode})`;
   const bodyHtml = `
-    <p>Hi ${firstName},</p>
+    <p>Hi ${esc(firstName)},</p>
     <p>Great news — your payment has been verified and your enrollment is <strong>confirmed</strong>.</p>
     ${invoiceBlock(enrollment)}
     ${deliveryDetailsBlock(enrollment)}
@@ -136,8 +149,8 @@ function buildEnrollmentRejectedEmail(enrollment) {
   const firstName = enrollment.firstName || 'there';
   const subject = `Enrollment update — ${enrollment.referenceCode}`;
   const bodyHtml = `
-    <p>Hi ${firstName},</p>
-    <p>We were unable to approve your enrollment for <strong>${enrollment.courseTitle}</strong> (ref: ${enrollment.referenceCode}).</p>
+    <p>Hi ${esc(firstName)},</p>
+    <p>We were unable to approve your enrollment for <strong>${esc(enrollment.courseTitle)}</strong> (ref: ${esc(enrollment.referenceCode)}).</p>
     <p>If you believe this is an error or would like to discuss payment options, please contact us at info@afriosh.com.</p>`;
   const text = `Hi ${firstName},\n\nWe could not approve enrollment ${enrollment.referenceCode} for ${enrollment.courseTitle}. Contact info@afriosh.com for assistance.`;
 
@@ -152,9 +165,9 @@ function buildEnrollmentReceivedEmail(enrollment) {
   const firstName = enrollment.firstName || 'there';
   const subject = `Enrollment received — ${enrollment.referenceCode}`;
   const bodyHtml = `
-    <p>Hi ${firstName},</p>
-    <p>We received your enrollment request for <strong>${enrollment.courseTitle}</strong>.</p>
-    <p>Reference: <strong>${enrollment.referenceCode}</strong></p>
+    <p>Hi ${esc(firstName)},</p>
+    <p>We received your enrollment request for <strong>${esc(enrollment.courseTitle)}</strong>.</p>
+    <p>Reference: <strong>${esc(enrollment.referenceCode)}</strong></p>
     <p>Our team will verify your payment shortly. You will receive a confirmation email with your invoice once payment is approved.</p>`;
   const text = `Hi ${firstName},\n\nWe received your enrollment for ${enrollment.courseTitle}. Ref: ${enrollment.referenceCode}. We will email you once payment is verified.`;
 

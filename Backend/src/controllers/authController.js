@@ -1,14 +1,7 @@
-const jwt = require('jsonwebtoken');
-
 const { prisma } = require('../config/db');
 const { hashPassword, comparePassword } = require('../utils/password');
 
-const signToken = (user) =>
-  jwt.sign(
-    { sub: user.id, email: user.email, role: user.role },
-    process.env.JWT_SECRET,
-    { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
-  );
+const { signToken } = require('../utils/authToken');
 
 const register = async (req, res, next) => {
   try {
@@ -63,7 +56,7 @@ const register = async (req, res, next) => {
     return res.status(201).json({
       success: true,
       message: 'User registered successfully',
-      token: signToken(user),
+      token: signToken(user, created.passwordHash),
       user,
     });
   } catch (error) {
@@ -73,19 +66,9 @@ const register = async (req, res, next) => {
 
 const me = async (req, res, next) => {
   try {
-    const authHeader = req.headers.authorization || '';
-    const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
-
-    if (!token) {
-      return res.status(401).json({
-        success: false,
-        message: 'Authorization token is required',
-      });
-    }
-
-    const payload = jwt.verify(token, process.env.JWT_SECRET);
+    // requireAuth has already checked the login (active account, current password).
     const user = await prisma.user.findUnique({
-      where: { id: payload.sub },
+      where: { id: req.user.sub },
       select: {
         id: true,
         firstName: true,
@@ -109,10 +92,7 @@ const me = async (req, res, next) => {
 
     return res.status(200).json({ success: true, user });
   } catch (error) {
-    return res.status(401).json({
-      success: false,
-      message: 'Invalid or expired token',
-    });
+    return next(error);
   }
 };
 
@@ -171,7 +151,7 @@ const login = async (req, res, next) => {
     return res.status(200).json({
       success: true,
       message: 'Login successful',
-      token: signToken(payload),
+      token: signToken(payload, user.passwordHash),
       user: payload,
     });
   } catch (error) {

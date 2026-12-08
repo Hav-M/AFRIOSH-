@@ -22,6 +22,25 @@ const authLimiter = rateLimit({
   handler: jsonLimitMessage('Too many login attempts. Please try again in a few minutes.'),
 });
 
+// "Forgot password" always looks successful, so count every request —
+// stops someone flooding a person's inbox with reset emails.
+const forgotPasswordLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000, // 1 hour
+  max: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: jsonLimitMessage('Too many password reset requests. Please try again later.'),
+});
+
+// New accounts: count every request — stops mass account creation.
+const registerLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000, // 1 hour
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: jsonLimitMessage('Too many sign-ups from this network. Please try again later.'),
+});
+
 // Moderate limiter for public form submissions — guards against spam.
 const formLimiter = rateLimit({
   windowMs: 60 * 60 * 1000, // 1 hour
@@ -34,5 +53,7 @@ const formLimiter = rateLimit({
 module.exports = {
   apiLimiter,
   authLimiter,
+  forgotPasswordLimiter,
+  registerLimiter,
   formLimiter,
 };

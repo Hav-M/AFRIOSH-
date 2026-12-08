@@ -24,17 +24,8 @@ async function runPrismaMigrations() {
   try {
     await runMigrations();
   } catch (error) {
-    console.warn('[migrate] legacy SQL migrations skipped or failed:', error.message);
-  }
-
-  try {
-    execSync('node prisma/seed.js', {
-      cwd: backendRoot,
-      stdio: 'inherit',
-      env: process.env,
-    });
-  } catch (error) {
-    console.warn('[migrate] seed skipped or failed:', error.message);
+    console.error('[migrate] legacy SQL migrations failed');
+    throw error;
   }
 }
 module.exports = { runPrismaMigrations };

@@ -76,7 +76,10 @@ const createMethod = async (req, res, next) => {
     if (!type || !name) {
       return res.status(400).json({ success: false, message: 'type and name are required' });
     }
-    if (!['bank', 'mobile', 'chapa'].includes(type)) {
+    if (type === 'chapa') {
+      return res.status(400).json({ success: false, message: 'Online payment is not available yet.' });
+    }
+    if (!['bank', 'mobile'].includes(type)) {
       return res.status(400).json({ success: false, message: 'Invalid payment type' });
     }
 
@@ -127,6 +130,13 @@ const updateMethod = async (req, res, next) => {
       }
     }
 
+    if (data.type === 'chapa') {
+      return res.status(400).json({ success: false, message: 'Online payment is not available yet.' });
+    }
+    if (data.type !== undefined && !['bank', 'mobile'].includes(data.type)) {
+      return res.status(400).json({ success: false, message: 'Invalid payment type' });
+    }
+
     if (req.file) {
       data.logoPath = path.join('payment-logos', req.file.filename);
     }
@@ -148,13 +158,8 @@ const updateMethod = async (req, res, next) => {
 const deleteMethod = async (req, res, next) => {
   try {
     const id = Number(req.params.id);
-    const enrollCount = await prisma.trainingEnrollment.count({ where: { paymentMethodId: id } });
-
-    if (enrollCount > 0) {
-      await prisma.paymentMethod.update({ where: { id }, data: { isActive: false } });
-      return res.json({ success: true, message: 'Payment method deactivated (in use)', deactivated: true });
-    }
-
+    // Bookings that used this method keep their details; the database clears
+    // their link to it (ON DELETE SET NULL), so they show only the payment type.
     await prisma.paymentMethod.delete({ where: { id } });
     return res.json({ success: true, message: 'Payment method deleted' });
   } catch (error) {

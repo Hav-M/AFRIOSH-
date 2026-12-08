@@ -16,20 +16,20 @@ const {
 } = require('../controllers/usersAdminController');
 const { requireAuth } = require('../middleware/authMiddleware');
 const { requireAdmin } = require('../middleware/requireAdmin');
-const { authLimiter } = require('../middleware/rateLimiters');
+const { authLimiter, forgotPasswordLimiter, registerLimiter } = require('../middleware/rateLimiters');
 
 const router = Router();
 
 // ── Public auth ──
-router.post('/register', authLimiter, register);
+router.post('/register', registerLimiter, register);
 router.post('/login', authLimiter, login);
-router.post('/forgot-password', authLimiter, forgotPassword);
+router.post('/forgot-password', forgotPasswordLimiter, forgotPassword);
 router.post('/reset-password', authLimiter, resetPassword);
 
 // ── Signed-in account (self-service) ──
 router.get('/me', requireAuth, me);
 router.patch('/profile', requireAuth, updateProfile);
-router.post('/change-password', requireAuth, changePassword);
+router.post('/change-password', authLimiter, requireAuth, changePassword);
 router.get('/my-submissions', requireAuth, mySubmissions);
 
 // ── Admin user management ──

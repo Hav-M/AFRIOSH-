@@ -51,6 +51,15 @@ export function AuthProvider({ children }) {
     setUser(nextUser)
   }, [])
 
+  // Swap in a fresh login pass (e.g. after a password change), keeping the
+  // same "remember me" choice as the current one.
+  const replaceToken = useCallback((nextToken) => {
+    if (!nextToken) return
+    const storage = localStorage.getItem(TOKEN_KEY) ? localStorage : sessionStorage
+    storage.setItem(TOKEN_KEY, nextToken)
+    setToken(nextToken)
+  }, [])
+
   const logout = useCallback(() => {
     clearAllStorage()
     setToken(null)
@@ -121,8 +130,9 @@ export function AuthProvider({ children }) {
       register,
       logout,
       setUser,
+      replaceToken,
     }),
-    [user, token, loading, login, register, logout],
+    [user, token, loading, login, register, logout, replaceToken],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

@@ -19,7 +19,7 @@ function Banner({ kind, children }) {
 }
 
 export function AccountProfilePage() {
-  const { user, token, setUser } = useAuth()
+  const { user, token, setUser, replaceToken } = useAuth()
 
   const [profile, setProfile] = useState({
     firstName: user?.firstName ?? '',
@@ -61,7 +61,9 @@ export function AccountProfilePage() {
     if (pw.newPassword !== pw.confirm) { setPwError('New passwords do not match.'); return }
     setPwSaving(true)
     try {
-      await changePassword(token, pw.currentPassword, pw.newPassword)
+      const result = await changePassword(token, pw.currentPassword, pw.newPassword)
+      // Other devices are signed out; keep this one signed in with the new pass.
+      replaceToken(result?.token)
       setPw({ currentPassword: '', newPassword: '', confirm: '' })
       setPwOk('Password changed successfully.')
     } catch (err) {

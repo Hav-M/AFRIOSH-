@@ -36,9 +36,3 @@ CREATE TABLE IF NOT EXISTS contact_messages (
   KEY idx_contact_messages_status (status),
   KEY idx_contact_messages_created (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-INSERT INTO users (first_name, last_name, email, password_hash, role)
-SELECT 'Admin', 'User', 'admin@afriosh.com', '$2b$10$xBoNpMdGYjUGzd7YliKvxOx98AndnBiPHFv/yR0kB2bp1nX7UH2Rq', 'admin'
-WHERE NOT EXISTS (
-  SELECT 1 FROM users WHERE email = 'admin@afriosh.com'
-);

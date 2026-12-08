@@ -170,6 +170,11 @@ const createEnrollment = async (req, res, next) => {
 
   const method = paymentMethodRecord.type;
 
+  // Online payment (Chapa) is not built yet: never accept a booking without payment.
+  if (method === 'chapa') {
+    return res.status(400).json({ success: false, message: 'Online payment is not available yet.' });
+  }
+
   if (method !== 'chapa' && (!txRef || String(txRef).trim().length < 4)) {
     return res.status(400).json({
       success: false,

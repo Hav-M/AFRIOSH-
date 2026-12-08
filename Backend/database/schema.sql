@@ -28,11 +28,4 @@ CREATE TABLE IF NOT EXISTS contact_messages (
   PRIMARY KEY (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Default admin: admin@afriosh.com / Admin@12345 (change after first login in production)
-INSERT INTO users (first_name, last_name, email, password_hash, role)
-SELECT 'Admin', 'User', 'admin@afriosh.com', '$2b$10$pIdT.Z6uG3VE.0XWXefTZeUOzGHos.95bDFYKCf8BhAwlO8x5X8rq', 'admin'
-WHERE NOT EXISTS (
-  SELECT 1 FROM users WHERE email = 'admin@afriosh.com'
-);
-
 -- Training tables: see training_schema.sql (applied automatically on server start via migrate.js)

@@ -1,38 +1,48 @@
-const jwt = require('jsonwebtoken');
+const { verifySession } = require('../utils/authToken');
 
-const requireAuth = (req, res, next) => {
+const bearerToken = (req) => {
   const header = req.headers.authorization;
+  return header && header.startsWith('Bearer ') ? header.slice(7) : null;
+};
 
-  if (!header || !header.startsWith('Bearer ')) {
+// Requires a valid login. Also refuses deactivated accounts and passes issued
+// before the latest password change.
+const requireAuth = async (req, res, next) => {
+  const token = bearerToken(req);
+
+  if (!token) {
     return res.status(401).json({
       success: false,
       message: 'Authorization token is required',
     });
   }
 
-  const token = header.split(' ')[1];
-
   try {
-    req.user = jwt.verify(token, process.env.JWT_SECRET);
+    const session = await verifySession(token);
+    if (!session) {
+      return res.status(401).json({
+        success: false,
+        message: 'Your session has ended. Please sign in again.',
+      });
+    }
+    req.user = session;
     return next();
   } catch (error) {
-    return res.status(401).json({
-      success: false,
-      message: 'Invalid or expired token',
-    });
+    return next(error);
   }
 };
 
-// Attaches req.user if a valid Bearer token is present, but never rejects when
+// Attaches req.user if a valid login is present, but never rejects when
 // it is missing/invalid. Used on public submission routes so a logged-in user's
 // submission can be linked to their account, while guests still go through.
-const optionalAuth = (req, _res, next) => {
-  const header = req.headers.authorization;
-  if (header && header.startsWith('Bearer ')) {
+const optionalAuth = async (req, _res, next) => {
+  const token = bearerToken(req);
+  if (token) {
     try {
-      req.user = jwt.verify(header.split(' ')[1], process.env.JWT_SECRET);
+      const session = await verifySession(token);
+      if (session) req.user = session;
     } catch {
-      // ignore invalid token — treat as anonymous
+      // treat as anonymous
     }
   }
   return next();
