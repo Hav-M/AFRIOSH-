@@ -50,7 +50,9 @@ app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 // short-lived signed link (GET /api/files/download).
 app.use('/uploads/payment-logos', express.static(path.join(__dirname, '../uploads/payment-logos')));
 
-app.use('/api', apiLimiter, routes);
+// cPanel Node mounts the app under a URL path (e.g. /api); set API_PREFIX=/ there.
+const apiPrefix = (process.env.API_PREFIX ?? '/api').trim() || '/';
+app.use(apiPrefix, apiLimiter, routes);
 
 app.use(notFound);
 app.use(errorHandler);

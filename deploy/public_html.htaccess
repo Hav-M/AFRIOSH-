@@ -1,0 +1,18 @@
+# Afriosh production (Apache/LiteSpeed on cPanel)
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # API → Node.js app (Passenger / cPanel proxy port — adjust if cPanel assigns another port)
+  RewriteCond %{REQUEST_URI} ^/api
+  RewriteRule ^api/(.*)$ http://127.0.0.1:5000/api/$1 [P,L]
+
+  # Uploads served by the API
+  RewriteCond %{REQUEST_URI} ^/uploads
+  RewriteRule ^uploads/(.*)$ http://127.0.0.1:5000/uploads/$1 [P,L]
+
+  # React SPA: static files, then index.html
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^ index.html [L]
+</IfModule>

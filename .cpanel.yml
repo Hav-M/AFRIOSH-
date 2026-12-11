@@ -1,0 +1,10 @@
+---
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home/afriosby/public_html/
+    - export REPO_ROOT=/home/afriosby/repositories/afriosh
+    - cd $REPO_ROOT/Frontend && source /home/afriosby/nodevenv/repositories/afriosh/Frontend/20/bin/activate 2>/dev/null || true
+    - cd $REPO_ROOT/Frontend && npm ci && VITE_API_URL=https://afriosh.com/api npm run build
+    - /bin/cp -a $REPO_ROOT/Frontend/dist/. $DEPLOYPATH
+    - /bin/cp -f $REPO_ROOT/deploy/public_html.htaccess $DEPLOYPATH/.htaccess
+    - cd $REPO_ROOT/Backend && npm ci --omit=dev && npx prisma generate && npx prisma migrate deploy
