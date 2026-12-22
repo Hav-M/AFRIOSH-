@@ -46,6 +46,8 @@ const AboutPage = named(() => import('./pages/AboutPage.jsx'), 'AboutPage')
 
 const ContactPage = named(() => import('./pages/ContactPage.jsx'), 'ContactPage')
 
+const VerifyCertificatePage = named(() => import('./pages/VerifyCertificatePage.jsx'), 'VerifyCertificatePage')
+
 const PPEPage = named(() => import('./pages/PPEPage.jsx'), 'PPEPage')
 
 const ServiceDetailPage = named(() => import('./pages/ServiceDetailPage.jsx'), 'ServiceDetailPage')
@@ -273,6 +275,10 @@ function App() {
                     <Route path="/about" element={<AboutPage />} />
 
                     <Route path="/contact" element={<ContactPage />} />
+
+                    <Route path="/verify" element={<VerifyCertificatePage />} />
+
+                    <Route path="/verify/:code" element={<VerifyCertificatePage />} />
 
                     <Route path="/ppe" element={<PPEPage />} />
 

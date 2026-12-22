@@ -50,10 +50,21 @@ const formLimiter = rateLimit({
   handler: jsonLimitMessage('Too many submissions. Please try again later.'),
 });
 
+// Public certificate verification: generous for real people checking a
+// certificate, but stops anyone trying codes in bulk.
+const verifyLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 60,
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: jsonLimitMessage('Too many checks from this network. Please wait a few minutes and try again.'),
+});
+
 module.exports = {
   apiLimiter,
   authLimiter,
   forgotPasswordLimiter,
   registerLimiter,
   formLimiter,
+  verifyLimiter,
 };

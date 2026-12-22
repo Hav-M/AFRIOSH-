@@ -17,6 +17,8 @@ const submissions = require('../controllers/certTrainerSubmissionsController');
 const review = require('../controllers/certReviewController');
 const certSettings = require('../controllers/certSettingsController');
 const issue = require('../controllers/certIssueController');
+const { verifyCertificate } = require('../controllers/certVerifyController');
+const { verifyLimiter } = require('../middleware/rateLimiters');
 const { uploadCertificateImage } = require('../services/certificateAssets');
 
 const router = Router();
@@ -32,6 +34,9 @@ const imageUpload = (field) => (req, res, next) =>
       : 'Upload one image file (PNG or JPG).';
     return res.status(400).json({ success: false, message });
   });
+
+// ── Public: verification page (no login, rate-limited) ──
+router.get('/verify/:code', verifyLimiter, verifyCertificate);
 
 // ── Trainer (own account; approval not required to check status) ──
 router.get('/trainer/status', requireAuth, myTrainerStatus);
