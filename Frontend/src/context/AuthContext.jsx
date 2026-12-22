@@ -1,6 +1,6 @@
 /* eslint-disable react-refresh/only-export-components -- context + useAuth hook intentionally colocated */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
-import { ApiError, loginRequest, registerRequest, meRequest } from '../lib/api.js'
+import { ApiError, loginRequest, registerRequest, registerTrainerRequest, meRequest } from '../lib/api.js'
 
 const TOKEN_KEY = 'afriosh_token'
 const USER_KEY = 'afriosh_user'
@@ -84,6 +84,26 @@ export function AuthProvider({ children }) {
     [persistSession],
   )
 
+  const registerTrainer = useCallback(
+    async (firstName, middleName, lastName, email, password, rememberMe = true) => {
+      const data = await registerTrainerRequest(firstName, middleName, lastName, email, password)
+      persistSession(data.token, data.user, rememberMe)
+      return data.user
+    },
+    [persistSession],
+  )
+
+  // Re-reads the signed-in user from the server (e.g. a trainer whose account
+  // was approved since they signed in) and keeps the stored copy in step.
+  const refreshUser = useCallback(async () => {
+    if (!token) return null
+    const data = await meRequest(token)
+    const storage = localStorage.getItem(TOKEN_KEY) ? localStorage : sessionStorage
+    storage.setItem(USER_KEY, JSON.stringify(data.user))
+    setUser(data.user)
+    return data.user
+  }, [token])
+
   useEffect(() => {
     let cancelled = false
 
@@ -128,11 +148,13 @@ export function AuthProvider({ children }) {
       isAuthenticated: Boolean(token && user),
       login,
       register,
+      registerTrainer,
+      refreshUser,
       logout,
       setUser,
       replaceToken,
     }),
-    [user, token, loading, login, register, logout, replaceToken],
+    [user, token, loading, login, register, registerTrainer, refreshUser, logout, replaceToken],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

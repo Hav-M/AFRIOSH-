@@ -725,6 +725,9 @@ function MobileMenu({ open, onClose, pathname, onGetCertified }) {
             {(user?.role === 'admin' || user?.role === 'staff') && (
               <Link to="/dashboard" onClick={onClose} className="block rounded-xl px-4 py-2.5 text-[14px] font-semibold text-white/85 transition hover:bg-white/[0.08]">Admin Dashboard</Link>
             )}
+            {user?.role === 'trainer' && (
+              <Link to="/trainer" onClick={onClose} className="block rounded-xl px-4 py-2.5 text-[14px] font-semibold text-white/85 transition hover:bg-white/[0.08]">Trainer Area</Link>
+            )}
             <button type="button" onClick={() => { onClose(); signOut() }} className="block w-full rounded-xl px-4 py-2.5 text-left text-[14px] font-semibold text-danger/90 transition hover:bg-danger/10">Sign out</button>
           </div>
         )}

@@ -64,6 +64,74 @@ const register = async (req, res, next) => {
   }
 };
 
+// Trainer registration: same details as a learner, but the account is a
+// trainer waiting for an admin's approval. Until then it can sign in and see
+// its status, but the server refuses every trainer action (requireTrainer).
+const registerTrainer = async (req, res, next) => {
+  try {
+    const { firstName, middleName, lastName, email, password } = req.body;
+
+    if (!firstName || !middleName || !lastName || !email || !password) {
+      return res.status(400).json({
+        success: false,
+        message: 'firstName, middleName, lastName, email, and password are required',
+      });
+    }
+
+    if (String(password).length < 8) {
+      return res.status(400).json({
+        success: false,
+        message: 'Password must be at least 8 characters long',
+      });
+    }
+
+    const normalizedEmail = String(email).trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      return res.status(400).json({ success: false, message: 'Enter a valid email address' });
+    }
+
+    const existing = await prisma.user.findUnique({ where: { email: normalizedEmail } });
+    if (existing) {
+      return res.status(409).json({
+        success: false,
+        message: 'Email is already registered',
+      });
+    }
+
+    const created = await prisma.user.create({
+      data: {
+        firstName: String(firstName).trim(),
+        middleName: String(middleName).trim(),
+        lastName: String(lastName).trim(),
+        email: normalizedEmail,
+        passwordHash: await hashPassword(password),
+        role: 'trainer',
+        trainerStatus: 'pending',
+      },
+    });
+
+    const user = {
+      id: created.id,
+      firstName: created.firstName,
+      middleName: created.middleName ?? null,
+      lastName: created.lastName,
+      email: created.email,
+      phone: created.phone ?? null,
+      role: created.role,
+      trainerStatus: created.trainerStatus,
+    };
+
+    return res.status(201).json({
+      success: true,
+      message: 'Trainer account created. An admin will review it.',
+      token: signToken(user, created.passwordHash),
+      user,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
 const me = async (req, res, next) => {
   try {
     // requireAuth has already checked the login (active account, current password).
@@ -77,6 +145,7 @@ const me = async (req, res, next) => {
         email: true,
         phone: true,
         role: true,
+        trainerStatus: true,
         isActive: true,
         lastLoginAt: true,
         createdAt: true,
@@ -141,6 +210,7 @@ const login = async (req, res, next) => {
       email: user.email,
       phone: user.phone ?? null,
       role: user.role,
+      trainerStatus: user.trainerStatus ?? null,
     };
 
     await prisma.user.update({
@@ -161,6 +231,7 @@ const login = async (req, res, next) => {
 
 module.exports = {
   register,
+  registerTrainer,
   me,
   login,
 };

@@ -11,6 +11,7 @@ const fileRoutes = require('./fileRoutes');
 const catalogRoutes = require('./catalogRoutes');
 const activityRoutes = require('./activityRoutes');
 const paymentRoutes = require('./paymentRoutes');
+const certificateRoutes = require('./certificateRoutes');
 
 const router = Router();
 
@@ -25,5 +26,6 @@ router.use('/files', fileRoutes);
 router.use('/catalog', catalogRoutes);
 router.use('/admin', activityRoutes);
 router.use('/payments', paymentRoutes);
+router.use('/certificates', certificateRoutes);
 
 module.exports = router;

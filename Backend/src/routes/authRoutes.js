@@ -1,6 +1,6 @@
 const { Router } = require('express');
 
-const { register, me, login } = require('../controllers/authController');
+const { register, registerTrainer, me, login } = require('../controllers/authController');
 const {
   updateProfile,
   changePassword,
@@ -22,6 +22,7 @@ const router = Router();
 
 // ── Public auth ──
 router.post('/register', registerLimiter, register);
+router.post('/register-trainer', registerLimiter, registerTrainer);
 router.post('/login', authLimiter, login);
 router.post('/forgot-password', forgotPasswordLimiter, forgotPassword);
 router.post('/reset-password', authLimiter, resetPassword);

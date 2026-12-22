@@ -59,6 +59,7 @@ export function AccountMenu({ overlay = false }) {
             <MenuLink to="/account" icon={User} label="My Account" onClick={() => setOpen(false)} />
             <MenuLink to="/account/submissions" icon={ClipboardList} label="My Submissions" onClick={() => setOpen(false)} />
             {isAdmin && <MenuLink to="/dashboard" icon={LayoutDashboard} label="Admin Dashboard" onClick={() => setOpen(false)} />}
+            {user?.role === 'trainer' && <MenuLink to="/trainer" icon={LayoutDashboard} label="Trainer Area" onClick={() => setOpen(false)} />}
             <button type="button" onClick={() => { setOpen(false); signOut() }}
               className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-[13px] font-semibold text-danger/80 transition hover:bg-danger/10 hover:text-danger">
               <LogOut size={15} /> Sign out

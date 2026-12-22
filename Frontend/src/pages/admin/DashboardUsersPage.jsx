@@ -9,10 +9,14 @@ import { fetchUsers, createUser, updateUser, resetUserPassword } from '../../lib
 
 const PAGE_SIZE = 25
 const ROLES = ['admin', 'staff', 'user']
+// Trainers can be listed and filtered here, but their role is managed on the
+// Certificates → Trainers page (they register themselves and need approval).
+const FILTER_ROLES = [...ROLES, 'trainer']
 const ROLE_STYLES = {
   admin: 'bg-accent/15 text-accent',
   staff: 'bg-violet-100 text-violet-700',
   user: 'bg-slate-100 text-slate-600',
+  trainer: 'bg-sky-100 text-sky-700',
 }
 
 const fmtDate = (s) => (s ? new Date(s).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '—')
@@ -192,7 +196,7 @@ export function DashboardUsersPage() {
             <select value={role} onChange={(e) => { setRole(e.target.value); setPage(1) }}
               className="h-14 w-full appearance-none rounded-2xl border-2 border-line bg-white pl-11 pr-4 text-sm font-bold text-navy outline-none transition-all focus:border-accent/40">
               <option value="">All roles</option>
-              {ROLES.map((r) => <option key={r} value={r}>{r}</option>)}
+              {FILTER_ROLES.map((r) => <option key={r} value={r}>{r}</option>)}
             </select>
           </div>
         </div>
@@ -234,6 +238,12 @@ export function DashboardUsersPage() {
                         </td>
                         <td className="px-6 py-4 text-navy/70">{u.email}</td>
                         <td className="px-6 py-4">
+                          {u.role === 'trainer' ? (
+                            <span title="Managed on Certificates → Trainers"
+                              className={`rounded-lg px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide ${ROLE_STYLES.trainer}`}>
+                              trainer
+                            </span>
+                          ) : (
                           <select
                             value={u.role}
                             disabled={isSelf || busy}
@@ -242,6 +252,7 @@ export function DashboardUsersPage() {
                           >
                             {ROLES.map((r) => <option key={r} value={r}>{r}</option>)}
                           </select>
+                          )}
                         </td>
                         <td className="px-6 py-4">
                           <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${u.isActive ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}`}>

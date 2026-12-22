@@ -9,8 +9,12 @@ import { Reveal } from '../components/ui/Reveal.jsx'
 
 const INITIAL = { firstName: '', middleName: '', lastName: '', email: '', password: '', confirmPassword: '' }
 
-export function RegisterPage() {
-  const { register } = useAuth()
+// variant="trainer" is the "Register as a trainer" page: same form, but the
+// account is created as a trainer waiting for admin approval.
+export function RegisterPage({ variant = 'learner' }) {
+  const isTrainer = variant === 'trainer'
+  const { register: registerLearner, registerTrainer } = useAuth()
+  const register = isTrainer ? registerTrainer : registerLearner
   const navigate = useNavigate()
   const [form, setForm] = useState(INITIAL)
   const [showPassword, setShowPassword] = useState(false)
@@ -50,10 +54,12 @@ export function RegisterPage() {
             <img src="/afriosh.png" alt="Afriosh" className="mx-auto h-9 w-auto object-contain" />
           </Link>
           <h1 className="mt-6 font-display text-[1.65rem] font-semibold leading-tight tracking-tight text-navy">
-            Create your account
+            {isTrainer ? 'Register as a trainer' : 'Create your account'}
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-navy/65">
-            Register to track your enrollments and enquiries
+            {isTrainer
+              ? 'An admin reviews every trainer account before it can submit results'
+              : 'Register to track your enrollments and enquiries'}
           </p>
         </div>
 
@@ -90,7 +96,7 @@ export function RegisterPage() {
           disabled={submitting}
           className="mt-8 flex h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-accent text-[15px] font-semibold text-navy shadow-[0_8px_24px_rgba(250,115,4,0.35)] transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-70"
         >
-          {submitting ? 'Creating account…' : 'Create account'}
+          {submitting ? 'Creating account…' : isTrainer ? 'Register as a trainer' : 'Create account'}
           {!submitting && <ArrowRight size={20} strokeWidth={2.5} />}
         </button>
 
@@ -99,6 +105,21 @@ export function RegisterPage() {
           <Link to="/login" className="font-semibold text-navy underline-offset-2 hover:text-accent hover:underline">
             Sign in
           </Link>
+        </p>
+        <p className="mt-2 text-center text-sm text-navy/60">
+          {isTrainer ? (
+            <>Not a trainer?{' '}
+              <Link to="/register" className="font-semibold text-navy underline-offset-2 hover:text-accent hover:underline">
+                Create a learner account
+              </Link>
+            </>
+          ) : (
+            <>Are you a trainer?{' '}
+              <Link to="/register/trainer" className="font-semibold text-navy underline-offset-2 hover:text-accent hover:underline">
+                Register as a trainer
+              </Link>
+            </>
+          )}
         </p>
       </form>
       </Reveal>

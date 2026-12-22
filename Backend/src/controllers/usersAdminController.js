@@ -3,7 +3,10 @@ const crypto = require('crypto');
 const { pool } = require('../config/db');
 const { hashPassword } = require('../utils/password');
 
+// Roles an admin can assign here. Trainer accounts are created only through
+// trainer registration and approved on the Certificates → Trainers page.
 const ROLES = ['admin', 'staff', 'user'];
+const FILTER_ROLES = [...ROLES, 'trainer'];
 const escapeLike = (s) => s.replace(/[%_\\]/g, (m) => `\\${m}`);
 
 const USER_COLUMNS =
@@ -16,7 +19,7 @@ const listUsers = async (req, res, next) => {
     const params = [];
 
     const { q, role } = req.query;
-    if (role && ROLES.includes(role)) {
+    if (role && FILTER_ROLES.includes(role)) {
       conditions.push('role = ?');
       params.push(role);
     }

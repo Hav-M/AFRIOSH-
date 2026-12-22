@@ -67,6 +67,13 @@ export function registerRequest(firstName, middleName, lastName, email, password
   });
 }
 
+export function registerTrainerRequest(firstName, middleName, lastName, email, password) {
+  return apiRequest('/auth/register-trainer', {
+    method: 'POST',
+    body: JSON.stringify({ firstName, middleName, lastName, email, password }),
+  });
+}
+
 export function meRequest(token) {
   return apiRequest('/auth/me', { token });
 }

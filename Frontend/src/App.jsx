@@ -22,6 +22,10 @@ import { RequireAuth } from './components/auth/RequireAuth.jsx'
 
 import { UserDashboardLayout } from './components/dashboard/UserDashboardLayout.jsx'
 
+import { TrainerRoute } from './components/auth/TrainerRoute.jsx'
+
+import { TRAINER_NAV, getTrainerPageTitle } from './pages/trainer/trainerNav.js'
+
 
 
 const named = (loader, name) => lazy(() => loader().then((m) => ({ default: m[name] })))
@@ -86,6 +90,10 @@ const DashboardPpePage = named(() => import('./pages/admin/catalog/DashboardPpeP
 
 const DashboardUsersPage = named(() => import('./pages/admin/DashboardUsersPage.jsx'), 'DashboardUsersPage')
 
+const DashboardTrainersPage = named(() => import('./pages/admin/certificates/DashboardTrainersPage.jsx'), 'DashboardTrainersPage')
+
+const TrainerHomePage = named(() => import('./pages/trainer/TrainerHomePage.jsx'), 'TrainerHomePage')
+
 
 
 const LearnerHomePage = named(() => import('./pages/learner/LearnerHomePage.jsx'), 'LearnerHomePage')
@@ -118,6 +126,8 @@ function App() {
             <Route path="/login" element={<GuestRoute><LoginPage /></GuestRoute>} />
 
             <Route path="/register" element={<GuestRoute><RegisterPage /></GuestRoute>} />
+
+            <Route path="/register/trainer" element={<GuestRoute><RegisterPage variant="trainer" /></GuestRoute>} />
 
             <Route path="/forgot-password" element={<GuestRoute><ForgotPasswordPage /></GuestRoute>} />
 
@@ -163,6 +173,24 @@ function App() {
 
 
 
+            <Route element={
+              <TrainerRoute>
+                <UserDashboardLayout nav={TRAINER_NAV} label="Trainer Area" getTitle={getTrainerPageTitle} />
+              </TrainerRoute>
+            }>
+
+              <Route path="/trainer">
+
+                <Route index element={<TrainerHomePage />} />
+
+                <Route path="profile" element={<AccountProfilePage />} />
+
+              </Route>
+
+            </Route>
+
+
+
             <Route path="/dashboard" element={<AdminRoute><DashboardLayout /></AdminRoute>}>
 
               <Route index element={<DashboardOverviewPage />} />
@@ -185,6 +213,8 @@ function App() {
               <Route path="catalog/ppe" element={<DashboardPpePage />} />
 
               <Route path="users" element={<DashboardUsersPage />} />
+
+              <Route path="certificates/trainers" element={<DashboardTrainersPage />} />
 
               <Route path="trainings" element={<Navigate to="/dashboard/training/enrollments" replace />} />
 

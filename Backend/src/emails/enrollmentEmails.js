@@ -183,4 +183,7 @@ module.exports = {
   buildEnrollmentRejectedEmail,
   buildEnrollmentReceivedEmail,
   fmtMoney,
+  // Shared with other emails so they all look the same.
+  baseLayout,
+  esc,
 };

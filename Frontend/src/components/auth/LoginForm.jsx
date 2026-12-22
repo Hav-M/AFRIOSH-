@@ -176,6 +176,15 @@ export function LoginForm() {
             Create one
           </Link>
         </p>
+        <p className="relative mt-2 text-center text-sm text-navy/60">
+          Are you a trainer?{' '}
+          <Link
+            to="/register/trainer"
+            className="font-semibold text-navy underline-offset-2 hover:text-accent hover:underline"
+          >
+            Register as a trainer
+          </Link>
+        </p>
       </form>
 
       <p className="mt-6 text-center">

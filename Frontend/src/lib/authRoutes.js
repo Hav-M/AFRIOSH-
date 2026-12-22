@@ -1,6 +1,7 @@
 /** Default post-login / post-auth home for each role. */
 export function getUserHomePath(user) {
   if (user?.role === 'admin' || user?.role === 'staff') return '/dashboard'
+  if (user?.role === 'trainer') return '/trainer'
   return '/my-learning'
 }
 

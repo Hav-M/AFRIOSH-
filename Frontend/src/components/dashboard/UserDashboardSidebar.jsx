@@ -3,7 +3,9 @@ import { ChevronLeft, ExternalLink, LogOut, Menu, X } from 'lucide-react'
 import { useSignOut } from '../../hooks/useSignOut.js'
 import { USER_DASHBOARD_NAV } from '../../pages/user/userDashboardNav.js'
 
-export function UserDashboardSidebar({ open, onClose, isCollapsed, onToggleCollapse }) {
+export function UserDashboardSidebar({
+  open, onClose, isCollapsed, onToggleCollapse, nav = USER_DASHBOARD_NAV, label = 'My Dashboard',
+}) {
   const signOut = useSignOut()
 
   const linkClass = ({ isActive }) => [
@@ -22,7 +24,7 @@ export function UserDashboardSidebar({ open, onClose, isCollapsed, onToggleColla
         {!isCollapsed && (
           <div>
             <img src="/afriosh.png" alt="Afriosh" className="h-8 w-auto brightness-0 invert" />
-            <p className="mt-0.5 text-[10px] font-bold uppercase tracking-[0.18em] text-accent/90">My Dashboard</p>
+            <p className="mt-0.5 text-[10px] font-bold uppercase tracking-[0.18em] text-accent/90">{label}</p>
           </div>
         )}
         <button type="button" onClick={onToggleCollapse}
@@ -38,7 +40,7 @@ export function UserDashboardSidebar({ open, onClose, isCollapsed, onToggleColla
       </div>
 
       <div className="flex-1 overflow-y-auto px-3 py-5">
-        {USER_DASHBOARD_NAV.map((group) => (
+        {nav.map((group) => (
           <div key={group.group} className="mb-6">
             {!isCollapsed && (
               <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-white/35">{group.group}</p>

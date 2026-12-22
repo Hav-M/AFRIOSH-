@@ -3,10 +3,10 @@ import { useLocation } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { getUserPageTitle } from '../../pages/user/userDashboardNav.js'
 
-export function UserDashboardHeader({ onMenuClick }) {
+export function UserDashboardHeader({ onMenuClick, label = 'My Dashboard', getTitle = getUserPageTitle }) {
   const { user } = useAuth()
   const { pathname } = useLocation()
-  const title = getUserPageTitle(pathname)
+  const title = getTitle(pathname)
 
   return (
     <header className="sticky top-0 z-20 shrink-0 border-b border-line bg-white/95 backdrop-blur-md">
@@ -18,7 +18,7 @@ export function UserDashboardHeader({ onMenuClick }) {
             <Menu size={20} />
           </button>
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-accent">My Dashboard</p>
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-accent">{label}</p>
             <h1 className="font-display text-lg font-bold leading-tight text-navy">{title}</h1>
           </div>
         </div>
