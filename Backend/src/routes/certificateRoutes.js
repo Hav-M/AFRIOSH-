@@ -16,6 +16,7 @@ const lists = require('../controllers/certListsController');
 const submissions = require('../controllers/certTrainerSubmissionsController');
 const review = require('../controllers/certReviewController');
 const certSettings = require('../controllers/certSettingsController');
+const issue = require('../controllers/certIssueController');
 const { uploadCertificateImage } = require('../services/certificateAssets');
 
 const router = Router();
@@ -52,6 +53,18 @@ router.patch('/admin/records/:id', ...admin, review.updateRecord);
 router.post('/admin/records/:id/return', ...admin, review.returnRecord);
 router.patch('/admin/batches/:id', ...admin, review.updateBatch);
 router.get('/admin/records/:id/preview', ...admin, certSettings.recordPreview);
+
+// ── Admin: approval and issued certificates ──
+router.post('/admin/records/:id/approve', ...admin, issue.approve);
+router.post('/admin/records/:id/resend-email', ...admin, issue.resendEmail);
+router.post('/admin/records/:id/correct', ...admin, issue.correct);
+router.post('/admin/records/:id/revoke', ...admin, issue.revoke);
+router.get('/admin/records/:id/certificate', ...admin, issue.certificatePdf);
+
+// ── Admin: emails to trainees ──
+router.get('/admin/email-templates', ...admin, issue.listTemplates);
+router.put('/admin/email-templates/:type', ...admin, issue.updateTemplate);
+router.post('/admin/email-templates/:type/preview', ...admin, issue.previewTemplate);
 
 // ── Admin: certificate settings (signature, caption, contact details) ──
 router.get('/admin/settings', ...admin, certSettings.getCertificateSettings);

@@ -23,6 +23,7 @@ const SECTIONS = [
   { label: 'Job Seekers', to: '/dashboard/submissions/job-seekers' },
   { label: 'Recruiters', to: '/dashboard/submissions/recruiters' },
   { label: 'Review Results', to: '/dashboard/certificates/review' },
+  { label: 'Issued Certificates', to: '/dashboard/certificates/issued' },
   { label: 'Trainers', to: '/dashboard/certificates/trainers' },
   { label: 'Certificate Lists', to: '/dashboard/certificates/lists' },
   { label: 'Certificate Settings', to: '/dashboard/certificates/settings' },

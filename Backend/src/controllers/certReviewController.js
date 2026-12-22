@@ -6,7 +6,7 @@ const { sendMail } = require('../utils/email');
 const { getSettings } = require('../services/appSettings');
 const { buildRecordReturnedEmail } = require('../emails/trainerEmails');
 const {
-  checkTrainee, checkBatchDetails, diff, logEvent, batchOut, recordForAdmin,
+  checkTrainee, checkBatchDetails, diff, logEvent, batchOut, recordForAdmin, todayInAddis,
 } = require('../services/certSubmissions');
 
 const bad = (res, message) => res.status(400).json({ success: false, message });
@@ -38,8 +38,17 @@ const listRecords = async (req, res, next) => {
     const q = String(req.query.q || '').trim();
     const page = Math.max(1, parseInt(req.query.page, 10) || 1);
     const pageSize = Math.min(100, Math.max(1, parseInt(req.query.pageSize, 10) || 25));
+    // Issued certificates: approved and passed, optionally by certificate status.
+    const issued = req.query.issued === '1';
+    const today = new Date(`${todayInAddis()}T00:00:00.000Z`);
+    const certFilter = {
+      valid: { revokedAt: null, OR: [{ noExpiry: true }, { expiryDate: { gte: today } }] },
+      expired: { revokedAt: null, noExpiry: false, expiryDate: { lt: today } },
+      revoked: { revokedAt: { not: null } },
+    }[req.query.certStatus];
     const where = {
-      ...(status ? { status } : {}),
+      ...(issued ? { status: 'approved', result: 'passed', ...(certFilter ? { AND: [certFilter] } : {}) } : {}),
+      ...(status && !issued ? { status } : {}),
       ...(q ? {
         OR: [
           { traineeName: { contains: q } },
@@ -54,7 +63,7 @@ const listRecords = async (req, res, next) => {
       prisma.certRecord.findMany({
         where, include: recordInclude,
         // Oldest waiting first, so nothing sits at the bottom of the queue.
-        orderBy: status === 'submitted' ? [{ submittedAt: 'asc' }] : [{ updatedAt: 'desc' }],
+        orderBy: issued ? [{ approvedAt: 'desc' }] : status === 'submitted' ? [{ submittedAt: 'asc' }] : [{ updatedAt: 'desc' }],
         skip: (page - 1) * pageSize, take: pageSize,
       }),
       prisma.certRecord.count({ where }),
@@ -62,7 +71,17 @@ const listRecords = async (req, res, next) => {
     ]);
     const counts = Object.fromEntries(STATUSES.map((s) => [s, 0]));
     grouped.forEach((g) => { counts[g.status] = g._count._all; });
-    return res.json({ success: true, items: records.map(listItem), total, page, pageSize, counts });
+    let certCounts;
+    if (issued) {
+      const base = { status: 'approved', result: 'passed' };
+      const [valid, expired, revoked] = await Promise.all([
+        prisma.certRecord.count({ where: { ...base, revokedAt: null, OR: [{ noExpiry: true }, { expiryDate: { gte: today } }] } }),
+        prisma.certRecord.count({ where: { ...base, revokedAt: null, noExpiry: false, expiryDate: { lt: today } } }),
+        prisma.certRecord.count({ where: { ...base, revokedAt: { not: null } } }),
+      ]);
+      certCounts = { valid, expired, revoked };
+    }
+    return res.json({ success: true, items: records.map(listItem), total, page, pageSize, counts, certCounts });
   } catch (e) { return next(e); }
 };
 

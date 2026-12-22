@@ -151,15 +151,33 @@ const recordForTrainer = (r) => ({
   updatedAt: r.updatedAt,
 });
 
+// valid | expired | revoked | null (not an issued certificate). A certificate
+// is valid up to and including its expiry date (Addis Ababa time).
+function certificateStatus(r) {
+  if (!r || r.status !== 'approved' || r.result !== 'passed') return null;
+  if (r.revokedAt) return 'revoked';
+  if (r.noExpiry || !r.expiryDate) return 'valid';
+  return fromDateOnly(r.expiryDate) < todayInAddis() ? 'expired' : 'valid';
+}
+
+const formatCode = (c) => (c ? String(c).replace(/(.{4})(?=.)/g, '$1-') : null);
+
 const recordForAdmin = (r) => ({
   ...recordForTrainer(r),
   returnComment: r.returnComment,
   certificateNumber: r.certificateNumber,
   expiryDate: fromDateOnly(r.expiryDate),
   noExpiry: r.noExpiry,
+  verifyCode: formatCode(r.verifyCode),
+  certificateStatus: certificateStatus(r),
+  issuedData: r.issuedData || null,
+  hasPdf: Boolean(r.pdfPath),
   revokedAt: r.revokedAt,
+  revokeReason: r.revokeReason,
   emailStatus: r.emailStatus,
+  emailError: r.emailError,
   emailSentAt: r.emailSentAt,
+  emailSendCount: r.emailSendCount,
 });
 
 module.exports = {
@@ -173,4 +191,5 @@ module.exports = {
   batchOut,
   recordForTrainer,
   recordForAdmin,
+  certificateStatus,
 };

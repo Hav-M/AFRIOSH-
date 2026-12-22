@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { FileText, History, Loader2, Lock, Pencil, Undo2, X } from 'lucide-react'
 import { useFocusTrap } from '../../../hooks/useFocusTrap.js'
+import { ApproveSection } from './ApproveSection.jsx'
+import { IssuedSection } from './IssuedSection.jsx'
 import { AppLoader } from '../../ui/AppLoader.jsx'
 import {
   BatchDetailsFields, RecordStatusBadge, ResultBadge, batchBody, batchDetailsError, batchFormValue,
@@ -18,11 +20,17 @@ const ACTIONS = {
   returned: 'Returned to trainer',
   admin_edited: 'Trainee details edited',
   training_edited: 'Training details edited',
+  approved: 'Approved',
+  email_sent: 'Email sent to trainee',
+  email_resent: 'Email sent again to trainee',
+  email_failed: 'Email to trainee not sent',
+  certificate_corrected: 'Certificate corrected (same number)',
+  revoked: 'Certificate revoked',
 }
 const FIELDS = {
   traineeName: 'Full name', traineeEmail: 'Email', company: 'Company', result: 'Result',
   trainingName: 'Training', trainingId: 'Training (list entry)', title: 'Certificate title', subtitle: 'Line under the title',
-  components: 'Components', partnerId: 'Partner (list entry)', location: 'Location', trainingDate: 'Training date', issueDate: 'Issue date',
+  components: 'Components', partnerId: 'Partner (list entry)', location: 'Location', trainingDate: 'Training date', issueDate: 'Issue date', expiryDate: 'Expiry date',
 }
 const EMAIL_NOTES = {
   sent: 'The trainer has been emailed.',
@@ -126,7 +134,8 @@ export function RecordReviewPanel({ token, recordId, onClose, onChanged }) {
 
           {data && (
             <>
-              {record.result === 'passed' && (
+              {locked && <IssuedSection key={record.updatedAt} token={token} record={record} onDone={done} />}
+              {record.result === 'passed' && !locked && (
                 <button type="button" disabled={busy}
                   onClick={() => run(async () => { await openPrivatePdf(recordPreviewPath(record.id), token) })}
                   className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-navy/20 bg-white py-3 text-[13px] font-bold text-navy transition hover:border-navy">
@@ -172,7 +181,7 @@ export function RecordReviewPanel({ token, recordId, onClose, onChanged }) {
               <section className="rounded-2xl border border-line bg-white p-5">
                 <div className="mb-4 flex items-center justify-between">
                   <h4 className="text-[11px] font-black uppercase tracking-[0.2em] text-navy/60">Training</h4>
-                  {mode !== 'training' && (
+                  {!locked && mode !== 'training' && (
                     <button type="button" onClick={startTraining} disabled={busy} className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-[11px] font-bold text-navy/70 hover:border-navy"><Pencil size={12} /> Edit</button>
                   )}
                 </div>
@@ -193,6 +202,9 @@ export function RecordReviewPanel({ token, recordId, onClose, onChanged }) {
                   </div>
                 ) : (
                   <dl className="grid gap-4 sm:grid-cols-2">
+                    {locked && record.result === 'passed' && (
+                      <div className="text-[12px] text-navy/55 sm:col-span-2">The certificate keeps the details saved when it was approved. To change it, use “Correct certificate” above.</div>
+                    )}
                     <Detail label="Training">{batch.trainingName}</Detail>
                     <Detail label="Trainer">{batch.trainer.name}<span className="block text-[11px] font-medium text-navy/50">{batch.trainer.email}</span></Detail>
                     <Detail label="Certificate title">{batch.title}{batch.subtitle && <span className="block text-[11px] font-medium text-navy/55">{batch.subtitle}</span>}</Detail>
@@ -242,24 +254,22 @@ export function RecordReviewPanel({ token, recordId, onClose, onChanged }) {
           )}
         </div>
 
-        {record?.status === 'submitted' && (
+        {record?.status === 'submitted' && mode === 'return' && (
           <div className="border-t border-line bg-white p-5">
-            {mode === 'return' ? (
-              <div className="flex gap-3">
-                <button type="button" onClick={() => { setMode(null); setFormError('') }} className="flex-1 rounded-2xl border-2 border-line py-3 text-[13px] font-bold text-navy">Cancel</button>
-                <button type="button" disabled={busy || !comment.trim()} onClick={() => run(async () => {
-                  const res = await returnCertRecord(token, record.id, comment)
-                  done(`Returned to the trainer. ${EMAIL_NOTES[res.email] || ''}`)
-                })} className="flex flex-[2] items-center justify-center gap-2 rounded-2xl bg-orange-600 py-3 text-[13px] font-bold text-white transition hover:bg-orange-700 disabled:opacity-40">
-                  {busy ? <Loader2 size={16} className="animate-spin" /> : <Undo2 size={16} />} Return to trainer
-                </button>
-              </div>
-            ) : (
-              <button type="button" onClick={() => { setMode('return'); setFormError('') }} className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-orange-300 py-3 text-[13px] font-bold text-orange-700 transition hover:bg-orange-50">
-                <Undo2 size={16} /> Return to trainer with a comment
+            <div className="flex gap-3">
+              <button type="button" onClick={() => { setMode(null); setFormError('') }} className="flex-1 rounded-2xl border-2 border-line py-3 text-[13px] font-bold text-navy">Cancel</button>
+              <button type="button" disabled={busy || !comment.trim()} onClick={() => run(async () => {
+                const res = await returnCertRecord(token, record.id, comment)
+                done(`Returned to the trainer. ${EMAIL_NOTES[res.email] || ''}`)
+              })} className="flex flex-[2] items-center justify-center gap-2 rounded-2xl bg-orange-600 py-3 text-[13px] font-bold text-white transition hover:bg-orange-700 disabled:opacity-40">
+                {busy ? <Loader2 size={16} className="animate-spin" /> : <Undo2 size={16} />} Return to trainer
               </button>
-            )}
+            </div>
           </div>
+        )}
+        {record?.status === 'submitted' && mode !== 'return' && mode !== 'trainee' && mode !== 'training' && (
+          <ApproveSection key={record.updatedAt} token={token} record={record} batch={batch}
+            onReturn={() => { setMode('return'); setFormError('') }} onDone={done} />
         )}
       </aside>
     </div>

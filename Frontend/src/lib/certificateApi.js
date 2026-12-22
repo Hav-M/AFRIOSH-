@@ -104,3 +104,15 @@ export const uploadCertSignature = (token, file) => {
 export const signatureImagePath = '/certificates/admin/settings/signature'
 export const certificateSamplePath = (variant = 'standard') => `/certificates/admin/certificate-sample?variant=${variant}`
 export const recordPreviewPath = (id, params = {}) => `/certificates/admin/records/${id}/preview${qs(params)}`
+
+// ── Admin: approval and issued certificates ──
+export const approveCertRecord = (token, id, body) => adminFetch(`/certificates/admin/records/${id}/approve`, token, sendJson('POST', body))
+export const resendCertEmail = (token, id) => adminFetch(`/certificates/admin/records/${id}/resend-email`, token, { method: 'POST' })
+export const correctCertificate = (token, id, body) => adminFetch(`/certificates/admin/records/${id}/correct`, token, sendJson('POST', body))
+export const revokeCertificate = (token, id, reason) => adminFetch(`/certificates/admin/records/${id}/revoke`, token, sendJson('POST', { reason }))
+export const issuedCertificatePath = (id) => `/certificates/admin/records/${id}/certificate`
+
+// ── Admin: emails to trainees ──
+export const fetchEmailTemplates = (token) => adminFetch('/certificates/admin/email-templates', token)
+export const saveEmailTemplate = (token, type, body) => adminFetch(`/certificates/admin/email-templates/${type}`, token, sendJson('PUT', body))
+export const previewEmailTemplate = (token, type, body) => adminFetch(`/certificates/admin/email-templates/${type}/preview`, token, sendJson('POST', body))

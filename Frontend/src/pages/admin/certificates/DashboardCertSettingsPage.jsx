@@ -4,6 +4,7 @@ import { useAuth } from '../../../context/AuthContext.jsx'
 import { PageHeader, ErrorBanner } from '../training/DashboardCoursesPage.jsx'
 import { AppLoader } from '../../../components/ui/AppLoader.jsx'
 import { inputCls, labelCls } from '../../../components/admin/certificates/CertDrawer.jsx'
+import { EmailTemplatesEditor } from '../../../components/admin/certificates/EmailTemplatesEditor.jsx'
 import {
   fetchCertSettings, updateCertSettings, uploadCertSignature, signatureImagePath, fetchPrivateImageUrl,
   openPrivatePdf, certificateSamplePath,
@@ -132,6 +133,10 @@ export function DashboardCertSettingsPage() {
                 {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />} Save settings
               </button>
             </div>
+          </Card>
+
+          <Card title="Emails to trainees" description="Edit the text without touching code. Placeholders in double braces are replaced with each trainee's details when the email is sent.">
+            <EmailTemplatesEditor token={token} onError={setError} onSaved={(m) => { setError(''); setNotice(m) }} />
           </Card>
 
           <Card title="Check the design" description="A sample certificate with made-up details, using the current signature, caption and the first active partner. Marked SAMPLE.">

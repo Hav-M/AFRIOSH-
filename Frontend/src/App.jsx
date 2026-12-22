@@ -98,6 +98,8 @@ const DashboardCertListsPage = named(() => import('./pages/admin/certificates/Da
 
 const DashboardCertReviewPage = named(() => import('./pages/admin/certificates/DashboardCertReviewPage.jsx'), 'DashboardCertReviewPage')
 
+const DashboardCertIssuedPage = named(() => import('./pages/admin/certificates/DashboardCertIssuedPage.jsx'), 'DashboardCertIssuedPage')
+
 const DashboardCertSettingsPage = named(() => import('./pages/admin/certificates/DashboardCertSettingsPage.jsx'), 'DashboardCertSettingsPage')
 
 const TrainerHomePage = named(() => import('./pages/trainer/TrainerHomePage.jsx'), 'TrainerHomePage')
@@ -241,6 +243,8 @@ function App() {
               <Route path="certificates/review" element={<DashboardCertReviewPage />} />
 
               <Route path="certificates/settings" element={<DashboardCertSettingsPage />} />
+
+              <Route path="certificates/issued" element={<DashboardCertIssuedPage />} />
 
               <Route path="trainings" element={<Navigate to="/dashboard/training/enrollments" replace />} />
 
