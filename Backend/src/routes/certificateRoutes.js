@@ -13,6 +13,8 @@ const { requireAuth } = require('../middleware/authMiddleware');
 const { requireAdmin } = require('../middleware/requireAdmin');
 const { requireTrainer } = require('../middleware/requireTrainer');
 const lists = require('../controllers/certListsController');
+const submissions = require('../controllers/certTrainerSubmissionsController');
+const review = require('../controllers/certReviewController');
 const { uploadCertificateImage } = require('../services/certificateAssets');
 
 const router = Router();
@@ -34,6 +36,20 @@ router.get('/trainer/status', requireAuth, myTrainerStatus);
 
 // ── Trainer area (approved trainers only) ──
 router.get('/trainer/summary', ...trainer, myTrainerSummary);
+router.get('/trainer/options', ...trainer, submissions.options);
+router.get('/trainer/batches', ...trainer, submissions.listBatches);
+router.post('/trainer/batches', ...trainer, submissions.createBatch);
+router.get('/trainer/batches/:id', ...trainer, submissions.getBatch);
+router.patch('/trainer/batches/:id', ...trainer, submissions.updateBatch);
+router.post('/trainer/batches/:id/trainees', ...trainer, submissions.addTrainees);
+router.patch('/trainer/records/:id', ...trainer, submissions.resubmitRecord);
+
+// ── Admin: review ──
+router.get('/admin/records', ...admin, review.listRecords);
+router.get('/admin/records/:id', ...admin, review.getRecord);
+router.patch('/admin/records/:id', ...admin, review.updateRecord);
+router.post('/admin/records/:id/return', ...admin, review.returnRecord);
+router.patch('/admin/batches/:id', ...admin, review.updateBatch);
 
 // ── Admin: trainer accounts ──
 router.get('/admin/trainers', ...admin, listTrainers);

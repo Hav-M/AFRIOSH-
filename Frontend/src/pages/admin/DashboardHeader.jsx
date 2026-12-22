@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
   ChevronDown, LogOut, Menu, Bell, Search, Globe, Settings,
-  GraduationCap, Briefcase, HardHat, Mail, UserSearch, Building2, CornerDownLeft,
+  GraduationCap, Briefcase, HardHat, Mail, UserSearch, Building2, CornerDownLeft, Award,
 } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { useSignOut } from '../../hooks/useSignOut.js'
@@ -22,6 +22,7 @@ const SECTIONS = [
   { label: 'PPE Enquiries', to: '/dashboard/submissions/ppe' },
   { label: 'Job Seekers', to: '/dashboard/submissions/job-seekers' },
   { label: 'Recruiters', to: '/dashboard/submissions/recruiters' },
+  { label: 'Review Results', to: '/dashboard/certificates/review' },
   { label: 'Trainers', to: '/dashboard/certificates/trainers' },
   { label: 'Certificate Lists', to: '/dashboard/certificates/lists' },
   { label: 'Users', to: '/dashboard/users' },
@@ -36,6 +37,8 @@ const ACTIVITY_META = {
   contact: { to: '/dashboard/submissions/contact', icon: Mail, label: 'Contact' },
   'job-seeker': { to: '/dashboard/submissions/job-seekers', icon: UserSearch, label: 'Job seeker' },
   recruiter: { to: '/dashboard/submissions/recruiters', icon: Building2, label: 'Recruiter' },
+  // `to` can be a function of the item to open it directly.
+  certificate: { to: (it) => `/dashboard/certificates/review?status=submitted&record=${it.id}`, icon: Award, label: 'Result to review' },
 }
 
 function timeAgo(iso) {
@@ -163,10 +166,10 @@ export function DashboardHeader({ onMenuClick }) {
                       activity.items.map((it) => {
                         const meta = ACTIVITY_META[it.type] || { to: '/dashboard', icon: Bell, label: it.type }
                         const Icon = meta.icon
-                        const isNew = it.status === 'new' || it.status === 'pending'
+                        const isNew = it.status === 'new' || it.status === 'pending' || it.status === 'submitted'
                         return (
                           <button key={`${it.type}-${it.id}`} type="button"
-                            onClick={() => { setNotificationsOpen(false); navigate(meta.to) }}
+                            onClick={() => { setNotificationsOpen(false); navigate(typeof meta.to === 'function' ? meta.to(it) : meta.to) }}
                             className="flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-surface-alt">
                             <span className={`mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg ${isNew ? 'bg-accent/12 text-accent' : 'bg-navy/6 text-navy/55'}`}>
                               <Icon size={15} />

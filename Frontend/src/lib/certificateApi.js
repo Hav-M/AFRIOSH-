@@ -62,3 +62,19 @@ export const partnerLogoPath = (id) => `/certificates/admin/partners/${id}/logo`
 export const fetchCertLocations = (token) => adminFetch('/certificates/admin/locations', token)
 export const createCertLocation = (token, body) => adminFetch('/certificates/admin/locations', token, sendJson('POST', body))
 export const updateCertLocation = (token, id, body) => adminFetch(`/certificates/admin/locations/${id}`, token, sendJson('PATCH', body))
+
+// ── Trainer: submissions ──
+export const fetchTrainerOptions = (token) => adminFetch('/certificates/trainer/options', token)
+export const fetchMyBatches = (token) => adminFetch('/certificates/trainer/batches', token)
+export const createMyBatch = (token, body) => adminFetch('/certificates/trainer/batches', token, sendJson('POST', body))
+export const fetchMyBatch = (token, id) => adminFetch(`/certificates/trainer/batches/${id}`, token)
+export const updateMyBatch = (token, id, body) => adminFetch(`/certificates/trainer/batches/${id}`, token, sendJson('PATCH', body))
+export const addMyTrainees = (token, id, trainees) => adminFetch(`/certificates/trainer/batches/${id}/trainees`, token, sendJson('POST', { trainees }))
+export const resubmitMyRecord = (token, id, body) => adminFetch(`/certificates/trainer/records/${id}`, token, sendJson('PATCH', body))
+
+// ── Admin: review ──
+export const fetchCertRecords = (token, params = {}) => adminFetch(`/certificates/admin/records${qs(params)}`, token)
+export const fetchCertRecord = (token, id) => adminFetch(`/certificates/admin/records/${id}`, token)
+export const updateCertRecord = (token, id, body) => adminFetch(`/certificates/admin/records/${id}`, token, sendJson('PATCH', body))
+export const returnCertRecord = (token, id, comment) => adminFetch(`/certificates/admin/records/${id}/return`, token, sendJson('POST', { comment }))
+export const updateCertBatch = (token, id, body) => adminFetch(`/certificates/admin/batches/${id}`, token, sendJson('PATCH', body))

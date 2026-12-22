@@ -1,11 +1,14 @@
-import { LayoutDashboard, UserCog } from 'lucide-react'
+import { ClipboardList, LayoutDashboard, Plus, UserCog } from 'lucide-react'
 
-// Menu for the trainer area. More items are added as stages are built.
+// Menu for the trainer area. "New training" and "My trainings" only work for
+// approved trainers (others are sent back to the overview).
 export const TRAINER_NAV = [
   {
     group: 'Trainer',
     items: [
       { to: '/trainer', label: 'Overview', icon: LayoutDashboard, end: true },
+      { to: '/trainer/new', label: 'New training', icon: Plus },
+      { to: '/trainer/trainings', label: 'My trainings', icon: ClipboardList },
     ],
   },
   {
@@ -18,9 +21,13 @@ export const TRAINER_NAV = [
 
 const TITLES = {
   '/trainer': 'Trainer overview',
+  '/trainer/new': 'New training',
+  '/trainer/trainings': 'My trainings',
   '/trainer/profile': 'Profile & security',
 }
 
 export function getTrainerPageTitle(pathname) {
-  return TITLES[pathname] || 'Trainer area'
+  if (TITLES[pathname]) return TITLES[pathname]
+  if (pathname.startsWith('/trainer/trainings/')) return 'Training details'
+  return 'Trainer area'
 }

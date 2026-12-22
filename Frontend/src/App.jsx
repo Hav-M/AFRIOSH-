@@ -24,6 +24,8 @@ import { UserDashboardLayout } from './components/dashboard/UserDashboardLayout.
 
 import { TrainerRoute } from './components/auth/TrainerRoute.jsx'
 
+import { TrainerApprovedRoute } from './components/auth/TrainerApprovedRoute.jsx'
+
 import { TRAINER_NAV, getTrainerPageTitle } from './pages/trainer/trainerNav.js'
 
 
@@ -94,7 +96,15 @@ const DashboardTrainersPage = named(() => import('./pages/admin/certificates/Das
 
 const DashboardCertListsPage = named(() => import('./pages/admin/certificates/DashboardCertListsPage.jsx'), 'DashboardCertListsPage')
 
+const DashboardCertReviewPage = named(() => import('./pages/admin/certificates/DashboardCertReviewPage.jsx'), 'DashboardCertReviewPage')
+
 const TrainerHomePage = named(() => import('./pages/trainer/TrainerHomePage.jsx'), 'TrainerHomePage')
+
+const TrainerNewTrainingPage = named(() => import('./pages/trainer/TrainerNewTrainingPage.jsx'), 'TrainerNewTrainingPage')
+
+const TrainerTrainingsPage = named(() => import('./pages/trainer/TrainerTrainingsPage.jsx'), 'TrainerTrainingsPage')
+
+const TrainerTrainingDetailPage = named(() => import('./pages/trainer/TrainerTrainingDetailPage.jsx'), 'TrainerTrainingDetailPage')
 
 
 
@@ -185,6 +195,12 @@ function App() {
 
                 <Route index element={<TrainerHomePage />} />
 
+                <Route path="new" element={<TrainerApprovedRoute><TrainerNewTrainingPage /></TrainerApprovedRoute>} />
+
+                <Route path="trainings" element={<TrainerApprovedRoute><TrainerTrainingsPage /></TrainerApprovedRoute>} />
+
+                <Route path="trainings/:id" element={<TrainerApprovedRoute><TrainerTrainingDetailPage /></TrainerApprovedRoute>} />
+
                 <Route path="profile" element={<AccountProfilePage />} />
 
               </Route>
@@ -219,6 +235,8 @@ function App() {
               <Route path="certificates/trainers" element={<DashboardTrainersPage />} />
 
               <Route path="certificates/lists" element={<DashboardCertListsPage />} />
+
+              <Route path="certificates/review" element={<DashboardCertReviewPage />} />
 
               <Route path="trainings" element={<Navigate to="/dashboard/training/enrollments" replace />} />
 

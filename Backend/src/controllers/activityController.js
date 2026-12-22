@@ -21,6 +21,9 @@ const recentActivity = async (_req, res, next) => {
       SELECT 'job-seeker', id, given_name, status, created_at FROM networking_job_seekers
       UNION ALL
       SELECT 'recruiter', id, company_name, status, created_at FROM networking_recruiters
+      UNION ALL
+      SELECT 'certificate', id, trainee_name, status, submitted_at
+        FROM cert_records WHERE status = 'submitted'
     `;
 
     const [rows] = await pool.query(
@@ -34,7 +37,8 @@ const recentActivity = async (_req, res, next) => {
         (SELECT COUNT(*) FROM ppe_inquiries WHERE status = 'new') +
         (SELECT COUNT(*) FROM contact_messages WHERE status = 'new') +
         (SELECT COUNT(*) FROM networking_job_seekers WHERE status = 'new') +
-        (SELECT COUNT(*) FROM networking_recruiters WHERE status = 'new') AS unhandled
+        (SELECT COUNT(*) FROM networking_recruiters WHERE status = 'new') +
+        (SELECT COUNT(*) FROM cert_records WHERE status = 'submitted') AS unhandled
     `);
 
     return res.json({

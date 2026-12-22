@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
-import { ArrowDown, ArrowUp, GraduationCap, Pencil, Plus, Trash2 } from 'lucide-react'
+import { GraduationCap, Pencil, Plus } from 'lucide-react'
 import { Loading, EmptyState } from '../training/States.jsx'
 import { CertDrawer, ActiveBadge, ActiveToggle, inputCls, labelCls } from './CertDrawer.jsx'
+import { ComponentsEditor } from '../../certificates/certShared.jsx'
 import { fetchCertTrainings, createCertTraining, updateCertTraining } from '../../../lib/certificateApi.js'
 
-const MAX_COMPONENTS = 12
 const DEFAULT_TITLE = 'Temporary Certificate of Competence'
 const DEFAULT_SUBTITLE = '(Valid Pending Issuance of Original Certificate)'
 
@@ -19,16 +19,6 @@ function TrainingForm({ token, training, onClose, onSaved }) {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const set = (k) => (e) => setF((p) => ({ ...p, [k]: e.target.value }))
-
-  const setComponent = (i, v) => setF((p) => ({ ...p, components: p.components.map((c, j) => (j === i ? v : c)) }))
-  const move = (i, d) => setF((p) => {
-    const list = [...p.components]; const j = i + d
-    if (j < 0 || j >= list.length) return p
-    ;[list[i], list[j]] = [list[j], list[i]]
-    return { ...p, components: list }
-  })
-  const remove = (i) => setF((p) => ({ ...p, components: p.components.length > 1 ? p.components.filter((_, j) => j !== i) : [''] }))
-  const add = () => setF((p) => (p.components.length >= MAX_COMPONENTS ? p : { ...p, components: [...p.components, ''] }))
 
   const save = async () => {
     setError('')
@@ -63,23 +53,9 @@ function TrainingForm({ token, training, onClose, onSaved }) {
         <input id="tr-sub" className={`mt-1.5 ${inputCls}`} value={f.subtitle} onChange={set('subtitle')} maxLength={255} placeholder="Leave empty for none" />
       </div>
       <div>
-        <div className="flex items-end justify-between">
-          <span className={labelCls}>Components * ({f.components.length}/{MAX_COMPONENTS})</span>
-          <button type="button" onClick={add} disabled={f.components.length >= MAX_COMPONENTS}
-            className="flex items-center gap-1 text-[11px] font-bold text-accent disabled:opacity-40"><Plus size={13} /> Add component</button>
-        </div>
-        <p className="mt-1 text-[11px] text-navy/45">Filled in for the trainer, who can adjust them for a session. 150 characters each.</p>
-        <ol className="mt-2 space-y-2">
-          {f.components.map((c, i) => (
-            <li key={i} className="flex items-center gap-2">
-              <span className="w-5 text-right text-[11px] font-bold text-navy/40">{i + 1}.</span>
-              <input aria-label={`Component ${i + 1}`} className={inputCls} value={c} maxLength={150} onChange={(e) => setComponent(i, e.target.value)} />
-              <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label="Move up" className="rounded-lg p-1.5 text-navy/50 hover:bg-white disabled:opacity-25"><ArrowUp size={14} /></button>
-              <button type="button" onClick={() => move(i, 1)} disabled={i === f.components.length - 1} aria-label="Move down" className="rounded-lg p-1.5 text-navy/50 hover:bg-white disabled:opacity-25"><ArrowDown size={14} /></button>
-              <button type="button" onClick={() => remove(i)} aria-label="Remove component" className="rounded-lg p-1.5 text-red-500 hover:bg-red-50"><Trash2 size={14} /></button>
-            </li>
-          ))}
-        </ol>
+        <span className={labelCls}>Components *</span>
+        <p className="mb-2 mt-1 text-[11px] text-navy/45">Filled in for the trainer, who can adjust them for a session. 150 characters each.</p>
+        <ComponentsEditor value={f.components} onChange={(c) => setF((p) => ({ ...p, components: c }))} inputClassName={inputCls} />
       </div>
       <ActiveToggle checked={f.isActive} onChange={(v) => setF((p) => ({ ...p, isActive: v }))}
         hint="Inactive trainings are hidden from trainers. Records that already use it keep its name." />

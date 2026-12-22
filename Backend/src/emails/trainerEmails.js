@@ -48,4 +48,29 @@ function buildTrainerRejectedEmail({ firstName, companyName, contactEmail }) {
   return { subject, html: baseLayout({ title: 'Trainer application', bodyHtml }), text };
 }
 
-module.exports = { buildTrainerApprovedEmail, buildTrainerRejectedEmail };
+function buildRecordReturnedEmail({ firstName, traineeName, trainingName, comment, batchId, companyName }) {
+  const url = `${getAppUrl()}/trainer/trainings/${batchId}`;
+  const subject = `Returned for correction: ${traineeName} — ${trainingName}`;
+  const bodyHtml = `
+    <p>Dear ${esc(firstName)},</p>
+    <p>The admin has returned the result for <strong>${esc(traineeName)}</strong> (${esc(trainingName)}) to you for correction, with this comment:</p>
+    <blockquote style="margin:16px 0;padding:12px 16px;border-left:4px solid #fa7304;background:#f8f9fc;white-space:pre-wrap;">${esc(comment)}</blockquote>
+    <p>Please correct it and send it back from the trainer area.</p>
+    <p style="margin:24px 0;"><a href="${esc(url)}" style="display:inline-block;background:#fa7304;color:#060e67;font-weight:700;text-decoration:none;padding:12px 24px;border-radius:10px;">Open the training</a></p>
+    <p>Kind regards,<br>${esc(companyName)}</p>`;
+  const text = [
+    `Dear ${firstName},`,
+    '',
+    `The admin has returned the result for ${traineeName} (${trainingName}) to you for correction, with this comment:`,
+    '',
+    comment,
+    '',
+    `Please correct it and send it back from the trainer area: ${url}`,
+    '',
+    'Kind regards,',
+    companyName,
+  ].join('\n');
+  return { subject, html: baseLayout({ title: 'Returned for correction', bodyHtml }), text };
+}
+
+module.exports = { buildTrainerApprovedEmail, buildTrainerRejectedEmail, buildRecordReturnedEmail };
