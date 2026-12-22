@@ -92,6 +92,8 @@ const DashboardUsersPage = named(() => import('./pages/admin/DashboardUsersPage.
 
 const DashboardTrainersPage = named(() => import('./pages/admin/certificates/DashboardTrainersPage.jsx'), 'DashboardTrainersPage')
 
+const DashboardCertListsPage = named(() => import('./pages/admin/certificates/DashboardCertListsPage.jsx'), 'DashboardCertListsPage')
+
 const TrainerHomePage = named(() => import('./pages/trainer/TrainerHomePage.jsx'), 'TrainerHomePage')
 
 
@@ -215,6 +217,8 @@ function App() {
               <Route path="users" element={<DashboardUsersPage />} />
 
               <Route path="certificates/trainers" element={<DashboardTrainersPage />} />
+
+              <Route path="certificates/lists" element={<DashboardCertListsPage />} />
 
               <Route path="trainings" element={<Navigate to="/dashboard/training/enrollments" replace />} />
 

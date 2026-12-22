@@ -2,7 +2,7 @@ import { NavLink } from 'react-router-dom'
 import {
   BookOpen, LayoutDashboard, Settings, X, LogOut, ChevronLeft, Menu,
   Calendar, ClipboardList, Wallet, Mail, Briefcase, HardHat, UserSearch,
-  Building2, PackageOpen, ShieldCheck, Users, CreditCard, ExternalLink, UserCheck,
+  Building2, PackageOpen, ShieldCheck, Users, CreditCard, ExternalLink, UserCheck, ListChecks,
 } from 'lucide-react'
 import { useSignOut } from '../../hooks/useSignOut.js'
 
@@ -19,6 +19,7 @@ const navItems = [
   ]},
   { group: 'Certificates', items: [
     { to: '/dashboard/certificates/trainers', label: 'Trainers', icon: UserCheck },
+    { to: '/dashboard/certificates/lists', label: 'Lists', icon: ListChecks },
   ]},
   { group: 'Catalog', items: [
     { to: '/dashboard/catalog/services', label: 'Services', icon: PackageOpen },

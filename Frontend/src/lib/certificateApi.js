@@ -1,5 +1,15 @@
 // API calls for digital training certificates (trainer area and admin pages).
-import { adminFetch } from './api.js'
+import { adminFetch, API_BASE, ApiError } from './api.js'
+
+// Private images (partner logos, signature) need the login header, so they
+// are fetched and shown from memory. Returns an object URL; revoke it when done.
+export async function fetchPrivateImageUrl(path, token) {
+  const res = await fetch(`${API_BASE}${path}`, { headers: { Authorization: `Bearer ${token}` } })
+  if (!res.ok) throw new ApiError('Could not load the image', res.status)
+  return URL.createObjectURL(await res.blob())
+}
+
+const sendJson = (method, body) => ({ method, body: JSON.stringify(body) })
 
 const qs = (params = {}) => {
   const sp = new URLSearchParams()
@@ -32,3 +42,23 @@ export function approveTrainer(token, id) {
 export function rejectTrainer(token, id) {
   return adminFetch(`/certificates/admin/trainers/${id}/reject`, token, { method: 'POST' })
 }
+
+// ── Admin: lists ──
+export const fetchCertTrainings = (token) => adminFetch('/certificates/admin/trainings', token)
+export const createCertTraining = (token, body) => adminFetch('/certificates/admin/trainings', token, sendJson('POST', body))
+export const updateCertTraining = (token, id, body) => adminFetch(`/certificates/admin/trainings/${id}`, token, sendJson('PATCH', body))
+
+export const fetchCertPartners = (token) => adminFetch('/certificates/admin/partners', token)
+// fields: { name, isActive, logo (File) } — sent as a form so the logo can be included
+const partnerForm = (fields) => {
+  const fd = new FormData()
+  Object.entries(fields).forEach(([k, v]) => { if (v !== undefined && v !== null) fd.append(k, v) })
+  return fd
+}
+export const createCertPartner = (token, fields) => adminFetch('/certificates/admin/partners', token, { method: 'POST', body: partnerForm(fields) })
+export const updateCertPartner = (token, id, fields) => adminFetch(`/certificates/admin/partners/${id}`, token, { method: 'PATCH', body: partnerForm(fields) })
+export const partnerLogoPath = (id) => `/certificates/admin/partners/${id}/logo`
+
+export const fetchCertLocations = (token) => adminFetch('/certificates/admin/locations', token)
+export const createCertLocation = (token, body) => adminFetch('/certificates/admin/locations', token, sendJson('POST', body))
+export const updateCertLocation = (token, id, body) => adminFetch(`/certificates/admin/locations/${id}`, token, sendJson('PATCH', body))
