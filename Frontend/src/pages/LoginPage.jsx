@@ -1,7 +1,8 @@
 import { LoginForm } from '../components/auth/LoginForm.jsx'
 import { Reveal } from '../components/ui/Reveal.jsx'
 
-export function LoginPage() {
+// portal: 'learner' (/login), 'trainer' (/trainer/login) or 'admin' (/dashboard/login)
+export function LoginPage({ portal = 'learner' }) {
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-navy px-4 py-10">
       {/* Background */}
@@ -22,7 +23,7 @@ export function LoginPage() {
       </div>
 
       <Reveal onMount direction="up" className="relative z-10 w-full max-w-[420px]">
-        <LoginForm />
+        <LoginForm portal={portal} />
       </Reveal>
     </div>
   )

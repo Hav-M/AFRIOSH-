@@ -1,16 +1,20 @@
-import { Navigate } from 'react-router-dom'
+import { Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext.jsx'
+import { PORTAL_INFO } from '../../lib/authRoutes.js'
 import { AppLoader } from '../ui/AppLoader.jsx'
 
+// The admin dashboard uses the admin login only; anyone else is sent to the
+// Admin sign-in page.
 export function AdminRoute({ children }) {
   const { user, isAuthenticated, loading } = useAuth()
+  const location = useLocation()
 
   if (loading) {
     return <AppLoader variant="fullscreen" label="Loading dashboard" className="bg-surface-alt" />
   }
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" replace state={{ from: '/dashboard' }} />
+    return <Navigate to={PORTAL_INFO.admin.login} replace state={{ from: location.pathname }} />
   }
 
   if (user?.role !== 'admin') {

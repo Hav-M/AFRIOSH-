@@ -53,10 +53,11 @@ export async function adminFetch(path, token, options = {}) {
   return data;
 }
 
-export function loginRequest(email, password) {
+// portal: 'learner' | 'trainer' | 'admin' — the server refuses other accounts.
+export function loginRequest(email, password, portal) {
   return apiRequest('/auth/login', {
     method: 'POST',
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify({ email, password, portal }),
   });
 }
 

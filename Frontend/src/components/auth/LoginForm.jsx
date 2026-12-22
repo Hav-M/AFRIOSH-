@@ -3,7 +3,8 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowRight, Eye, EyeOff, Lock, Mail } from 'lucide-react'
 import { ApiError } from '../../lib/api.js'
 import { useAuth } from '../../context/AuthContext.jsx'
-import { getPostLoginPath } from '../../lib/authRoutes.js'
+import { getPostLoginPath, PORTAL_INFO } from '../../lib/authRoutes.js'
+import { PortalSwitch } from './PortalSwitch.jsx'
 import { loginFields } from '../../constants/loginForm.js'
 
 const initialState = Object.fromEntries(loginFields.map((f) => [f.name, '']))
@@ -13,7 +14,15 @@ const fieldIcons = {
   password: Lock,
 }
 
-export function LoginForm() {
+const HEADINGS = {
+  learner: { title: 'Learner sign in', sub: 'Your trainings, enrollments and enquiries' },
+  trainer: { title: 'Trainer sign in', sub: "Submit and follow your trainees' results" },
+  admin: { title: 'Admin sign in', sub: 'The Afriosh admin dashboard' },
+}
+
+// portal: 'learner' | 'trainer' | 'admin'. Only that kind of account can
+// sign in here; the server refuses others with a message saying which to use.
+export function LoginForm({ portal = 'learner' }) {
   const { login } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
@@ -37,7 +46,7 @@ export function LoginForm() {
     setIsSubmitting(true)
 
     try {
-      const user = await login(formData.email, formData.password, rememberMe)
+      const user = await login(formData.email, formData.password, rememberMe, portal)
       navigate(getPostLoginPath(user, from), { replace: true })
     } catch (err) {
       let message = 'Unable to sign in. Please check your credentials and try again.'
@@ -81,11 +90,15 @@ export function LoginForm() {
             />
           </Link>
           <h1 className="mt-6 font-display text-[1.65rem] font-semibold leading-tight tracking-tight text-navy">
-            Welcome back
+            {HEADINGS[portal].title}
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-navy/65">
-            Sign in to your account to continue
+            {HEADINGS[portal].sub}
           </p>
+        </div>
+
+        <div className="relative">
+          <PortalSwitch current={portal} />
         </div>
 
         {error && (
@@ -168,22 +181,19 @@ export function LoginForm() {
         </button>
 
         <p className="relative mt-8 text-center text-sm text-navy/60">
-          Don&apos;t have an account?{' '}
-          <Link
-            to="/register"
-            className="font-semibold text-navy underline-offset-2 hover:text-accent hover:underline"
-          >
-            Create one
-          </Link>
-        </p>
-        <p className="relative mt-2 text-center text-sm text-navy/60">
-          Are you a trainer?{' '}
-          <Link
-            to="/register/trainer"
-            className="font-semibold text-navy underline-offset-2 hover:text-accent hover:underline"
-          >
-            Register as a trainer
-          </Link>
+          {PORTAL_INFO[portal].register ? (
+            <>
+              Don&apos;t have {portal === 'trainer' ? 'a trainer' : 'an'} account?{' '}
+              <Link
+                to={PORTAL_INFO[portal].register}
+                className="font-semibold text-navy underline-offset-2 hover:text-accent hover:underline"
+              >
+                {portal === 'trainer' ? 'Register as a trainer' : 'Create one'}
+              </Link>
+            </>
+          ) : (
+            'Admin accounts are created by an existing admin.'
+          )}
         </p>
       </form>
 

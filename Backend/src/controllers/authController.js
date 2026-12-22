@@ -165,9 +165,19 @@ const me = async (req, res, next) => {
   }
 };
 
+// Which accounts each sign-in page accepts. "staff" has no area of its own
+// yet, so it signs in as a learner.
+const PORTAL_ROLES = { learner: ['user', 'staff'], trainer: ['trainer'], admin: ['admin'] };
+const ROLE_PORTAL = { user: 'learner', staff: 'learner', trainer: 'trainer', admin: 'admin' };
+const PORTAL_LABEL = {
+  learner: { name: 'Learner', article: 'a learner' },
+  trainer: { name: 'Trainer', article: 'a trainer' },
+  admin: { name: 'Admin', article: 'an admin' },
+};
+
 const login = async (req, res, next) => {
   try {
-    const { email, password } = req.body;
+    const { email, password, portal } = req.body;
 
     if (!email || !password) {
       return res.status(400).json({
@@ -200,6 +210,22 @@ const login = async (req, res, next) => {
         success: false,
         message: 'This account has been deactivated. Please contact support.',
       });
+    }
+
+    // Each sign-in page (Learner, Trainer, Admin) only accepts its own kind of
+    // account, so nobody lands in the wrong area. Checked only after the
+    // password is correct, so it reveals nothing to someone guessing.
+    if (portal !== undefined) {
+      const expected = PORTAL_ROLES[portal];
+      if (!expected) return res.status(400).json({ success: false, message: 'Choose Learner, Trainer or Admin to sign in.' });
+      if (!expected.includes(user.role)) {
+        const actual = ROLE_PORTAL[user.role] || 'learner';
+        return res.status(403).json({
+          success: false,
+          wrongPortal: actual,
+          message: `This is ${PORTAL_LABEL[actual].article} account. Choose “${PORTAL_LABEL[actual].name}” to sign in.`,
+        });
+      }
     }
 
     const payload = {

@@ -1,5 +1,6 @@
 import { Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext.jsx'
+import { PORTAL_INFO } from '../../lib/authRoutes.js'
 import { AppLoader } from '../ui/AppLoader.jsx'
 
 // Guards the trainer area (/trainer). Only trainer accounts get in; whether
@@ -14,7 +15,7 @@ export function TrainerRoute({ children }) {
   }
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" replace state={{ from: location.pathname }} />
+    return <Navigate to={PORTAL_INFO.trainer.login} replace state={{ from: location.pathname }} />
   }
 
   if (user?.role !== 'trainer') {

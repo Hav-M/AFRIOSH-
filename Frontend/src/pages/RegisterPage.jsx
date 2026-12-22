@@ -3,7 +3,8 @@ import { Link, useNavigate } from 'react-router-dom'
 import { ArrowRight, Eye, EyeOff, Lock, Mail, User } from 'lucide-react'
 import { ApiError } from '../lib/api.js'
 import { useAuth } from '../context/AuthContext.jsx'
-import { getUserHomePath } from '../lib/authRoutes.js'
+import { getUserHomePath, PORTAL_INFO } from '../lib/authRoutes.js'
+import { PortalSwitch } from '../components/auth/PortalSwitch.jsx'
 import { AuthShell, AuthField } from '../components/auth/AuthShell.jsx'
 import { Reveal } from '../components/ui/Reveal.jsx'
 
@@ -61,6 +62,7 @@ export function RegisterPage({ variant = 'learner' }) {
               ? 'An admin reviews every trainer account before it can submit results'
               : 'Register to track your enrollments and enquiries'}
           </p>
+          <PortalSwitch current={isTrainer ? 'trainer' : 'learner'} portals={['learner', 'trainer']} mode="register" />
         </div>
 
         {error && (
@@ -101,25 +103,10 @@ export function RegisterPage({ variant = 'learner' }) {
         </button>
 
         <p className="mt-8 text-center text-sm text-navy/60">
-          Already have an account?{' '}
-          <Link to="/login" className="font-semibold text-navy underline-offset-2 hover:text-accent hover:underline">
+          Already have {isTrainer ? 'a trainer' : 'an'} account?{' '}
+          <Link to={isTrainer ? PORTAL_INFO.trainer.login : PORTAL_INFO.learner.login} className="font-semibold text-navy underline-offset-2 hover:text-accent hover:underline">
             Sign in
           </Link>
-        </p>
-        <p className="mt-2 text-center text-sm text-navy/60">
-          {isTrainer ? (
-            <>Not a trainer?{' '}
-              <Link to="/register" className="font-semibold text-navy underline-offset-2 hover:text-accent hover:underline">
-                Create a learner account
-              </Link>
-            </>
-          ) : (
-            <>Are you a trainer?{' '}
-              <Link to="/register/trainer" className="font-semibold text-navy underline-offset-2 hover:text-accent hover:underline">
-                Register as a trainer
-              </Link>
-            </>
-          )}
         </p>
       </form>
       </Reveal>

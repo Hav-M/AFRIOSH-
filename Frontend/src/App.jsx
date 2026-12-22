@@ -141,7 +141,11 @@ function App() {
 
           <Routes>
 
-            <Route path="/login" element={<GuestRoute><LoginPage /></GuestRoute>} />
+            <Route path="/login" element={<GuestRoute><LoginPage portal="learner" /></GuestRoute>} />
+
+            <Route path="/trainer/login" element={<GuestRoute><LoginPage portal="trainer" /></GuestRoute>} />
+
+            <Route path="/dashboard/login" element={<GuestRoute><LoginPage portal="admin" /></GuestRoute>} />
 
             <Route path="/register" element={<GuestRoute><RegisterPage /></GuestRoute>} />
 

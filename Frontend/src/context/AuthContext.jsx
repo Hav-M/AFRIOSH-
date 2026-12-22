@@ -1,161 +1,170 @@
 /* eslint-disable react-refresh/only-export-components -- context + useAuth hook intentionally colocated */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { ApiError, loginRequest, registerRequest, registerTrainerRequest, meRequest } from '../lib/api.js'
+import { PORTALS, isStrictPath, portalForPath, portalForRole, roleFitsPortal } from '../lib/authRoutes.js'
 
-const TOKEN_KEY = 'afriosh_token'
-const USER_KEY = 'afriosh_user'
+// Each area (learner, trainer, admin) keeps its own login in the browser, so
+// signing in to one never replaces or reveals another. The learner keys are
+// the original ones, so existing learner logins keep working.
+const KEYS = {
+  learner: { token: 'afriosh_token', user: 'afriosh_user' },
+  trainer: { token: 'afriosh_trainer_token', user: 'afriosh_trainer_user' },
+  admin: { token: 'afriosh_admin_token', user: 'afriosh_admin_user' },
+}
+const LAST_KEY = 'afriosh_last_portal' // most recent sign-in, shown on public pages
 
 const AuthContext = createContext(null)
 
-function readStorage(persistent) {
-  const storage = persistent ? localStorage : sessionStorage
-  const token = storage.getItem(TOKEN_KEY)
-  const userRaw = storage.getItem(USER_KEY)
-  let user = null
-  if (userRaw) {
-    try {
-      user = JSON.parse(userRaw)
-    } catch {
-      user = null
+function readStored(portal) {
+  for (const storage of [localStorage, sessionStorage]) {
+    const token = storage.getItem(KEYS[portal].token)
+    if (token) {
+      let user
+      try { user = JSON.parse(storage.getItem(KEYS[portal].user) || 'null') } catch { user = null }
+      return { token, user, storage }
     }
   }
-  return { token, user, storage }
+  return null
 }
 
-function clearAllStorage() {
-  localStorage.removeItem(TOKEN_KEY)
-  localStorage.removeItem(USER_KEY)
-  sessionStorage.removeItem(TOKEN_KEY)
-  sessionStorage.removeItem(USER_KEY)
+function clearStored(portal) {
+  for (const storage of [localStorage, sessionStorage]) {
+    storage.removeItem(KEYS[portal].token)
+    storage.removeItem(KEYS[portal].user)
+  }
 }
 
-function findStoredSession() {
-  const persistent = readStorage(true)
-  if (persistent.token) return { ...persistent, persistent: true }
-  const session = readStorage(false)
-  if (session.token) return { ...session, persistent: false }
-  return { token: null, user: null, storage: localStorage, persistent: true }
+function writeStored(portal, token, user, storage) {
+  clearStored(portal)
+  storage.setItem(KEYS[portal].token, token)
+  storage.setItem(KEYS[portal].user, JSON.stringify(user))
 }
+
+const storageOf = (portal) => (localStorage.getItem(KEYS[portal].token) ? localStorage : sessionStorage)
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null)
-  const [token, setToken] = useState(null)
+  const { pathname } = useLocation()
+  const [sessions, setSessions] = useState({ learner: null, trainer: null, admin: null })
+  const [lastPortal, setLastPortal] = useState(() => localStorage.getItem(LAST_KEY) || 'learner')
   const [loading, setLoading] = useState(true)
 
-  const persistSession = useCallback((nextToken, nextUser, rememberMe) => {
-    clearAllStorage()
-    const storage = rememberMe ? localStorage : sessionStorage
-    storage.setItem(TOKEN_KEY, nextToken)
-    storage.setItem(USER_KEY, JSON.stringify(nextUser))
-    setToken(nextToken)
-    setUser(nextUser)
+  const setSession = useCallback((portal, session) => setSessions((s) => ({ ...s, [portal]: session })), [])
+
+  const remember = useCallback((portal) => {
+    localStorage.setItem(LAST_KEY, portal)
+    setLastPortal(portal)
   }, [])
 
-  // Swap in a fresh login pass (e.g. after a password change), keeping the
-  // same "remember me" choice as the current one.
-  const replaceToken = useCallback((nextToken) => {
-    if (!nextToken) return
-    const storage = localStorage.getItem(TOKEN_KEY) ? localStorage : sessionStorage
-    storage.setItem(TOKEN_KEY, nextToken)
-    setToken(nextToken)
-  }, [])
-
-  const logout = useCallback(() => {
-    clearAllStorage()
-    setToken(null)
-    setUser(null)
-  }, [])
-
-  const login = useCallback(
-    async (email, password, rememberMe = false) => {
-      const data = await loginRequest(email, password)
-      persistSession(data.token, data.user, rememberMe)
-      return data.user
-    },
-    [persistSession],
-  )
-
-  const register = useCallback(
-    async (firstName, middleName, lastName, email, password, rememberMe = true) => {
-      const data = await registerRequest(firstName, middleName, lastName, email, password)
-      persistSession(data.token, data.user, rememberMe)
-      return data.user
-    },
-    [persistSession],
-  )
-
-  const registerTrainer = useCallback(
-    async (firstName, middleName, lastName, email, password, rememberMe = true) => {
-      const data = await registerTrainerRequest(firstName, middleName, lastName, email, password)
-      persistSession(data.token, data.user, rememberMe)
-      return data.user
-    },
-    [persistSession],
-  )
-
-  // Re-reads the signed-in user from the server (e.g. a trainer whose account
-  // was approved since they signed in) and keeps the stored copy in step.
-  const refreshUser = useCallback(async () => {
-    if (!token) return null
-    const data = await meRequest(token)
-    const storage = localStorage.getItem(TOKEN_KEY) ? localStorage : sessionStorage
-    storage.setItem(USER_KEY, JSON.stringify(data.user))
-    setUser(data.user)
-    return data.user
-  }, [token])
-
+  // Check every stored login with the server once, at start-up.
   useEffect(() => {
     let cancelled = false
-
     async function bootstrap() {
-      const stored = findStoredSession()
-      if (!stored.token) {
-        if (!cancelled) setLoading(false)
-        return
-      }
-
-      try {
-        const data = await meRequest(stored.token)
-        if (!cancelled) {
-          setToken(stored.token)
-          setUser(data.user)
-          stored.storage.setItem(USER_KEY, JSON.stringify(data.user))
-        }
-      } catch (err) {
-        if (!cancelled) {
-          if (err instanceof ApiError && err.status === 401) {
-            clearAllStorage()
+      const found = {}
+      for (const portal of PORTALS) {
+        const stored = readStored(portal)
+        if (!stored) continue
+        try {
+          const { user } = await meRequest(stored.token)
+          // A login saved by the old single-login version may belong to
+          // another area (e.g. an admin): move it to the right one.
+          const right = roleFitsPortal(user.role, portal) ? portal : portalForRole(user.role)
+          if (right !== portal) clearStored(portal)
+          if (!found[right]) {
+            writeStored(right, stored.token, user, stored.storage)
+            found[right] = { token: stored.token, user }
           }
-          setToken(null)
-          setUser(null)
+        } catch (err) {
+          if (err instanceof ApiError && err.status === 401) clearStored(portal)
         }
-      } finally {
-        if (!cancelled) setLoading(false)
+      }
+      if (!cancelled) {
+        setSessions({ learner: found.learner || null, trainer: found.trainer || null, admin: found.admin || null })
+        setLoading(false)
       }
     }
-
     bootstrap()
-    return () => {
-      cancelled = true
-    }
+    return () => { cancelled = true }
   }, [])
 
-  const value = useMemo(
-    () => ({
-      user,
-      token,
-      loading,
-      isAuthenticated: Boolean(token && user),
-      login,
-      register,
-      registerTrainer,
-      refreshUser,
-      logout,
-      setUser,
-      replaceToken,
-    }),
-    [user, token, loading, login, register, registerTrainer, refreshUser, logout, replaceToken],
-  )
+  // The login this page uses: its own area's, or on public pages the most
+  // recent one (so the account menu still shows who is signed in).
+  const pagePortal = portalForPath(pathname)
+  const activePortal = (sessions[pagePortal] || isStrictPath(pathname))
+    ? pagePortal
+    : (sessions[lastPortal] ? lastPortal : PORTALS.find((p) => sessions[p]) || pagePortal)
+  const active = sessions[activePortal]
+
+  const login = useCallback(async (email, password, rememberMe = false, portal = pagePortal) => {
+    const data = await loginRequest(email, password, portal)
+    writeStored(portal, data.token, data.user, rememberMe ? localStorage : sessionStorage)
+    setSession(portal, { token: data.token, user: data.user })
+    remember(portal)
+    return data.user
+  }, [pagePortal, setSession, remember])
+
+  const register = useCallback(async (firstName, middleName, lastName, email, password, rememberMe = true) => {
+    const data = await registerRequest(firstName, middleName, lastName, email, password)
+    writeStored('learner', data.token, data.user, rememberMe ? localStorage : sessionStorage)
+    setSession('learner', { token: data.token, user: data.user })
+    remember('learner')
+    return data.user
+  }, [setSession, remember])
+
+  const registerTrainer = useCallback(async (firstName, middleName, lastName, email, password, rememberMe = true) => {
+    const data = await registerTrainerRequest(firstName, middleName, lastName, email, password)
+    writeStored('trainer', data.token, data.user, rememberMe ? localStorage : sessionStorage)
+    setSession('trainer', { token: data.token, user: data.user })
+    remember('trainer')
+    return data.user
+  }, [setSession, remember])
+
+  // Signs out of one area only (by default the one this page shows).
+  const logout = useCallback((portal = activePortal) => {
+    clearStored(portal)
+    setSession(portal, null)
+  }, [activePortal, setSession])
+
+  // Updates the shown account's details (e.g. after editing the profile).
+  const setUser = useCallback((user) => {
+    if (!sessions[activePortal]) return
+    storageOf(activePortal).setItem(KEYS[activePortal].user, JSON.stringify(user))
+    setSession(activePortal, { ...sessions[activePortal], user })
+  }, [activePortal, sessions, setSession])
+
+  // Swaps in a fresh login pass (e.g. after a password change).
+  const replaceToken = useCallback((nextToken) => {
+    if (!nextToken || !sessions[activePortal]) return
+    storageOf(activePortal).setItem(KEYS[activePortal].token, nextToken)
+    setSession(activePortal, { ...sessions[activePortal], token: nextToken })
+  }, [activePortal, sessions, setSession])
+
+  // Re-reads the shown account from the server (e.g. a trainer just approved).
+  const refreshUser = useCallback(async () => {
+    const s = sessions[activePortal]
+    if (!s) return null
+    const { user } = await meRequest(s.token)
+    storageOf(activePortal).setItem(KEYS[activePortal].user, JSON.stringify(user))
+    setSession(activePortal, { ...s, user })
+    return user
+  }, [activePortal, sessions, setSession])
+
+  const value = useMemo(() => ({
+    user: active?.user || null,
+    token: active?.token || null,
+    loading,
+    isAuthenticated: Boolean(active?.token && active?.user),
+    portal: activePortal,
+    // The login of a specific area, e.g. sessionFor('learner').
+    sessionFor: (p) => sessions[p],
+    login,
+    register,
+    registerTrainer,
+    refreshUser,
+    logout,
+    setUser,
+    replaceToken,
+  }), [active, loading, activePortal, sessions, login, register, registerTrainer, refreshUser, logout, setUser, replaceToken])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

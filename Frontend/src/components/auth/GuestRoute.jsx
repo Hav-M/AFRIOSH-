@@ -1,9 +1,12 @@
 import { Navigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext.jsx'
-import { getUserHomePath } from '../../lib/authRoutes.js'
+import { PORTAL_INFO } from '../../lib/authRoutes.js'
 
+// Sign-in and sign-up pages. Someone already signed in to THIS area (learner,
+// trainer or admin) goes to that area's home; a login to another area does
+// not get in the way.
 export function GuestRoute({ children }) {
-  const { isAuthenticated, loading, user } = useAuth()
+  const { isAuthenticated, loading, portal } = useAuth()
 
   if (loading) {
     return (
@@ -14,7 +17,7 @@ export function GuestRoute({ children }) {
   }
 
   if (isAuthenticated) {
-    return <Navigate to={getUserHomePath(user)} replace />
+    return <Navigate to={PORTAL_INFO[portal].home} replace />
   }
 
   return children

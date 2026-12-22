@@ -1,16 +1,19 @@
 import { Navigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext.jsx'
-import { getUserHomePath } from '../../lib/authRoutes.js'
+import { PORTAL_INFO } from '../../lib/authRoutes.js'
 import { AppLoader } from '../ui/AppLoader.jsx'
 
-/** Marketing landing page — guests only; signed-in users go to their dashboard. */
+/** Marketing landing page. A signed-in learner goes to their learning page;
+ *  trainers and admins see the public home page (their own areas are reached
+ *  from the account menu), so signing out of one area never drops you into
+ *  another. */
 export function GuestHomeRoute({ children }) {
-  const { isAuthenticated, loading, user } = useAuth()
+  const { loading, sessionFor } = useAuth()
 
   if (loading) return <AppLoader variant="fullscreen" label="Loading Afriosh" />
 
-  if (isAuthenticated) {
-    return <Navigate to={getUserHomePath(user)} replace />
+  if (sessionFor('learner')) {
+    return <Navigate to={PORTAL_INFO.learner.home} replace />
   }
 
   return children
