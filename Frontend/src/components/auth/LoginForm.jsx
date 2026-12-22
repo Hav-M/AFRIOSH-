@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowRight, Eye, EyeOff, Lock, Mail } from 'lucide-react'
 import { ApiError } from '../../lib/api.js'
 import { useAuth } from '../../context/AuthContext.jsx'
-import { getUserHomePath } from '../../lib/authRoutes.js'
+import { getPostLoginPath } from '../../lib/authRoutes.js'
 import { loginFields } from '../../constants/loginForm.js'
 
 const initialState = Object.fromEntries(loginFields.map((f) => [f.name, '']))
@@ -38,7 +38,7 @@ export function LoginForm() {
 
     try {
       const user = await login(formData.email, formData.password, rememberMe)
-      navigate(from || getUserHomePath(user), { replace: true })
+      navigate(getPostLoginPath(user, from), { replace: true })
     } catch (err) {
       let message = 'Unable to sign in. Please check your credentials and try again.'
       if (err instanceof ApiError) {

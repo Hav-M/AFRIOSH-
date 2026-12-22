@@ -44,6 +44,13 @@ function validateEnv() {
     }
   }
 
+  // QR codes on certificates must always open the live website, never a
+  // test or local address, so this is checked on every computer.
+  const certUrl = (process.env.CERTIFICATE_PUBLIC_URL || '').trim();
+  if (certUrl && (!/^https:\/\//i.test(certUrl) || /localhost|127\.0\.0\.1/i.test(certUrl))) {
+    errors.push('CERTIFICATE_PUBLIC_URL must be the live website address starting with https:// (e.g. https://afriosh.com).');
+  }
+
   if (errors.length) {
     console.error('\n[config] Invalid environment configuration:');
     errors.forEach((e) => console.error(`  - ${e}`));
@@ -87,9 +94,17 @@ function getMailTestRedirect() {
   return address || null;
 }
 
+// The live website address QR codes point to. Deliberately separate from
+// APP_URL (which is localhost on a developer's computer).
+function getCertificatePublicUrl() {
+  const raw = (process.env.CERTIFICATE_PUBLIC_URL || 'https://afriosh.com').trim();
+  return raw.replace(/\/+$/, '');
+}
+
 module.exports = {
   validateEnv,
   getCorsOrigins,
   getAppUrl,
   getMailTestRedirect,
+  getCertificatePublicUrl,
 };

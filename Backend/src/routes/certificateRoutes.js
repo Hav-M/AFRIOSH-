@@ -15,6 +15,7 @@ const { requireTrainer } = require('../middleware/requireTrainer');
 const lists = require('../controllers/certListsController');
 const submissions = require('../controllers/certTrainerSubmissionsController');
 const review = require('../controllers/certReviewController');
+const certSettings = require('../controllers/certSettingsController');
 const { uploadCertificateImage } = require('../services/certificateAssets');
 
 const router = Router();
@@ -50,6 +51,14 @@ router.get('/admin/records/:id', ...admin, review.getRecord);
 router.patch('/admin/records/:id', ...admin, review.updateRecord);
 router.post('/admin/records/:id/return', ...admin, review.returnRecord);
 router.patch('/admin/batches/:id', ...admin, review.updateBatch);
+router.get('/admin/records/:id/preview', ...admin, certSettings.recordPreview);
+
+// ── Admin: certificate settings (signature, caption, contact details) ──
+router.get('/admin/settings', ...admin, certSettings.getCertificateSettings);
+router.patch('/admin/settings', ...admin, certSettings.updateCertificateSettings);
+router.post('/admin/settings/signature', ...admin, imageUpload('signature'), certSettings.uploadSignature);
+router.get('/admin/settings/signature', ...admin, certSettings.signatureImage);
+router.get('/admin/certificate-sample', ...admin, certSettings.certificateSample);
 
 // ── Admin: trainer accounts ──
 router.get('/admin/trainers', ...admin, listTrainers);

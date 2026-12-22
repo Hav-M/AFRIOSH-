@@ -11,6 +11,21 @@ export async function fetchPrivateImageUrl(path, token) {
 
 const sendJson = (method, body) => ({ method, body: JSON.stringify(body) })
 
+// Opens a private PDF (sample or preview) in a new tab. The tab is opened
+// first, so the browser does not block it as a pop-up.
+export async function openPrivatePdf(path, token) {
+  const tab = window.open('', '_blank')
+  try {
+    const url = await fetchPrivateImageUrl(path, token)
+    if (tab) tab.location.href = url
+    else window.location.href = url
+    setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  } catch (err) {
+    if (tab) tab.close()
+    throw err
+  }
+}
+
 const qs = (params = {}) => {
   const sp = new URLSearchParams()
   Object.entries(params).forEach(([k, v]) => { if (v !== undefined && v !== null && v !== '') sp.set(k, v) })
@@ -78,3 +93,14 @@ export const fetchCertRecord = (token, id) => adminFetch(`/certificates/admin/re
 export const updateCertRecord = (token, id, body) => adminFetch(`/certificates/admin/records/${id}`, token, sendJson('PATCH', body))
 export const returnCertRecord = (token, id, comment) => adminFetch(`/certificates/admin/records/${id}/return`, token, sendJson('POST', { comment }))
 export const updateCertBatch = (token, id, body) => adminFetch(`/certificates/admin/batches/${id}`, token, sendJson('PATCH', body))
+
+// ── Admin: certificate settings and previews ──
+export const fetchCertSettings = (token) => adminFetch('/certificates/admin/settings', token)
+export const updateCertSettings = (token, body) => adminFetch('/certificates/admin/settings', token, sendJson('PATCH', body))
+export const uploadCertSignature = (token, file) => {
+  const fd = new FormData(); fd.append('signature', file)
+  return adminFetch('/certificates/admin/settings/signature', token, { method: 'POST', body: fd })
+}
+export const signatureImagePath = '/certificates/admin/settings/signature'
+export const certificateSamplePath = (variant = 'standard') => `/certificates/admin/certificate-sample?variant=${variant}`
+export const recordPreviewPath = (id, params = {}) => `/certificates/admin/records/${id}/preview${qs(params)}`

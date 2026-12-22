@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { History, Loader2, Lock, Pencil, Undo2, X } from 'lucide-react'
+import { FileText, History, Loader2, Lock, Pencil, Undo2, X } from 'lucide-react'
 import { useFocusTrap } from '../../../hooks/useFocusTrap.js'
 import { AppLoader } from '../../ui/AppLoader.jsx'
 import {
@@ -8,7 +8,7 @@ import {
 } from '../../certificates/certShared.jsx'
 import {
   fetchCertRecord, updateCertRecord, updateCertBatch, returnCertRecord,
-  fetchCertTrainings, fetchCertPartners, fetchCertLocations,
+  fetchCertTrainings, fetchCertPartners, fetchCertLocations, openPrivatePdf, recordPreviewPath,
 } from '../../../lib/certificateApi.js'
 
 const ACTIONS = {
@@ -126,6 +126,13 @@ export function RecordReviewPanel({ token, recordId, onClose, onChanged }) {
 
           {data && (
             <>
+              {record.result === 'passed' && (
+                <button type="button" disabled={busy}
+                  onClick={() => run(async () => { await openPrivatePdf(recordPreviewPath(record.id), token) })}
+                  className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-navy/20 bg-white py-3 text-[13px] font-bold text-navy transition hover:border-navy">
+                  <FileText size={16} /> Preview certificate
+                </button>
+              )}
               {/* Trainee */}
               <section className="rounded-2xl border border-line bg-white p-5">
                 <div className="mb-4 flex items-center justify-between">

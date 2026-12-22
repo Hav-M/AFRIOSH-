@@ -25,6 +25,7 @@ const SECTIONS = [
   { label: 'Review Results', to: '/dashboard/certificates/review' },
   { label: 'Trainers', to: '/dashboard/certificates/trainers' },
   { label: 'Certificate Lists', to: '/dashboard/certificates/lists' },
+  { label: 'Certificate Settings', to: '/dashboard/certificates/settings' },
   { label: 'Users', to: '/dashboard/users' },
   { label: 'Settings', to: '/dashboard/settings' },
 ]
