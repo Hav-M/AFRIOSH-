@@ -33,6 +33,17 @@ function validateEnv() {
     }
   }
 
+  // Email test mode sends every email to one tester address. It must never be
+  // left on for the live site, where real people should get their emails.
+  const testRedirect = (process.env.MAIL_TEST_REDIRECT || '').trim();
+  if (testRedirect) {
+    if (process.env.NODE_ENV === 'production') {
+      errors.push('MAIL_TEST_REDIRECT (email test mode) must not be set on the live site. Remove it from .env.');
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(testRedirect)) {
+      errors.push('MAIL_TEST_REDIRECT must be one email address (your own), e.g. you@example.com.');
+    }
+  }
+
   if (errors.length) {
     console.error('\n[config] Invalid environment configuration:');
     errors.forEach((e) => console.error(`  - ${e}`));
@@ -68,8 +79,17 @@ function getAppUrl() {
   return raw.replace(/\/+$/, '');
 }
 
+// Email test mode: the one address every email goes to instead of its real
+// recipient, or null when test mode is off. Always off on the live site.
+function getMailTestRedirect() {
+  if (process.env.NODE_ENV === 'production') return null;
+  const address = (process.env.MAIL_TEST_REDIRECT || '').trim();
+  return address || null;
+}
+
 module.exports = {
   validateEnv,
   getCorsOrigins,
   getAppUrl,
+  getMailTestRedirect,
 };

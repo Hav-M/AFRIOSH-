@@ -10,6 +10,14 @@ enum UserRole {
   admin
   staff
   user
+  trainer
+}
+
+// Trainer accounts wait for an admin's decision before they can submit results.
+enum TrainerStatus {
+  pending
+  approved
+  rejected
 }
 
 enum PaymentMethodType {
@@ -44,7 +52,7 @@ model User {
   middleName   String?   @map("middle_name") @db.VarChar(100)
   lastName     String    @map("last_name") @db.VarChar(100)
   email        String    @unique @db.VarChar(255)
-  phone     String?  @db.VarChar(40)
+  phone        String?   @db.VarChar(40)
   passwordHash String    @map("password_hash") @db.VarChar(255)
   role         UserRole  @default(user)
   isActive     Boolean   @default(true) @map("is_active")
@@ -52,9 +60,24 @@ model User {
   createdAt    DateTime  @default(now()) @map("created_at")
   updatedAt    DateTime  @updatedAt @map("updated_at")
 
+  // Only set for trainer accounts.
+  trainerStatus       TrainerStatus? @map("trainer_status")
+  trainerReviewedAt   DateTime?      @map("trainer_reviewed_at")
+  trainerReviewedById Int?           @map("trainer_reviewed_by") @db.UnsignedInt
+
   reviewedEnrollments TrainingEnrollment[] @relation("ReviewedBy")
   enrollments         TrainingEnrollment[] @relation("LearnerEnrollments")
 
+  trainerReviewedBy User?  @relation("TrainerReviewedBy", fields: [trainerReviewedById], references: [id], onDelete: SetNull)
+  reviewedTrainers  User[] @relation("TrainerReviewedBy")
+
+  certBatches     CertBatch[]  @relation("CertBatchTrainer")
+  certApprovals   CertRecord[] @relation("CertApprovedBy")
+  certRevocations CertRecord[] @relation("CertRevokedBy")
+  certEvents      CertEvent[]  @relation("CertEventActor")
+  updatedSettings AppSetting[] @relation("SettingUpdatedBy")
+
+  @@index([role, trainerStatus])
   @@map("users")
 }
 
@@ -72,20 +95,20 @@ model ContactMessage {
 }
 
 model PaymentMethod {
-  id            Int              @id @default(autoincrement()) @db.UnsignedInt
+  id            Int               @id @default(autoincrement()) @db.UnsignedInt
   type          PaymentMethodType
-  name          String           @db.VarChar(120)
-  logoPath      String?          @map("logo_path") @db.VarChar(500)
-  bankName      String?          @map("bank_name") @db.VarChar(120)
-  accountHolder String?          @map("account_holder") @db.VarChar(200)
-  accountNumber String?          @map("account_number") @db.VarChar(120)
-  walletNumber  String?          @map("wallet_number") @db.VarChar(40)
-  requiresProof Boolean          @default(true) @map("requires_proof")
-  isInstant     Boolean          @default(false) @map("is_instant")
-  isActive      Boolean          @default(true) @map("is_active")
-  sortOrder     Int              @default(0) @map("sort_order")
-  createdAt     DateTime         @default(now()) @map("created_at")
-  updatedAt     DateTime         @updatedAt @map("updated_at")
+  name          String            @db.VarChar(120)
+  logoPath      String?           @map("logo_path") @db.VarChar(500)
+  bankName      String?           @map("bank_name") @db.VarChar(120)
+  accountHolder String?           @map("account_holder") @db.VarChar(200)
+  accountNumber String?           @map("account_number") @db.VarChar(120)
+  walletNumber  String?           @map("wallet_number") @db.VarChar(40)
+  requiresProof Boolean           @default(true) @map("requires_proof")
+  isInstant     Boolean           @default(false) @map("is_instant")
+  isActive      Boolean           @default(true) @map("is_active")
+  sortOrder     Int               @default(0) @map("sort_order")
+  createdAt     DateTime          @default(now()) @map("created_at")
+  updatedAt     DateTime          @updatedAt @map("updated_at")
 
   enrollments TrainingEnrollment[]
 
@@ -114,14 +137,14 @@ model TrainingCourse {
 }
 
 model TrainingSession {
-  id            Int                   @id @default(autoincrement()) @db.UnsignedInt
-  courseId      Int                   @map("course_id") @db.UnsignedInt
-  startsAt      DateTime              @map("starts_at")
-  endsAt        DateTime?             @map("ends_at")
-  location      String?               @db.VarChar(255)
-  status        TrainingSessionStatus @default(open)
-  createdAt     DateTime              @default(now()) @map("created_at")
-  updatedAt     DateTime              @updatedAt @map("updated_at")
+  id        Int                   @id @default(autoincrement()) @db.UnsignedInt
+  courseId  Int                   @map("course_id") @db.UnsignedInt
+  startsAt  DateTime              @map("starts_at")
+  endsAt    DateTime?             @map("ends_at")
+  location  String?               @db.VarChar(255)
+  status    TrainingSessionStatus @default(open)
+  createdAt DateTime              @default(now()) @map("created_at")
+  updatedAt DateTime              @updatedAt @map("updated_at")
 
   course      TrainingCourse       @relation(fields: [courseId], references: [id], onDelete: Cascade)
   enrollments TrainingEnrollment[]
@@ -138,38 +161,38 @@ enum LegacyPaymentMethod {
 }
 
 model TrainingEnrollment {
-  id                Int                 @id @default(autoincrement()) @db.UnsignedInt
-  referenceCode     String              @unique @map("reference_code") @db.VarChar(20)
-  sessionId         Int                 @map("session_id") @db.UnsignedInt
-  courseId          Int                 @map("course_id") @db.UnsignedInt
-  firstName         String              @map("first_name") @db.VarChar(100)
-  middleName        String?             @map("middle_name") @db.VarChar(100)
-  lastName          String              @map("last_name") @db.VarChar(100)
-  email             String              @db.VarChar(255)
-  phone             String              @db.VarChar(40)
-  organization      String?             @db.VarChar(200)
-  roleTitle         String?             @map("role_title") @db.VarChar(150)
-  note              String?             @db.Text
-  userId            Int?                @map("user_id") @db.UnsignedInt
-  deliveryMode      DeliveryMode        @default(classroom) @map("delivery_mode")
-  status            EnrollmentStatus    @default(pending)
-  paymentMethod     LegacyPaymentMethod @map("payment_method")
-  paymentMethodId   Int?                @map("payment_method_id") @db.UnsignedInt
-  txRef             String?             @map("tx_ref") @db.VarChar(120)
-  proofFilePath     String?             @map("proof_file_path") @db.VarChar(500)
-  chapaTxRef        String?             @map("chapa_tx_ref") @db.VarChar(120)
-  reviewedById      Int?                @map("reviewed_by") @db.UnsignedInt
-  reviewedAt        DateTime?           @map("reviewed_at")
-  adminNotes        String?             @map("admin_notes") @db.Text
-  notifiedAt        DateTime?           @map("notified_at")
-  createdAt         DateTime            @default(now()) @map("created_at")
-  updatedAt         DateTime            @updatedAt @map("updated_at")
+  id              Int                 @id @default(autoincrement()) @db.UnsignedInt
+  referenceCode   String              @unique @map("reference_code") @db.VarChar(20)
+  sessionId       Int                 @map("session_id") @db.UnsignedInt
+  courseId        Int                 @map("course_id") @db.UnsignedInt
+  firstName       String              @map("first_name") @db.VarChar(100)
+  middleName      String?             @map("middle_name") @db.VarChar(100)
+  lastName        String              @map("last_name") @db.VarChar(100)
+  email           String              @db.VarChar(255)
+  phone           String              @db.VarChar(40)
+  organization    String?             @db.VarChar(200)
+  roleTitle       String?             @map("role_title") @db.VarChar(150)
+  note            String?             @db.Text
+  userId          Int?                @map("user_id") @db.UnsignedInt
+  deliveryMode    DeliveryMode        @default(classroom) @map("delivery_mode")
+  status          EnrollmentStatus    @default(pending)
+  paymentMethod   LegacyPaymentMethod @map("payment_method")
+  paymentMethodId Int?                @map("payment_method_id") @db.UnsignedInt
+  txRef           String?             @map("tx_ref") @db.VarChar(120)
+  proofFilePath   String?             @map("proof_file_path") @db.VarChar(500)
+  chapaTxRef      String?             @map("chapa_tx_ref") @db.VarChar(120)
+  reviewedById    Int?                @map("reviewed_by") @db.UnsignedInt
+  reviewedAt      DateTime?           @map("reviewed_at")
+  adminNotes      String?             @map("admin_notes") @db.Text
+  notifiedAt      DateTime?           @map("notified_at")
+  createdAt       DateTime            @default(now()) @map("created_at")
+  updatedAt       DateTime            @updatedAt @map("updated_at")
 
-  session         TrainingSession  @relation(fields: [sessionId], references: [id])
-  course          TrainingCourse   @relation(fields: [courseId], references: [id])
-  selectedPaymentMethod PaymentMethod? @relation(fields: [paymentMethodId], references: [id], onDelete: SetNull)
-  user            User?            @relation("LearnerEnrollments", fields: [userId], references: [id], onDelete: SetNull)
-  reviewedBy      User?            @relation("ReviewedBy", fields: [reviewedById], references: [id], onDelete: SetNull)
+  session               TrainingSession @relation(fields: [sessionId], references: [id])
+  course                TrainingCourse  @relation(fields: [courseId], references: [id])
+  selectedPaymentMethod PaymentMethod?  @relation(fields: [paymentMethodId], references: [id], onDelete: SetNull)
+  user                  User?           @relation("LearnerEnrollments", fields: [userId], references: [id], onDelete: SetNull)
+  reviewedBy            User?           @relation("ReviewedBy", fields: [reviewedById], references: [id], onDelete: SetNull)
 
   @@index([status])
   @@index([sessionId])
@@ -203,18 +226,18 @@ model NetworkingJobSeeker {
 }
 
 model NetworkingRecruiter {
-  id              Int      @id @default(autoincrement()) @db.UnsignedInt
-  companyName     String   @map("company_name") @db.VarChar(200)
-  contactPerson   String   @map("contact_person") @db.VarChar(150)
-  jobPosition     String   @map("job_position") @db.VarChar(200)
-  duration        String   @db.VarChar(100)
-  email           String   @db.VarChar(255)
-  jobDescription  String   @map("job_description") @db.Text
-  jobLocation     String   @map("job_location") @db.VarChar(200)
-  requirement     String   @db.Text
-  provinceCity    String   @map("province_city") @db.VarChar(150)
-  telephone       String   @db.VarChar(40)
-  createdAt       DateTime @default(now()) @map("created_at")
+  id             Int      @id @default(autoincrement()) @db.UnsignedInt
+  companyName    String   @map("company_name") @db.VarChar(200)
+  contactPerson  String   @map("contact_person") @db.VarChar(150)
+  jobPosition    String   @map("job_position") @db.VarChar(200)
+  duration       String   @db.VarChar(100)
+  email          String   @db.VarChar(255)
+  jobDescription String   @map("job_description") @db.Text
+  jobLocation    String   @map("job_location") @db.VarChar(200)
+  requirement    String   @db.Text
+  provinceCity   String   @map("province_city") @db.VarChar(150)
+  telephone      String   @db.VarChar(40)
+  createdAt      DateTime @default(now()) @map("created_at")
 
   @@index([email])
   @@index([createdAt])
@@ -222,20 +245,20 @@ model NetworkingRecruiter {
 }
 
 model ConsultingInquiry {
-  id                  Int      @id @default(autoincrement()) @db.UnsignedInt
-  serviceId           String?  @map("service_id") @db.VarChar(100)
-  deliveryMode        String?  @map("delivery_mode") @db.VarChar(50)
-  firstName           String   @map("first_name") @db.VarChar(100)
-  middleName          String?  @map("middle_name") @db.VarChar(100)
-  lastName            String   @map("last_name") @db.VarChar(100)
-  email               String   @db.VarChar(255)
-  phone               String   @db.VarChar(40)
-  organization        String?  @db.VarChar(200)
-  roleTitle           String?  @map("role_title") @db.VarChar(150)
-  location            String?  @db.VarChar(255)
-  projectDescription  String?  @map("project_description") @db.Text
-  preferredTimeline   String?  @map("preferred_timeline") @db.VarChar(100)
-  createdAt           DateTime @default(now()) @map("created_at")
+  id                 Int      @id @default(autoincrement()) @db.UnsignedInt
+  serviceId          String?  @map("service_id") @db.VarChar(100)
+  deliveryMode       String?  @map("delivery_mode") @db.VarChar(50)
+  firstName          String   @map("first_name") @db.VarChar(100)
+  middleName         String?  @map("middle_name") @db.VarChar(100)
+  lastName           String   @map("last_name") @db.VarChar(100)
+  email              String   @db.VarChar(255)
+  phone              String   @db.VarChar(40)
+  organization       String?  @db.VarChar(200)
+  roleTitle          String?  @map("role_title") @db.VarChar(150)
+  location           String?  @db.VarChar(255)
+  projectDescription String?  @map("project_description") @db.Text
+  preferredTimeline  String?  @map("preferred_timeline") @db.VarChar(100)
+  createdAt          DateTime @default(now()) @map("created_at")
 
   @@index([email])
   @@index([createdAt])
@@ -257,4 +280,177 @@ model PpeInquiry {
   @@index([email])
   @@index([createdAt])
   @@map("ppe_inquiries")
+}
+
+// ── Digital training certificates ───────────────────────────────────────────
+// A trainer records one delivered training (CertBatch) and adds each trainee
+// to it (CertRecord). The admin reviews every trainee separately. On approval
+// the printed details are copied into CertRecord.issuedData, so later edits to
+// the batch or the admin lists never change an issued certificate.
+
+enum CertResult {
+  passed
+  not_passed
+}
+
+enum CertRecordStatus {
+  submitted
+  returned
+  approved
+}
+
+enum CertEmailStatus {
+  pending
+  sent
+  failed
+  not_configured
+}
+
+// Admin-managed list: the trainings a trainer can choose from.
+model CertTraining {
+  id         Int      @id @default(autoincrement()) @db.UnsignedInt
+  name       String   @unique @db.VarChar(200)
+  title      String   @db.VarChar(200)
+  subtitle   String?  @db.VarChar(255)
+  components Json
+  isActive   Boolean  @default(true) @map("is_active")
+  sortOrder  Int      @default(0) @map("sort_order")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  batches CertBatch[]
+
+  @@map("cert_trainings")
+}
+
+// Admin-managed list: partners shown as "in partnership with …" with a logo.
+model CertPartner {
+  id        Int      @id @default(autoincrement()) @db.UnsignedInt
+  name      String   @unique @db.VarChar(200)
+  logoPath  String?  @map("logo_path") @db.VarChar(500)
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  batches CertBatch[]
+
+  @@map("cert_partners")
+}
+
+// Admin-managed list: training locations.
+model CertLocation {
+  id        Int      @id @default(autoincrement()) @db.UnsignedInt
+  name      String   @unique @db.VarChar(200)
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("cert_locations")
+}
+
+// One delivered training, entered once by the trainer.
+model CertBatch {
+  id           Int      @id @default(autoincrement()) @db.UnsignedInt
+  trainerId    Int      @map("trainer_id") @db.UnsignedInt
+  trainingId   Int?     @map("training_id") @db.UnsignedInt
+  trainingName String   @map("training_name") @db.VarChar(200)
+  title        String   @db.VarChar(200)
+  subtitle     String?  @db.VarChar(255)
+  components   Json
+  partnerId    Int?     @map("partner_id") @db.UnsignedInt
+  location     String   @db.VarChar(200)
+  trainingDate DateTime @map("training_date") @db.Date
+  issueDate    DateTime @map("issue_date") @db.Date
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  trainer  User          @relation("CertBatchTrainer", fields: [trainerId], references: [id])
+  training CertTraining? @relation(fields: [trainingId], references: [id], onDelete: SetNull)
+  partner  CertPartner?  @relation(fields: [partnerId], references: [id], onDelete: SetNull)
+  records  CertRecord[]
+  events   CertEvent[]
+
+  @@index([trainerId])
+  @@index([trainingDate])
+  @@map("cert_batches")
+}
+
+// One trainee's result, reviewed and approved on its own.
+model CertRecord {
+  id            Int              @id @default(autoincrement()) @db.UnsignedInt
+  batchId       Int              @map("batch_id") @db.UnsignedInt
+  traineeName   String           @map("trainee_name") @db.VarChar(150)
+  traineeEmail  String           @map("trainee_email") @db.VarChar(255)
+  company       String           @db.VarChar(200)
+  result        CertResult
+  status        CertRecordStatus @default(submitted)
+  returnComment String?          @map("return_comment") @db.Text
+  submittedAt   DateTime         @default(now()) @map("submitted_at")
+
+  // Set by the admin at approval (passed trainees only).
+  certificateNumber String?   @unique @map("certificate_number") @db.VarChar(60)
+  expiryDate        DateTime? @map("expiry_date") @db.Date
+  noExpiry          Boolean   @default(false) @map("no_expiry")
+  // Random code in the QR link and printed under it. Unguessable by design.
+  verifyCode        String?   @unique @map("verify_code") @db.VarChar(20)
+  approvedAt        DateTime? @map("approved_at")
+  approvedById      Int?      @map("approved_by") @db.UnsignedInt
+  // Everything printed on the certificate, frozen at approval / correction.
+  issuedData        Json?     @map("issued_data")
+  pdfPath           String?   @map("pdf_path") @db.VarChar(500)
+
+  revokedAt    DateTime? @map("revoked_at")
+  revokedById  Int?      @map("revoked_by") @db.UnsignedInt
+  revokeReason String?   @map("revoke_reason") @db.Text
+
+  emailStatus    CertEmailStatus? @map("email_status")
+  emailError     String?          @map("email_error") @db.VarChar(500)
+  emailSentAt    DateTime?        @map("email_sent_at")
+  emailSendCount Int              @default(0) @map("email_send_count")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  batch      CertBatch   @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  approvedBy User?       @relation("CertApprovedBy", fields: [approvedById], references: [id], onDelete: SetNull)
+  revokedBy  User?       @relation("CertRevokedBy", fields: [revokedById], references: [id], onDelete: SetNull)
+  events     CertEvent[]
+
+  @@index([batchId])
+  @@index([status])
+  @@index([traineeEmail])
+  @@map("cert_records")
+}
+
+// History: who did what to a record or training, and when.
+model CertEvent {
+  id        Int      @id @default(autoincrement()) @db.UnsignedInt
+  recordId  Int?     @map("record_id") @db.UnsignedInt
+  batchId   Int?     @map("batch_id") @db.UnsignedInt
+  actorId   Int?     @map("actor_id") @db.UnsignedInt
+  action    String   @db.VarChar(40)
+  note      String?  @db.Text
+  changes   Json?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  record CertRecord? @relation(fields: [recordId], references: [id], onDelete: Cascade)
+  batch  CertBatch?  @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  actor  User?       @relation("CertEventActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([recordId])
+  @@index([batchId])
+  @@map("cert_events")
+}
+
+// Site-wide settings edited from the dashboard (signature, email templates…).
+// Missing keys fall back to defaults in code.
+model AppSetting {
+  key         String   @id @db.VarChar(100)
+  value       String   @db.Text
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  updatedById Int?     @map("updated_by") @db.UnsignedInt
+
+  updatedBy User? @relation("SettingUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@map("app_settings")
 }

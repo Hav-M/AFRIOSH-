@@ -2,6 +2,9 @@
 //
 // Gmail defaults: smtp.gmail.com:587 (STARTTLS) or service: 'gmail'
 // Optional: MAIL_FROM_NAME, MAIL_FROM, APP_URL (used in enrollment templates)
+// Optional on a developer's computer only: MAIL_TEST_REDIRECT (test mode).
+const { getMailTestRedirect } = require('../config/env');
+
 let transporter;
 let lastConfigKey = null;
 
@@ -87,16 +90,27 @@ async function verifyEmailConfig() {
   }
 }
 
-async function sendMail({ to, subject, text, html }) {
+// attachments (optional): [{ filename, content: Buffer, contentType }]
+async function sendMail({ to, subject, text, html, attachments }) {
   const t = getTransporter();
   const fromName = process.env.MAIL_FROM_NAME || 'Afriosh';
   const fromAddress = (process.env.MAIL_FROM || process.env.GMAIL_USER || process.env.SMTP_USER || '').trim()
     || 'no-reply@afriosh.com';
   const from = fromAddress.includes('<') ? fromAddress : `${fromName} <${fromAddress}>`;
 
+  // Test mode: deliver to the tester instead, and show who it was meant for.
+  const testRedirect = getMailTestRedirect();
+  if (testRedirect) {
+    console.log(`[email:test-mode] Meant for ${to} → sending to tester ${testRedirect} instead`);
+    subject = `[TEST, meant for ${to}] ${subject}`;
+    to = testRedirect;
+  }
+
+  const attachmentNames = (attachments || []).map((a) => a.filename).join(', ');
+
   if (!t) {
     // eslint-disable-next-line no-console
-    console.log(`[email:skipped] Email not set up — not sent | Subject: ${subject}`);
+    console.log(`[email:skipped] Email not set up — not sent | Subject: ${subject}${attachmentNames ? ` | Attachments: ${attachmentNames}` : ''}`);
     // Only on a developer's computer: show the email text (it can contain
     // secret links such as password resets, so never log it on the live site).
     if (text && process.env.NODE_ENV !== 'production') console.log(`(dev only) would send to ${to}:\n${text}`);
@@ -104,7 +118,14 @@ async function sendMail({ to, subject, text, html }) {
   }
 
   try {
-    const info = await t.sendMail({ from, to, subject, text, html: html || undefined });
+    const info = await t.sendMail({
+      from,
+      to,
+      subject,
+      text,
+      html: html || undefined,
+      attachments: attachments && attachments.length ? attachments : undefined,
+    });
     console.log(`[email:sent] To: ${to} | Subject: ${subject} | id: ${info.messageId || 'ok'}`);
     return { delivered: true, messageId: info.messageId };
   } catch (err) {
