@@ -9,6 +9,21 @@ const {
 const bad = (res, message) => res.status(400).json({ success: false, message });
 const parseId = (v) => { const n = Number(v); return Number.isInteger(n) && n > 0 ? n : null; };
 
+// Whether the training's shared details were edited after this record was
+// last returned (by the trainer or the admin).
+async function trainingEditedSinceReturn(recordId, batchId) {
+  const returned = await prisma.certEvent.findFirst({
+    where: { recordId, action: 'returned' }, orderBy: { createdAt: 'desc' }, select: { createdAt: true },
+  });
+  if (!returned) return false;
+  const edited = await prisma.certEvent.count({
+    where: { batchId, recordId: null, action: 'training_edited', createdAt: { gt: returned.createdAt } },
+  });
+  return edited > 0;
+}
+
+const NOTHING_CHANGED = 'Nothing has changed since the admin returned this. Make the correction the admin asked for, then send it back.';
+
 const ownBatch = (trainerId, id) =>
   prisma.certBatch.findFirst({ where: { id, trainerId }, include: { partner: { select: { name: true } } } });
 
@@ -87,7 +102,13 @@ const getBatch = async (req, res, next) => {
     const batch = id && await ownBatch(req.user.sub, id);
     if (!batch) return res.status(404).json({ success: false, message: 'Training not found' });
     const records = await prisma.certRecord.findMany({ where: { batchId: id }, orderBy: { id: 'asc' } });
-    return res.json({ success: true, batch: batchOut(batch), records: records.map(recordForTrainer) });
+    // For returned trainees, say whether the shared details were edited since,
+    // so the page can enable "Correct and send back" without other changes.
+    const out = await Promise.all(records.map(async (r) => ({
+      ...recordForTrainer(r),
+      ...(r.status === 'returned' ? { trainingChangedSinceReturn: await trainingEditedSinceReturn(r.id, id) } : {}),
+    })));
+    return res.json({ success: true, batch: batchOut(batch), records: out });
   } catch (e) { return next(e); }
 };
 
@@ -152,6 +173,11 @@ const resubmitRecord = async (req, res, next) => {
       if (clash) return bad(res, `${t.value.traineeEmail} is already in this training.`);
     }
     const changes = diff(record, t.value);
+    // Only send it back after a real correction: to the trainee's details, or
+    // to the training's shared details since it was returned.
+    if (!Object.keys(changes).length && !(await trainingEditedSinceReturn(id, record.batchId))) {
+      return res.status(409).json({ success: false, message: NOTHING_CHANGED });
+    }
     await prisma.$transaction(async (tx) => {
       await tx.certRecord.update({ where: { id }, data: { ...t.value, status: 'submitted', returnComment: null, submittedAt: new Date() } });
       await logEvent(tx, { recordId: id, batchId: record.batchId, actorId: req.user.sub, action: 'resubmitted', changes });

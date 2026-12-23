@@ -21,13 +21,24 @@ function Detail({ label, children }) {
   )
 }
 
+// Compared the way the server stores them (spaces tidied, email lower-case).
+const tidy = (s) => String(s ?? '').replace(/\s+/g, ' ').trim()
+const sameTrainee = (a, b) => tidy(a.traineeName) === tidy(b.traineeName)
+  && tidy(a.traineeEmail).toLowerCase() === tidy(b.traineeEmail).toLowerCase()
+  && tidy(a.company) === tidy(b.company)
+  && a.result === b.result
+
 // A returned trainee: shows the admin's comment and lets the trainer fix it.
+// "Correct and send back" only works after a change: to this trainee, or to
+// the training's shared details since it was returned.
 function ReturnedRecord({ token, record, onDone }) {
   const [f, setF] = useState({ traineeName: record.traineeName, traineeEmail: record.traineeEmail, company: record.company, result: record.result })
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const set = (k) => (e) => setF((p) => ({ ...p, [k]: e.target.value }))
+  const changed = !sameTrainee(f, record) || Boolean(record.trainingChangedSinceReturn)
   const send = async () => {
+    if (!changed) return
     setError('')
     const e = traineeRowsError([f])
     if (e) { setError(e.replace('Trainee 1: ', '')); return }
@@ -53,9 +64,20 @@ function ReturnedRecord({ token, record, onDone }) {
       </div>
       <p className="text-[11px] text-navy/55">If the problem is in the training details (dates, location, components…), change them above with “Edit training details” first.</p>
       {error && <p role="alert" className="text-sm font-semibold text-red-700">{error}</p>}
-      <button type="button" onClick={send} disabled={saving} className="flex items-center gap-2 rounded-xl bg-navy px-5 py-2.5 text-sm font-bold text-white transition hover:bg-navy-deep disabled:opacity-50">
-        {saving ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />} Correct and send back
-      </button>
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="button" onClick={send} disabled={saving || !changed} aria-describedby={changed ? undefined : `r-hint-${record.id}`}
+          className="flex items-center gap-2 rounded-xl bg-navy px-5 py-2.5 text-sm font-bold text-white transition hover:bg-navy-deep disabled:cursor-not-allowed disabled:opacity-40">
+          {saving ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />} Correct and send back
+        </button>
+        {!changed && (
+          <span id={`r-hint-${record.id}`} className="text-[12px] font-semibold text-navy/55">
+            Make the correction the admin asked for first. The button becomes active once something has changed.
+          </span>
+        )}
+        {record.trainingChangedSinceReturn && sameTrainee(f, record) && (
+          <span className="text-[12px] font-semibold text-emerald-700">You changed the training details, so you can send this back.</span>
+        )}
+      </div>
     </div>
   )
 }
