@@ -27,6 +27,8 @@ async function buildCertificateData({ batch, record, certificateNumber, expiryDa
   ]);
   const publicUrl = getCertificatePublicUrl();
   return {
+    // Saved with the certificate, so it is always drawn the way it was issued.
+    layout: 'landscape-v1',
     title: batch.title,
     subtitle: batch.subtitle || null,
     traineeName: record.traineeName,
