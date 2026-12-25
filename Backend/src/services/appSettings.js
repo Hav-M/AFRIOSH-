@@ -29,6 +29,8 @@ Kind regards,
 
 const DEFAULTS = {
   'certificate.signatureImage': '', // path inside uploads/, set when the admin uploads it
+  'certificate.designImage': '', // uploaded certificate design; empty = the built-in design
+  'certificate.wording': '', // JSON of the fixed texts the admin changed; empty = all original
   'certificate.signatureName': 'Moges Temma',
   'certificate.signatureTitle': 'General Manager, Afriosh',
   'certificate.contactEmail': 'info@afriosh.com',

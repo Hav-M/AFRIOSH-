@@ -4,8 +4,9 @@
 // route here, so they can neither see nor change the signature.
 const { prisma } = require('../lib/prisma');
 const { getSettings, saveSettings } = require('../services/appSettings');
-const { saveCertificateImage, sendAsset } = require('../services/certificateAssets');
-const { renderCertificatePdf } = require('../services/certificatePdf');
+const { saveCertificateImage, sendAsset, checkDesignImage } = require('../services/certificateAssets');
+const { renderCertificatePdf, renderLayoutGuide, DEFAULT_WORDING } = require('../services/certificatePdf');
+const { WORDING_FIELDS, getWording, saveWording } = require('../services/certificateWording');
 const { buildCertificateData } = require('../services/certificateData');
 const { checkPrintedText, cleanText } = require('../utils/certText');
 
@@ -13,10 +14,11 @@ const bad = (res, message) => res.status(400).json({ success: false, message });
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-const KEYS = ['certificate.signatureImage', 'certificate.signatureName', 'certificate.signatureTitle', 'certificate.contactEmail', 'certificate.companyName'];
+const KEYS = ['certificate.signatureImage', 'certificate.signatureName', 'certificate.signatureTitle', 'certificate.contactEmail', 'certificate.companyName', 'certificate.designImage'];
 
 const settingsOut = (s) => ({
   hasSignature: Boolean(s['certificate.signatureImage']),
+  hasDesign: Boolean(s['certificate.designImage']),
   signatureName: s['certificate.signatureName'],
   signatureTitle: s['certificate.signatureTitle'],
   contactEmail: s['certificate.contactEmail'],
@@ -66,6 +68,63 @@ const uploadSignature = async (req, res, next) => {
     // The old file is kept: certificates already issued may refer to it.
     await saveSettings({ 'certificate.signatureImage': saved.path }, req.user.sub);
     return res.json({ success: true, settings: settingsOut(await getSettings(KEYS)) });
+  } catch (e) { return next(e); }
+};
+
+// ── Certificate design (one for all certificates) ──
+
+// POST /certificates/admin/settings/design (multipart: design)
+const uploadDesign = async (req, res, next) => {
+  try {
+    const problem = checkDesignImage(req.file);
+    if (problem) return bad(res, problem);
+    const saved = saveCertificateImage(req.file);
+    if (saved.error) return bad(res, saved.error);
+    // The old file is kept: certificates already issued keep their design.
+    await saveSettings({ 'certificate.designImage': saved.path }, req.user.sub);
+    return res.json({ success: true, settings: settingsOut(await getSettings(KEYS)) });
+  } catch (e) { return next(e); }
+};
+
+// DELETE /certificates/admin/settings/design — back to the built-in design.
+const removeDesign = async (req, res, next) => {
+  try {
+    await saveSettings({ 'certificate.designImage': '' }, req.user.sub);
+    return res.json({ success: true, settings: settingsOut(await getSettings(KEYS)) });
+  } catch (e) { return next(e); }
+};
+
+// GET /certificates/admin/settings/design
+const designImage = async (_req, res, next) => {
+  try {
+    const { 'certificate.designImage': rel } = await getSettings(['certificate.designImage']);
+    return sendAsset(res, rel);
+  } catch (e) { return next(e); }
+};
+
+// GET /certificates/admin/certificate-layout-guide
+const layoutGuide = async (_req, res, next) => {
+  try {
+    return sendPdf(res, await renderLayoutGuide(), 'certificate-layout-guide.pdf');
+  } catch (e) { return next(e); }
+};
+
+// ── Certificate wording ──
+
+// GET /certificates/admin/settings/wording
+const getCertificateWording = async (_req, res, next) => {
+  try {
+    const w = await getWording();
+    return res.json({ success: true, fields: WORDING_FIELDS, defaults: DEFAULT_WORDING, values: w.values, overrides: w.overrides });
+  } catch (e) { return next(e); }
+};
+
+// PATCH /certificates/admin/settings/wording { key: text | null }
+const updateCertificateWording = async (req, res, next) => {
+  try {
+    const r = await saveWording(req.body || {}, req.user.sub);
+    if (r.error) return bad(res, r.error);
+    return res.json({ success: true, fields: WORDING_FIELDS, defaults: DEFAULT_WORDING, values: r.value.values, overrides: r.value.overrides });
   } catch (e) { return next(e); }
 };
 
@@ -155,4 +214,5 @@ const recordPreview = async (req, res, next) => {
 
 module.exports = {
   getCertificateSettings, updateCertificateSettings, uploadSignature, signatureImage, certificateSample, recordPreview,
+  uploadDesign, removeDesign, designImage, layoutGuide, getCertificateWording, updateCertificateWording,
 };

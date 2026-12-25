@@ -120,3 +120,14 @@ export const previewEmailTemplate = (token, type, body) => adminFetch(`/certific
 // ── Admin: add a trainer (approved at once; emailed a set-password link) ──
 export const createTrainer = (token, body) => adminFetch('/certificates/admin/trainers', token, sendJson('POST', body))
 export const resendTrainerInvite = (token, id) => adminFetch(`/certificates/admin/trainers/${id}/invite`, token, { method: 'POST' })
+
+// ── Admin: certificate design and wording ──
+export const uploadCertDesign = (token, file) => {
+  const fd = new FormData(); fd.append('design', file)
+  return adminFetch('/certificates/admin/settings/design', token, { method: 'POST', body: fd })
+}
+export const removeCertDesign = (token) => adminFetch('/certificates/admin/settings/design', token, { method: 'DELETE' })
+export const designImagePath = '/certificates/admin/settings/design'
+export const layoutGuidePath = '/certificates/admin/certificate-layout-guide'
+export const fetchCertWording = (token) => adminFetch('/certificates/admin/settings/wording', token)
+export const saveCertWording = (token, changes) => adminFetch('/certificates/admin/settings/wording', token, sendJson('PATCH', changes))

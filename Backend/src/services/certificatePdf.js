@@ -222,15 +222,15 @@ async function renderPortrait(d, opts = {}) {
 // signature (right).
 const LW = 841.89; // A4 landscape, in points
 const LH = 595.28;
-const L_CENTER_X = 150; // centred lines run between the logos' inner edges
+const L_CENTER_X = 210; // title lines stay between the logos (logos end ~200pt from each side)
 const L_CENTER_W = LW - 2 * L_CENTER_X;
 const L_TEXT_X = 110; // wider area for long lines below the title
 const L_TEXT_W = LW - 2 * L_TEXT_X;
 const L_FLOW_TOP = 88;
 const L_FLOW_BOTTOM = 448;
 
-// Fixed wording on the certificate. Stage 4 lets the admin edit these; until
-// then the defaults are used.
+// Fixed wording on the certificate. The admin can change each one in
+// Certificate settings; these are the originals ("Reset to original").
 const DEFAULT_WORDING = {
   tagline: 'your safety partner',
   certify: 'This is to certify that',
@@ -270,9 +270,9 @@ function layoutLandscape(doc, d, t, scale, gapScale = 1) {
 
   headline(d.title, SERIF_BOLD, 22, 14, 0);
   if (d.subtitle) centred(d.subtitle, SERIF, s(12), 4);
-  centred(t.certify, SERIF, s(15), 14);
+  centred(t.certify, SERIF, s(15), 14, { wide: true });
   headline(d.traineeName.toUpperCase(), SERIF_BOLD, 24, 15, 6, true);
-  centred(t.completed, SERIF, s(14), 8);
+  centred(t.completed, SERIF, s(14), 8, { wide: true });
   headline(d.trainingName, SERIF_BOLD, 19, 12, 6, true);
   if (d.partnerName) {
     centred(`${t.deliveredBy} ${t.inPartnership}`, SERIF, s(16), 10, { wide: true });
@@ -337,9 +337,17 @@ async function renderLandscape(d, opts = {}) {
   doc.on('data', (c) => chunks.push(c));
   const done = new Promise((resolve, reject) => { doc.on('end', () => resolve(Buffer.concat(chunks))); doc.on('error', reject); });
 
-  drawFrame(doc, LW, LH);
-  drawImage(doc, AFRIOSH_LOGO, 60, 56, [134, 38], 'left', 'top');
-  doc.font(SERIF_BOLD).fontSize(10).fillColor('#1d2b4f').text(t.tagline, 68, 95, { lineBreak: false });
+  // An uploaded design provides the frame, background and Afriosh logo (with
+  // its tagline); otherwise the built-in design is drawn.
+  const design = d.designImagePath ? resolveAssetPath(d.designImagePath) : null;
+  if (design) {
+    doc.rect(0, 0, LW, LH).fill('#FFFFFF');
+    drawImage(doc, design, 0, 0, [LW, LH], 'center', 'center');
+  } else {
+    drawFrame(doc, LW, LH);
+    drawImage(doc, AFRIOSH_LOGO, 60, 56, [134, 38], 'left', 'top');
+    doc.font(SERIF_BOLD).fontSize(10).fillColor('#1d2b4f').text(t.tagline, 68, 95, { lineBreak: false });
+  }
   if (d.partnerLogoPath) drawImage(doc, resolveAssetPath(d.partnerLogoPath), LW - 60 - 112, 60, [112, 56], 'right', 'top');
 
   let layout;
@@ -393,4 +401,48 @@ function renderCertificatePdf(d, opts = {}) {
   return d.layout === 'landscape-v1' ? renderLandscape(d, opts) : renderPortrait(d, opts);
 }
 
-module.exports = { renderCertificatePdf, DEFAULT_WORDING, FLOW_BOTTOM, L_FLOW_BOTTOM };
+// Where the system places each item on the landscape page (for the layout
+// guide a designer uses). x, y, width, height in points (A4 landscape).
+const LANDSCAPE_ZONES = [
+  { label: 'Afriosh logo (part of your design)', x: 56, y: 50, w: 150, h: 58, kind: 'design' },
+  { label: 'Partner logo', x: LW - 60 - 112, y: 60, w: 112, h: 56, kind: 'system' },
+  { label: 'Title and the line under it', x: L_CENTER_X, y: L_FLOW_TOP, w: L_CENTER_W, h: 52, kind: 'system' },
+  { label: 'Name, training, partner line, components, company, location and dates', x: L_TEXT_X, y: L_FLOW_TOP + 56, w: L_TEXT_W, h: L_FLOW_BOTTOM - L_FLOW_TOP - 56, kind: 'system' },
+  { label: 'Verification line', x: 58, y: 456, w: 420, h: 13, kind: 'system' },
+  { label: 'QR code and code', x: 44, y: 472, w: 90, h: 74, kind: 'system' },
+  { label: 'Certificate number and expiry date', x: 136, y: 488, w: 250, h: 40, kind: 'system' },
+  { label: 'Signature and caption', x: LW - 70 - 190 - 20, y: 464, w: 230, h: 82, kind: 'system' },
+];
+
+// A one-page PDF for whoever designs a certificate background: the areas the
+// system writes into (keep them plain and light), the area for the Afriosh
+// logo, and the image size needed.
+function renderLayoutGuide() {
+  const doc = new PDFDocument({ size: 'A4', layout: 'landscape', margin: 0, info: { Title: 'Afriosh certificate design: layout guide', Author: 'Afriosh' } });
+  const chunks = [];
+  doc.on('data', (c) => chunks.push(c));
+  const done = new Promise((resolve, reject) => { doc.on('end', () => resolve(Buffer.concat(chunks))); doc.on('error', reject); });
+
+  doc.rect(0, 0, LW, LH).fill('#FBFBFD');
+  // Where the built-in frame sits, as a hint for the design's border.
+  doc.save().dash(4, { space: 3 }).lineWidth(0.8).strokeColor('#9AA3B5').rect(30, 30, LW - 60, LH - 60).stroke().undash().restore();
+  doc.font(SERIF).fontSize(7.5).fillColor('#6B7385').text('Built-in frame position (your border can go here, outside the coloured areas)', 34, 20, { lineBreak: false });
+
+  for (const z of LANDSCAPE_ZONES) {
+    const colour = z.kind === 'design' ? '#2E9E5B' : '#E3832B';
+    doc.save().fillOpacity(0.14).rect(z.x, z.y, z.w, z.h).fill(colour).restore();
+    doc.save().lineWidth(0.9).strokeColor(colour).rect(z.x, z.y, z.w, z.h).stroke().restore();
+    doc.font(SERIF_BOLD).fontSize(z.h < 20 ? 6.5 : 8.5).fillColor(colour)
+      .text(z.label, z.x + 3, z.y + 2, { width: z.w - 6, height: z.h - 3, ellipsis: true });
+  }
+  doc.font(SERIF).fontSize(10).fillColor('#1d2b4f').text(
+    'Orange: the system writes here for every certificate. Keep these areas plain and light so the text stays readable.\n'
+    + 'Green: put the Afriosh logo here as part of your design.\n'
+    + 'Image: A4 landscape (about 1.41 times wider than tall), PNG or JPG, at least 2000 × 1414 pixels (2480 × 1754 recommended), up to 5 MB.',
+    L_TEXT_X + 30, 205, { width: L_TEXT_W - 60, align: 'center', lineGap: 4 },
+  );
+  doc.end();
+  return done;
+}
+
+module.exports = { renderCertificatePdf, renderLayoutGuide, DEFAULT_WORDING, FLOW_BOTTOM, L_FLOW_BOTTOM, LANDSCAPE_ZONES, LW, LH };

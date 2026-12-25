@@ -5,6 +5,8 @@ import { PageHeader, ErrorBanner } from '../training/DashboardCoursesPage.jsx'
 import { AppLoader } from '../../../components/ui/AppLoader.jsx'
 import { inputCls, labelCls } from '../../../components/admin/certificates/CertDrawer.jsx'
 import { EmailTemplatesEditor } from '../../../components/admin/certificates/EmailTemplatesEditor.jsx'
+import { CertificateDesignSection } from '../../../components/admin/certificates/CertificateDesignSection.jsx'
+import { CertificateWordingEditor } from '../../../components/admin/certificates/CertificateWordingEditor.jsx'
 import {
   fetchCertSettings, updateCertSettings, uploadCertSignature, signatureImagePath, fetchPrivateImageUrl,
   openPrivatePdf, certificateSamplePath,
@@ -137,6 +139,15 @@ export function DashboardCertSettingsPage() {
 
           <Card title="Emails to trainees" description="Edit the text without touching code. Placeholders in double braces are replaced with each trainee's details when the email is sent.">
             <EmailTemplatesEditor token={token} onError={setError} onSaved={(m) => { setError(''); setNotice(m) }} />
+          </Card>
+
+          <Card title="Certificate design" description="Use the built-in design, or upload your own design for all certificates.">
+            <CertificateDesignSection token={token} settings={settings} onSettings={setSettings}
+              onError={setError} onNotice={(m) => { setError(''); setNotice(m) }} />
+          </Card>
+
+          <Card title="Certificate wording" description="Change any fixed text printed on certificates. Certificates already issued keep the wording they were issued with.">
+            <CertificateWordingEditor token={token} onError={setError} onNotice={(m) => { setError(''); setNotice(m) }} />
           </Card>
 
           <Card title="Check the design" description="A sample certificate with made-up details, using the current signature, caption and the first active partner. Marked SAMPLE.">

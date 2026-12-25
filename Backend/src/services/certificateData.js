@@ -4,6 +4,7 @@ const { getCertificatePublicUrl } = require('../config/env');
 const { getSettings } = require('./appSettings');
 const { formatVerifyCode } = require('../utils/verifyCode');
 const { fromDateOnly } = require('./certSubmissions');
+const { getWording } = require('./certificateWording');
 
 // YYYY-MM-DD (or a Date) → DD/MM/YYYY, as on the hardcopy.
 const printedDate = (value) => {
@@ -23,8 +24,10 @@ const verifyUrlFor = (code) => `${getCertificatePublicUrl()}/verify/${formatVeri
  */
 async function buildCertificateData({ batch, record, certificateNumber, expiryDate, noExpiry, verifyCode }) {
   const settings = await getSettings([
-    'certificate.signatureImage', 'certificate.signatureName', 'certificate.signatureTitle',
+    'certificate.signatureImage', 'certificate.signatureName', 'certificate.signatureTitle', 'certificate.designImage',
   ]);
+  // Saved with the certificate, so it keeps its look if these change later.
+  const { values: wording } = await getWording();
   const publicUrl = getCertificatePublicUrl();
   return {
     // Saved with the certificate, so it is always drawn the way it was issued.
@@ -48,6 +51,8 @@ async function buildCertificateData({ batch, record, certificateNumber, expiryDa
     signatureImagePath: settings['certificate.signatureImage'] || null,
     signatureName: settings['certificate.signatureName'],
     signatureTitle: settings['certificate.signatureTitle'],
+    designImagePath: settings['certificate.designImage'] || null,
+    wording,
   };
 }
 
