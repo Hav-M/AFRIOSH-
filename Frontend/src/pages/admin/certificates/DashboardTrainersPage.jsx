@@ -1,10 +1,46 @@
 import { useEffect, useState } from 'react'
-import { CheckCircle2, Loader2, Search, UserCheck, XCircle, Mail, AlertTriangle } from 'lucide-react'
+import { CheckCircle2, Loader2, Search, UserCheck, XCircle, Mail, AlertTriangle, UserPlus, Send } from 'lucide-react'
 import { useAuth } from '../../../context/AuthContext.jsx'
 import { Pagination } from '../../../components/admin/training/Pagination.jsx'
 import { Loading, EmptyState } from '../../../components/admin/training/States.jsx'
 import { PageHeader, ErrorBanner } from '../training/DashboardCoursesPage.jsx'
-import { fetchTrainers, approveTrainer, rejectTrainer } from '../../../lib/certificateApi.js'
+import { fetchTrainers, approveTrainer, rejectTrainer, createTrainer, resendTrainerInvite } from '../../../lib/certificateApi.js'
+import { CertDrawer, inputCls, labelCls } from '../../../components/admin/certificates/CertDrawer.jsx'
+
+const INVITE_NOTES = {
+  sent: 'They have been emailed a link to choose their password (valid for 3 days).',
+  not_configured: 'Email is not set up on this server, so no link was sent. Use “Resend invitation” once email is set up.',
+  failed: 'The invitation email failed. Use “Resend invitation” to try again.',
+}
+
+// Admin adds a trainer: approved straight away; the trainer chooses their own
+// password from the emailed link.
+function AddTrainerForm({ token, onClose, onCreated }) {
+  const [f, setF] = useState({ firstName: '', middleName: '', lastName: '', email: '' })
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+  const set = (k) => (e) => setF((p) => ({ ...p, [k]: e.target.value }))
+  const save = async () => {
+    setError('')
+    if (!f.firstName.trim() || !f.middleName.trim() || !f.lastName.trim() || !f.email.trim()) { setError('All fields are required.'); return }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) { setError('Enter a valid email address.'); return }
+    setSaving(true)
+    try { onCreated(await createTrainer(token, f)) } catch (err) { setError(err.message || 'Could not add the trainer') } finally { setSaving(false) }
+  }
+  return (
+    <CertDrawer eyebrow="Trainers" title="Add trainer" onClose={onClose} onSave={save} saving={saving} saveLabel="Add and send invitation" error={error}>
+      <div className="grid gap-5 sm:grid-cols-3">
+        <div><label className={labelCls} htmlFor="nt-first">First name *</label><input id="nt-first" className={`mt-1.5 ${inputCls}`} maxLength={100} value={f.firstName} onChange={set('firstName')} /></div>
+        <div><label className={labelCls} htmlFor="nt-middle">Middle name *</label><input id="nt-middle" className={`mt-1.5 ${inputCls}`} maxLength={100} value={f.middleName} onChange={set('middleName')} /></div>
+        <div><label className={labelCls} htmlFor="nt-last">Last name *</label><input id="nt-last" className={`mt-1.5 ${inputCls}`} maxLength={100} value={f.lastName} onChange={set('lastName')} /></div>
+      </div>
+      <div><label className={labelCls} htmlFor="nt-email">Email *</label><input id="nt-email" type="email" className={`mt-1.5 ${inputCls}`} maxLength={255} value={f.email} onChange={set('email')} /></div>
+      <p className="rounded-xl bg-white p-4 text-[12px] leading-relaxed text-navy/65">
+        The trainer is <strong>approved straight away</strong>. They get an email with a link to choose their own password; you never see or send it. The link works once and expires in 3 days.
+      </p>
+    </CertDrawer>
+  )
+}
 
 const PAGE_SIZE = 25
 const TABS = [
@@ -40,6 +76,17 @@ export function DashboardTrainersPage() {
   const [busyId, setBusyId] = useState(null)
   const [confirmReject, setConfirmReject] = useState(null) // trainer
   const [reloadKey, setReloadKey] = useState(0)
+  const [adding, setAdding] = useState(false)
+
+  const invite = async (trainer) => {
+    setBusyId(trainer.id); setError(''); setNotice(null)
+    try {
+      const res = await resendTrainerInvite(token, trainer.id)
+      setNotice({ kind: res.email === 'sent' ? 'ok' : 'warn', text: `New invitation for ${fullName(trainer)}. ${INVITE_NOTES[res.email] || ''}` })
+    } catch (err) {
+      setError(err.message || 'Could not send the invitation')
+    } finally { setBusyId(null) }
+  }
 
   useEffect(() => {
     if (!token) return
@@ -75,8 +122,14 @@ export function DashboardTrainersPage() {
     <div className="space-y-8 pb-20">
       <PageHeader
         title="Trainers"
-        subtitle="Approve trainer accounts before they can submit results. Rejected trainers cannot use the trainer area."
+        subtitle="Approve trainer accounts before they can submit results, or add a trainer yourself. Rejected trainers cannot use the trainer area."
         onRefresh={reload}
+        action={
+          <button type="button" onClick={() => setAdding(true)}
+            className="flex h-11 items-center gap-2 rounded-2xl bg-navy px-5 text-[12px] font-black uppercase tracking-widest text-white transition hover:bg-navy-deep">
+            <UserPlus size={16} /> Add trainer
+          </button>
+        }
       />
 
       {error && <ErrorBanner message={error} onDismiss={() => setError('')} />}
@@ -139,6 +192,7 @@ export function DashboardTrainersPage() {
                         <td className="px-6 py-4 font-bold text-navy">
                           {fullName(t)}
                           {!t.isActive && <span className="ml-2 rounded bg-red-50 px-1.5 py-0.5 text-[10px] font-bold text-red-600">Deactivated</span>}
+                          {t.trainerStatus === 'approved' && !t.lastLoginAt && t.isActive && <span className="mt-0.5 block text-[11px] font-semibold text-navy/45">Hasn&apos;t signed in yet</span>}
                         </td>
                         <td className="px-6 py-4 text-navy/70">{t.email}</td>
                         <td className="px-6 py-4 text-[12px] font-semibold text-navy/60">{fmtDate(t.createdAt)}</td>
@@ -154,6 +208,12 @@ export function DashboardTrainersPage() {
                         </td>
                         <td className="px-6 py-4">
                           <div className="flex items-center justify-end gap-2">
+                            {t.trainerStatus === 'approved' && !t.lastLoginAt && t.isActive && (
+                              <button type="button" disabled={busy} onClick={() => invite(t)} title="Hasn't signed in yet: send a new set-password link"
+                                className="flex items-center gap-1.5 rounded-lg border border-line bg-white px-3 py-1.5 text-[11px] font-bold text-navy/70 transition hover:border-navy disabled:opacity-40">
+                                <Send size={12} /> Resend invitation
+                              </button>
+                            )}
                             {t.trainerStatus !== 'approved' && (
                               <button type="button" disabled={busy} onClick={() => decide(t, 'approve')}
                                 className="flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-[11px] font-bold text-white transition hover:bg-emerald-700 disabled:opacity-40">
@@ -180,6 +240,14 @@ export function DashboardTrainersPage() {
           </>
         )}
       </div>
+
+      {adding && (
+        <AddTrainerForm token={token} onClose={() => setAdding(false)} onCreated={(res) => {
+          setAdding(false)
+          setNotice({ kind: res.email === 'sent' ? 'ok' : 'warn', text: `${fullName(res.trainer)} was added and approved. ${INVITE_NOTES[res.email] || ''}` })
+          setTab('approved'); setPage(1); reload()
+        }} />
+      )}
 
       {confirmReject && (
         <div className="fixed inset-0 z-[120] flex items-center justify-center p-4">

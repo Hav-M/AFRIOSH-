@@ -116,3 +116,7 @@ export const issuedCertificatePath = (id) => `/certificates/admin/records/${id}/
 export const fetchEmailTemplates = (token) => adminFetch('/certificates/admin/email-templates', token)
 export const saveEmailTemplate = (token, type, body) => adminFetch(`/certificates/admin/email-templates/${type}`, token, sendJson('PUT', body))
 export const previewEmailTemplate = (token, type, body) => adminFetch(`/certificates/admin/email-templates/${type}/preview`, token, sendJson('POST', body))
+
+// ── Admin: add a trainer (approved at once; emailed a set-password link) ──
+export const createTrainer = (token, body) => adminFetch('/certificates/admin/trainers', token, sendJson('POST', body))
+export const resendTrainerInvite = (token, id) => adminFetch(`/certificates/admin/trainers/${id}/invite`, token, { method: 'POST' })

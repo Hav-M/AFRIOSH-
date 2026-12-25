@@ -5,10 +5,15 @@ import { ApiError } from '../lib/api.js'
 import { resetPassword } from '../lib/accountApi.js'
 import { AuthShell, AuthField } from '../components/auth/AuthShell.jsx'
 import { Reveal } from '../components/ui/Reveal.jsx'
+import { PORTAL_INFO } from '../lib/authRoutes.js'
 
+// Also used for trainer invitations (?invite=1): the same single-use link,
+// worded as choosing a first password.
 export function ResetPasswordPage() {
   const [params] = useSearchParams()
   const token = params.get('token') || ''
+  const isInvite = params.get('invite') === '1'
+  const [signInPath, setSignInPath] = useState(PORTAL_INFO.learner.login)
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
   const [showPassword, setShowPassword] = useState(false)
@@ -23,7 +28,8 @@ export function ResetPasswordPage() {
     if (password !== confirm) { setError('Passwords do not match.'); return }
     setSubmitting(true)
     try {
-      await resetPassword(token, password)
+      const res = await resetPassword(token, password)
+      if (res && PORTAL_INFO[res.portal]) setSignInPath(PORTAL_INFO[res.portal].login)
       setDone(true)
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Could not reset your password. Please try again.')
@@ -41,8 +47,9 @@ export function ResetPasswordPage() {
             <img src="/afriosh.png" alt="Afriosh" className="mx-auto h-9 w-auto object-contain" />
           </Link>
           <h1 className="mt-6 font-display text-[1.65rem] font-semibold leading-tight tracking-tight text-navy">
-            Choose a new password
+            {isInvite ? 'Choose your password' : 'Choose a new password'}
           </h1>
+          {isInvite && <p className="mt-2 text-sm leading-relaxed text-navy/65">Welcome! Choose a password for your trainer account.</p>}
         </div>
 
         {done ? (
@@ -50,8 +57,8 @@ export function ResetPasswordPage() {
             <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
               <CheckCircle2 size={28} />
             </div>
-            <p className="text-sm leading-relaxed text-navy/70">Your password has been reset. You can now sign in.</p>
-            <Link to="/login" className="inline-flex h-[48px] items-center justify-center gap-2 rounded-xl bg-accent px-6 text-[15px] font-semibold text-navy transition hover:bg-accent-hover">
+            <p className="text-sm leading-relaxed text-navy/70">{isInvite ? 'Your password is set. You can now sign in.' : 'Your password has been reset. You can now sign in.'}</p>
+            <Link to={signInPath} className="inline-flex h-[48px] items-center justify-center gap-2 rounded-xl bg-accent px-6 text-[15px] font-semibold text-navy transition hover:bg-accent-hover">
               Go to sign in <ArrowRight size={18} strokeWidth={2.5} />
             </Link>
           </div>
@@ -87,7 +94,7 @@ export function ResetPasswordPage() {
               disabled={submitting}
               className="mt-8 flex h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-accent text-[15px] font-semibold text-navy shadow-[0_8px_24px_rgba(250,115,4,0.35)] transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-70"
             >
-              {submitting ? 'Resetting…' : 'Reset password'}
+              {submitting ? 'Saving…' : isInvite ? 'Set password' : 'Reset password'}
               {!submitting && <ArrowRight size={20} strokeWidth={2.5} />}
             </button>
           </form>

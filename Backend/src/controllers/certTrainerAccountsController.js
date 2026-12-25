@@ -1,9 +1,14 @@
 // Trainer accounts: the admin approves or rejects them; a trainer can check
 // their own status.
+const crypto = require('crypto');
+
 const { prisma } = require('../lib/prisma');
 const { sendMail } = require('../utils/email');
+const { hashPassword } = require('../utils/password');
+const { getAppUrl } = require('../config/env');
 const { getSettings } = require('../services/appSettings');
-const { buildTrainerApprovedEmail, buildTrainerRejectedEmail } = require('../emails/trainerEmails');
+const { issuePasswordToken } = require('./accountController');
+const { buildTrainerApprovedEmail, buildTrainerRejectedEmail, buildTrainerInvitationEmail } = require('../emails/trainerEmails');
 
 const STATUSES = ['pending', 'approved', 'rejected'];
 
@@ -119,6 +124,71 @@ const decideTrainer = (decision) => async (req, res, next) => {
   }
 };
 
+// ── Admin adds a trainer ─────────────────────────────────────────────────────
+// The account is approved straight away and the trainer is emailed a link to
+// choose their own password. The admin never sees or sends a password.
+const INVITE_DAYS = 3;
+
+async function sendInvitation(trainer) {
+  const rawToken = await issuePasswordToken(trainer.id, INVITE_DAYS * 24 * 60);
+  const setPasswordUrl = `${getAppUrl()}/reset-password?token=${rawToken}&invite=1`;
+  const s = await getSettings(['certificate.contactEmail', 'certificate.companyName']);
+  const mail = await sendMail({
+    to: trainer.email,
+    ...buildTrainerInvitationEmail({
+      firstName: trainer.firstName, setPasswordUrl, validDays: INVITE_DAYS,
+      companyName: s['certificate.companyName'], contactEmail: s['certificate.contactEmail'],
+    }),
+  });
+  return mail.delivered ? 'sent' : mail.reason === 'not_configured' ? 'not_configured' : 'failed';
+}
+
+// POST /certificates/admin/trainers { firstName, middleName, lastName, email }
+const createTrainer = async (req, res, next) => {
+  try {
+    const b = req.body || {};
+    const name = (v) => String(v || '').replace(/\s+/g, ' ').trim();
+    const firstName = name(b.firstName);
+    const middleName = name(b.middleName);
+    const lastName = name(b.lastName);
+    const email = String(b.email || '').trim().toLowerCase();
+    if (!firstName || !middleName || !lastName) return res.status(400).json({ success: false, message: 'First, middle and last name are required.' });
+    if ([firstName, middleName, lastName].some((n) => n.length > 100)) return res.status(400).json({ success: false, message: 'Names must be 100 characters or fewer.' });
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 255) return res.status(400).json({ success: false, message: 'Enter a valid email address.' });
+    if (await prisma.user.findUnique({ where: { email }, select: { id: true } })) {
+      return res.status(409).json({ success: false, message: 'This email already has an account.' });
+    }
+
+    // A random password nobody knows: the trainer sets their own from the email.
+    const trainer = await prisma.user.create({
+      data: {
+        firstName, middleName, lastName, email,
+        passwordHash: await hashPassword(crypto.randomBytes(32).toString('hex')),
+        role: 'trainer', trainerStatus: 'approved', trainerReviewedAt: new Date(), trainerReviewedById: req.user.sub,
+      },
+      select: { ...trainerSelect },
+    });
+    const email_ = await sendInvitation(trainer);
+    return res.status(201).json({ success: true, trainer, email: email_ });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+// POST /certificates/admin/trainers/:id/invite — a new set-password link (the
+// previous one stops working).
+const resendInvitation = async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    const trainer = Number.isInteger(id) && id > 0 && await prisma.user.findUnique({ where: { id }, select: { id: true, role: true, firstName: true, email: true, isActive: true } });
+    if (!trainer || trainer.role !== 'trainer') return res.status(404).json({ success: false, message: 'Trainer not found' });
+    if (!trainer.isActive) return res.status(409).json({ success: false, message: 'This account is deactivated.' });
+    return res.json({ success: true, email: await sendInvitation(trainer) });
+  } catch (error) {
+    return next(error);
+  }
+};
+
 // GET /certificates/trainer/status (any signed-in trainer, approved or not)
 const myTrainerStatus = async (req, res, next) => {
   try {
@@ -155,6 +225,8 @@ const myTrainerSummary = async (req, res, next) => {
 };
 
 module.exports = {
+  createTrainer,
+  resendInvitation,
   myTrainerSummary,
   listTrainers,
   approveTrainer: decideTrainer('approved'),

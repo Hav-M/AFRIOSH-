@@ -13,6 +13,7 @@ const { requireAuth } = require('../middleware/authMiddleware');
 const { requireAdmin } = require('../middleware/requireAdmin');
 const { requireTrainer } = require('../middleware/requireTrainer');
 const lists = require('../controllers/certListsController');
+const trainerAccounts = require('../controllers/certTrainerAccountsController');
 const submissions = require('../controllers/certTrainerSubmissionsController');
 const review = require('../controllers/certReviewController');
 const certSettings = require('../controllers/certSettingsController');
@@ -82,6 +83,8 @@ router.get('/admin/certificate-sample', ...admin, certSettings.certificateSample
 router.get('/admin/trainers', ...admin, listTrainers);
 router.post('/admin/trainers/:id/approve', ...admin, approveTrainer);
 router.post('/admin/trainers/:id/reject', ...admin, rejectTrainer);
+router.post('/admin/trainers', ...admin, trainerAccounts.createTrainer);
+router.post('/admin/trainers/:id/invite', ...admin, trainerAccounts.resendInvitation);
 
 // ── Admin: lists (trainings, partners, locations) ──
 router.get('/admin/trainings', ...admin, lists.listTrainings);

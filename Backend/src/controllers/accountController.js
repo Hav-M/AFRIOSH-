@@ -125,6 +125,23 @@ const mySubmissions = async (req, res, next) => {
 };
 
 // ── Forgot / reset password ──────────────────────────────────────────────────
+
+// Creates a single-use link token for setting a password (password resets and
+// trainer invitations). Any earlier unused link for the user stops working.
+// Returns the raw token for the link; only its hash is stored.
+async function issuePasswordToken(userId, ttlMinutes = RESET_TTL_MINUTES) {
+  const rawToken = crypto.randomBytes(32).toString('hex');
+  const tokenHash = sha256(rawToken);
+  // Expiry is computed in SQL (NOW() + interval) so it stays consistent with
+  // the NOW() used at verification, regardless of app/DB timezone differences.
+  await pool.query('UPDATE password_reset_tokens SET used_at = CURRENT_TIMESTAMP WHERE user_id = ? AND used_at IS NULL', [userId]);
+  await pool.query(
+    'INSERT INTO password_reset_tokens (user_id, token_hash, expires_at) VALUES (?, ?, DATE_ADD(NOW(), INTERVAL ? MINUTE))',
+    [userId, tokenHash, ttlMinutes]
+  );
+  return rawToken;
+}
+
 const forgotPassword = async (req, res, next) => {
   try {
     const { email } = req.body;
@@ -139,17 +156,7 @@ const forgotPassword = async (req, res, next) => {
     if (!rows.length || rows[0].isActive === 0) return genericResponse();
 
     const userId = rows[0].id;
-    const rawToken = crypto.randomBytes(32).toString('hex');
-    const tokenHash = sha256(rawToken);
-
-    // Invalidate any prior outstanding tokens, then store the new one. Expiry is
-    // computed in SQL (NOW() + interval) so it stays consistent with the NOW()
-    // used at verification, regardless of app/DB timezone differences.
-    await pool.query('UPDATE password_reset_tokens SET used_at = CURRENT_TIMESTAMP WHERE user_id = ? AND used_at IS NULL', [userId]);
-    await pool.query(
-      'INSERT INTO password_reset_tokens (user_id, token_hash, expires_at) VALUES (?, ?, DATE_ADD(NOW(), INTERVAL ? MINUTE))',
-      [userId, tokenHash, RESET_TTL_MINUTES]
-    );
+    const rawToken = await issuePasswordToken(userId, RESET_TTL_MINUTES);
 
     const resetUrl = `${getAppUrl()}/reset-password?token=${rawToken}`;
     await sendMail({
@@ -184,7 +191,10 @@ const resetPassword = async (req, res, next) => {
     const { id: tokenId, userId } = rows[0];
     await pool.query('UPDATE users SET password_hash = ? WHERE id = ?', [await hashPassword(newPassword), userId]);
     await pool.query('UPDATE password_reset_tokens SET used_at = CURRENT_TIMESTAMP WHERE id = ?', [tokenId]);
-    return res.json({ success: true, message: 'Password has been reset. You can now sign in.' });
+    // Which sign-in page to point to afterwards (learner, trainer or admin).
+    const [[u]] = await pool.query('SELECT role FROM users WHERE id = ?', [userId]);
+    const portal = u && u.role === 'admin' ? 'admin' : u && u.role === 'trainer' ? 'trainer' : 'learner';
+    return res.json({ success: true, message: 'Password has been reset. You can now sign in.', portal });
   } catch (error) {
     return next(error);
   }
@@ -196,4 +206,5 @@ module.exports = {
   mySubmissions,
   forgotPassword,
   resetPassword,
+  issuePasswordToken,
 };

@@ -73,4 +73,33 @@ function buildRecordReturnedEmail({ firstName, traineeName, trainingName, commen
   return { subject, html: baseLayout({ title: 'Returned for correction', bodyHtml }), text };
 }
 
-module.exports = { buildTrainerApprovedEmail, buildTrainerRejectedEmail, buildRecordReturnedEmail };
+// An admin created the trainer account: a link to choose a password.
+function buildTrainerInvitationEmail({ firstName, setPasswordUrl, validDays, companyName, contactEmail }) {
+  const subject = `You have been added as a trainer — ${companyName}`;
+  const bodyHtml = `
+    <p>Dear ${esc(firstName)},</p>
+    <p>${esc(companyName)} has created a trainer account for you. With it you can submit your trainees' results after each training.</p>
+    <p>To start, choose your password:</p>
+    <p style="margin:24px 0;"><a href="${esc(setPasswordUrl)}" style="display:inline-block;background:#fa7304;color:#060e67;font-weight:700;text-decoration:none;padding:12px 24px;border-radius:10px;">Choose my password</a></p>
+    <p>This link works once and expires in ${validDays} days. Afterwards, sign in with “Trainer” on the sign-in page.</p>
+    <p>If you were not expecting this, please contact us at ${esc(contactEmail)}.</p>
+    <p>Kind regards,<br>${esc(companyName)}</p>`;
+  const text = [
+    `Dear ${firstName},`,
+    '',
+    `${companyName} has created a trainer account for you. With it you can submit your trainees' results after each training.`,
+    '',
+    `To start, choose your password (the link works once and expires in ${validDays} days):`,
+    setPasswordUrl,
+    '',
+    'Afterwards, sign in with "Trainer" on the sign-in page.',
+    '',
+    `If you were not expecting this, please contact us at ${contactEmail}.`,
+    '',
+    'Kind regards,',
+    companyName,
+  ].join('\n');
+  return { subject, html: baseLayout({ title: 'Your trainer account', bodyHtml }), text };
+}
+
+module.exports = { buildTrainerApprovedEmail, buildTrainerRejectedEmail, buildRecordReturnedEmail, buildTrainerInvitationEmail };
